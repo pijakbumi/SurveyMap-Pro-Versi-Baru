@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SurveyMap Pro — Konversi Koordinat &amp; Hitung Luas</title>
+
+  <!-- Typography: IBM Plex Sans (UI) & IBM Plex Mono (Technical Coordinates) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS 3.4.17 -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#142B3B',
+            cobalt: {
+              DEFAULT: '#245B78',
+              hover: '#142B3B',
+              soft: '#F2F5F7',
+              line: '#CBD6DE',
+            },
+            teal: {
+              DEFAULT: '#168C86',
+              hover: '#11726D',
+              soft: '#EBF6F5',
+            },
+            ink: {
+              DEFAULT: '#142B3B',
+              muted: '#647786',
+            },
+            light: '#F2F5F7',
+            hairline: '#DDE4EA',
+          },
+          fontFamily: {
+            display: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Leaflet 1.9.4 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Lucide Icons 0.460.0 -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    html, body {
+      font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      background-color: #FFFFFF;
+      color: #142B3B;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-display {
+      font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    .font-tech {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums slashed-zero;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #245B78;
+      outline-offset: 2px;
+    }
+
+    .drawer-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .drawer-scroll::-webkit-scrollbar-track {
+      background: #FFFFFF;
+    }
+    .drawer-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+    .drawer-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Subtle technical blueprint grid while map tiles load */
+    .leaflet-container {
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      background-color: #F2F5F7;
+      background-image:
+        linear-gradient(to right, rgba(20, 43, 59, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 43, 59, 0.055) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .leaflet-control-attribution {
+      font-family: 'IBM Plex Mono', monospace !important;
+      font-size: 10px !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+      color: #647786 !important;
+      border-top: 1px solid #DDE4EA;
+      border-left: 1px solid #DDE4EA;
+    }
+
+    .survey-tooltip {
+      background: #142B3B;
+      color: #FFFFFF;
+      border: 1px solid #168C86;
+      border-radius: 3px;
+      padding: 2px 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(20, 43, 59, 0.22);
+    }
+    .survey-tooltip::before {
+      display: none;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col lg:flex-row bg-white text-ink">
+
+  <!-- ======================================================================= -->
+  <!-- DESKTOP LEFT WHITE NAVIGATION RAIL (64px, Hidden on < lg)               -->
+  <!-- ======================================================================= -->
+  <aside
+    aria-label="Rel instrumen utama"
+    class="hidden lg:flex w-16 shrink-0 bg-white border-r border-hairline flex-col items-center justify-between py-3 z-30 select-none"
+  >
+    <div class="flex flex-col items-center gap-4 w-full">
+      <!-- Clean Typographic Brand Mark -->
+      <div class="w-10 h-10 rounded-[4px] bg-navy text-white flex flex-col items-center justify-center font-display font-bold text-xs tracking-tight leading-none" title="SurveyMap Pro — Pijak Bumi">
+        <span>SM</span>
+        <span class="text-[9px] font-mono text-[#5EEAD4]">PRO</span>
+      </div>
+
+      <div class="w-8 h-px bg-hairline"></div>
+
+      <!-- Mode Switcher (Left Blue Indicator Line, No Cards) -->
+      <nav aria-label="Mode kerja utama" class="flex flex-col items-center w-full" role="tablist">
+        <button
+          id="desktopTabConvert"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panelConvert"
+          data-mode="convert"
+          class="desktop-tab-btn relative w-full py-3 flex flex-col items-center justify-center gap-1 transition-colors bg-cobalt-soft text-cobalt border-l-[3px] border-cobalt"
+          title="Konversi Koordinat"
+        >
+          <i data-lucide="crosshair" class="w-4 h-4"></i>
+          <span class="text-[10px] font-display font-semibold tracking-tight">Konversi</span>
+        </button>
+
+        <button
+          id="desktopTabArea"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panelArea"
+          data-mode="area"
+          class="desktop-tab-btn relative w-full py-3 flex flex-col items-center justify-center gap-1 transition-colors text-ink-muted hover:text-ink hover:bg-slate-50 border-l-[3px] border-transparent"
+          title="Hitung Luas Bidang"
+        >
+          <i data-lucide="pentagon" class="w-4 h-4"></i>
+          <span class="text-[10px] font-display font-semibold tracking-tight">Luas</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Rail Actions -->
+    <div class="flex flex-col items-center gap-1 w-full px-1.5">
+      <button
+        id="btnToggleDock"
+        type="button"
+        aria-expanded="true"
+        aria-label="Tampilkan atau sembunyikan panel inspektor"
+        title="Tampilkan/Sembunyikan Panel"
+        class="w-full py-2.5 rounded-[4px] text-ink-muted hover:text-cobalt hover:bg-cobalt-soft flex flex-col items-center justify-center gap-1 transition-colors"
+      >
+        <i data-lucide="panel-left" class="w-4 h-4"></i>
+        <span id="dockToggleLabel" class="text-[10px] font-display font-medium">Panel</span>
+      </button>
+
+      <button
+        id="btnOpenSupport"
+        type="button"
+        aria-label="Informasi dan dukungan proyek SurveyMap Pro"
+        title="Tentang & Dukung Proyek"
+        class="w-full py-2.5 rounded-[4px] text-ink-muted hover:text-cobalt hover:bg-cobalt-soft flex flex-col items-center justify-center gap-1 transition-colors"
+      >
+        <i data-lucide="info" class="w-4 h-4"></i>
+        <span class="text-[10px] font-display font-medium">Info</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================= -->
+  <!-- MOBILE TOP WHITE BAR (< lg ONLY)                                        -->
+  <!-- ======================================================================= -->
+  <header class="lg:hidden h-12 bg-white border-b border-hairline px-3.5 flex items-center justify-between shrink-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <span class="px-1.5 py-0.5 rounded-[3px] bg-navy text-white font-display font-bold text-xs tracking-tight">SM</span>
+      <span class="font-display font-bold text-sm tracking-tight text-ink">SurveyMap Pro</span>
+      <span class="font-tech text-[11px] text-cobalt font-medium">DGN95</span>
+    </div>
+    <button
+      id="btnOpenSupportMobile"
+      type="button"
+      class="w-9 h-9 rounded-[4px] text-ink-muted hover:text-cobalt hover:bg-cobalt-soft flex items-center justify-center"
+      aria-label="Informasi dan dukungan proyek"
+    >
+      <i data-lucide="info" class="w-4 h-4"></i>
+    </button>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- DOCKED WHITE INSPECTOR + FULL-HEIGHT MAP WORKSPACE (ZERO CARD CLUTTER)  -->
+  <!-- ======================================================================= -->
+  <div class="flex-1 flex h-[calc(100vh_-_48px_-_60px)] lg:h-screen overflow-hidden relative">
+
+    <!-- DOCKED FLAT WHITE INSPECTOR PANE (Seamless flush split, no shadows/cards) -->
+    <aside
+      id="toolDock"
+      aria-label="Inspektor survei"
+      class="w-full lg:w-[390px] xl:w-[410px] shrink-0 bg-white lg:border-r border-hairline flex flex-col h-full z-20"
+    >
+      <!-- Flat Editorial Header -->
+      <div class="px-5 py-3.5 border-b border-hairline flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <p class="font-tech text-[11px] uppercase tracking-wider text-cobalt font-semibold leading-none mb-1">Surveymap Pro</p>
+          <h1 id="drawerTitle" class="font-display text-base font-bold tracking-tight text-ink leading-tight truncate">Konversi Koordinat</h1>
+        </div>
+        <button
+          id="btnResetCoord"
+          type="button"
+          class="px-2.5 py-1.5 rounded-[4px] text-xs font-semibold text-cobalt hover:bg-cobalt-soft transition-colors shrink-0"
+          title="Kembalikan ke titik acuan Tugu Yogyakarta"
+        >
+          Titik Acuan
+        </button>
+      </div>
+
+      <!-- Flat Hairline-Separated Content (Zero Nested Cards!) -->
+      <div class="flex-1 overflow-y-auto drawer-scroll">
+
+        <!-- =============================================================== -->
+        <!-- MODE 1: KONVERSI KOORDINAT                                      -->
+        <!-- =============================================================== -->
+        <section id="panelConvert" role="tabpanel" aria-labelledby="desktopTabConvert" class="divide-y divide-hairline">
+
+          <!-- 01 / INPUT -->
+          <div class="px-5 py-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="font-tech text-[11px] font-semibold uppercase tracking-wider text-ink-muted">01 / Input Koordinat</span>
+              <span class="text-xs text-ink-muted">Atau klik peta</span>
+            </div>
+
+            <!-- Flat Underline Tab Bar (Zero Boxy Pills) -->
+            <div class="grid grid-cols-4 border-b border-hairline" role="tablist" aria-label="Sistem koordinat input">
+              <button type="button" role="tab" aria-selected="true" data-sys="wgs84" class="sys-tab-btn pb-2 text-xs font-display font-semibold text-cobalt border-b-2 border-cobalt transition-colors">WGS84</button>
+              <button type="button" role="tab" aria-selected="false" data-sys="dms" class="sys-tab-btn pb-2 text-xs font-display font-medium text-ink-muted hover:text-ink border-b-2 border-transparent transition-colors">DMS</button>
+              <button type="button" role="tab" aria-selected="false" data-sys="utm" class="sys-tab-btn pb-2 text-xs font-display font-medium text-ink-muted hover:text-ink border-b-2 border-transparent transition-colors">UTM</button>
+              <button type="button" role="tab" aria-selected="false" data-sys="tm3" class="sys-tab-btn pb-2 text-xs font-display font-medium text-ink-muted hover:text-ink border-b-2 border-transparent transition-colors">TM-3°</button>
+            </div>
+
+            <form id="convertForm" class="space-y-3" novalidate>
+              <!-- WGS84 -->
+              <div id="fieldsWgs84" class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="inLat" class="block text-xs font-medium text-ink-muted mb-1">Lintang (Lat)</label>
+                  <input id="inLat" type="number" step="any" value="-7.782921" class="w-full h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink focus:border-cobalt" />
+                </div>
+                <div>
+                  <label for="inLng" class="block text-xs font-medium text-ink-muted mb-1">Bujur (Lon)</label>
+                  <input id="inLng" type="number" step="any" value="110.367085" class="w-full h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink focus:border-cobalt" />
+                </div>
+              </div>
+
+              <!-- DMS -->
+              <div id="fieldsDms" class="hidden space-y-2.5">
+                <div>
+                  <span class="block text-xs font-medium text-ink-muted mb-1">Lintang (D° M' S")</span>
+                  <div class="grid grid-cols-4 gap-1.5">
+                    <input id="inLatD" type="number" aria-label="Derajat Lintang" placeholder="D" class="h-9 px-2 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink" />
+                    <input id="inLatM" type="number" aria-label="Menit Lintang" placeholder="M" class="h-9 px-2 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink" />
+                    <input id="inLatS" type="number" step="any" aria-label="Detik Lintang" placeholder="S" class="h-9 px-2 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink" />
+                    <select id="inLatH" aria-label="Hemisfer Lintang" class="h-9 px-1.5 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink">
+                      <option value="S">LS</option>
+                      <option value="N">LU</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <span class="block text-xs font-medium text-ink-muted mb-1">Bujur (D° M' S")</span>
+                  <div class="grid grid-cols-4 gap-1.5">
+                    <input id="inLngD" type="number" aria-label="Derajat Bujur" placeholder="D" class="h-9 px-2 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink" />
+                    <input id="inLngM" type="number" aria-label="Menit Bujur" placeholder="M" class="h-9 px-2 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink" />
+                    <input id="inLngS" type="number" step="any" aria-label="Detik Bujur" placeholder="S" class="h-9 px-2 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink" />
+                    <select id="inLngH" aria-label="Hemisfer Bujur" class="h-9 px-1.5 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink">
+                      <option value="E">BT</option>
+                      <option value="W">BB</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- UTM -->
+              <div id="fieldsUtm" class="hidden space-y-2.5">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="inUtmZone" class="block text-xs font-medium text-ink-muted mb-1">Zona UTM</label>
+                    <select id="inUtmZone" class="w-full h-9 px-2 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink">
+                      <option value="46">46 (90°–96°)</option>
+                      <option value="47">47 (96°–102°)</option>
+                      <option value="48">48 (102°–108°)</option>
+                      <option value="49" selected>49 (108°–114°)</option>
+                      <option value="50">50 (114°–120°)</option>
+                      <option value="51">51 (120°–126°)</option>
+                      <option value="52">52 (126°–132°)</option>
+                      <option value="53">53 (132°–138°)</option>
+                      <option value="54">54 (138°–144°)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="inUtmHemi" class="block text-xs font-medium text-ink-muted mb-1">Hemisfer</label>
+                    <select id="inUtmHemi" class="w-full h-9 px-2 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink">
+                      <option value="S" selected>Selatan (S)</option>
+                      <option value="N">Utara (N)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="inUtmE" class="block text-xs font-medium text-ink-muted mb-1">Easting (m)</label>
+                    <input id="inUtmE" type="number" step="any" class="w-full h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink" />
+                  </div>
+                  <div>
+                    <label for="inUtmN" class="block text-xs font-medium text-ink-muted mb-1">Northing (m)</label>
+                    <input id="inUtmN" type="number" step="any" class="w-full h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- TM-3 -->
+              <div id="fieldsTm3" class="hidden space-y-2.5">
+                <div>
+                  <label for="inTm3Zone" class="block text-xs font-medium text-ink-muted mb-1">Zona TM-3°</label>
+                  <select id="inTm3Zone" class="w-full h-9 px-2 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink">
+                    <option value="46.2">46.2 (CM 94.5° BT)</option>
+                    <option value="47.1">47.1 (CM 97.5° BT)</option>
+                    <option value="47.2">47.2 (CM 100.5° BT)</option>
+                    <option value="48.1">48.1 (CM 103.5° BT)</option>
+                    <option value="48.2">48.2 (CM 106.5° BT)</option>
+                    <option value="49.1" selected>49.1 (CM 109.5° BT)</option>
+                    <option value="49.2">49.2 (CM 112.5° BT)</option>
+                    <option value="50.1">50.1 (CM 115.5° BT)</option>
+                    <option value="50.2">50.2 (CM 118.5° BT)</option>
+                    <option value="51.1">51.1 (CM 121.5° BT)</option>
+                    <option value="51.2">51.2 (CM 124.5° BT)</option>
+                    <option value="52.1">52.1 (CM 127.5° BT)</option>
+                    <option value="52.2">52.2 (CM 130.5° BT)</option>
+                    <option value="53.1">53.1 (CM 133.5° BT)</option>
+                    <option value="53.2">53.2 (CM 136.5° BT)</option>
+                    <option value="54.1">54.1 (CM 139.5° BT)</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="inTm3X" class="block text-xs font-medium text-ink-muted mb-1">X / Easting (m)</label>
+                    <input id="inTm3X" type="number" step="any" class="w-full h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink" />
+                  </div>
+                  <div>
+                    <label for="inTm3Y" class="block text-xs font-medium text-ink-muted mb-1">Y / Northing (m)</label>
+                    <input id="inTm3Y" type="number" step="any" class="w-full h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white font-tech text-sm text-ink" />
+                  </div>
+                </div>
+              </div>
+
+              <p id="convertError" class="hidden text-xs font-medium text-red-700 bg-red-50 border-l-2 border-red-600 px-3 py-2" role="alert"></p>
+
+              <div class="flex items-center gap-2 pt-0.5">
+                <button
+                  type="submit"
+                  class="flex-1 h-10 px-4 rounded-[4px] bg-cobalt hover:bg-cobalt-hover text-white font-display text-xs font-semibold tracking-wide uppercase transition-colors flex items-center justify-center gap-2"
+                >
+                  <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                  <span>Hitung &amp; Plot</span>
+                </button>
+                <button
+                  id="btnSaveHistory"
+                  type="button"
+                  class="h-10 px-3.5 rounded-[4px] border border-slate-300 bg-white hover:bg-cobalt-soft hover:border-cobalt-line hover:text-cobalt text-ink text-xs font-semibold transition-colors flex items-center gap-1.5"
+                  title="Simpan titik aktif ke riwayat"
+                >
+                  <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+                  <span>Simpan</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 02 / HASIL TRANSFORMASI (Flat Key-Value Ledger, No Cards) -->
+          <div class="py-4">
+            <div class="px-5 mb-2.5 flex items-center justify-between">
+              <span class="font-tech text-[11px] font-semibold uppercase tracking-wider text-ink-muted">02 / Hasil Transformasi</span>
+              <button
+                id="btnCopyAll"
+                type="button"
+                class="text-xs font-semibold text-cobalt hover:text-cobalt-hover flex items-center gap-1 px-2 py-1 rounded-[4px] hover:bg-cobalt-soft transition-colors"
+              >
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Salin Semua</span>
+              </button>
+            </div>
+
+            <!-- Flat Ledger Rows -->
+            <div class="divide-y divide-slate-100">
+              <!-- TM-3 Primary Highlight Row (Blue left bar + soft blue tint, NOT a card) -->
+              <div class="px-5 py-3 bg-light border-l-[3px] border-teal flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="font-display text-xs font-bold uppercase tracking-wide text-cobalt">TM-3°</span>
+                    <span id="outTm3Zone" class="font-tech text-[11px] font-semibold text-teal">Zona 49.1</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <span class="block font-tech text-[10px] uppercase text-ink-muted">X / Easting</span>
+                      <span id="outTm3X" class="font-tech text-sm font-semibold text-ink">-</span>
+                    </div>
+                    <div>
+                      <span class="block font-tech text-[10px] uppercase text-ink-muted">Y / Northing</span>
+                      <span id="outTm3Y" class="font-tech text-sm font-semibold text-ink">-</span>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" data-copy="tm3" class="copy-row-btn shrink-0 w-9 h-9 rounded-[4px] hover:bg-white text-cobalt flex items-center justify-center transition-colors" aria-label="Salin koordinat TM-3">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <!-- UTM Row -->
+              <div class="px-5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 mb-0.5">
+                    <span class="text-xs font-semibold text-ink">UTM</span>
+                    <span id="outUtmZone" class="font-tech text-[11px] font-semibold text-teal">49S</span>
+                  </div>
+                  <div class="flex flex-wrap gap-x-3 font-tech text-xs text-ink">
+                    <span><span class="text-ink-muted">E</span> <span id="outUtmE">-</span></span>
+                    <span><span class="text-ink-muted">N</span> <span id="outUtmN">-</span></span>
+                  </div>
+                </div>
+                <button type="button" data-copy="utm" class="copy-row-btn shrink-0 w-9 h-9 rounded-[4px] hover:bg-cobalt-soft text-ink-muted hover:text-cobalt flex items-center justify-center transition-colors" aria-label="Salin koordinat UTM">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <!-- WGS84 Row -->
+              <div class="px-5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
+                <div class="min-w-0">
+                  <span class="block text-xs font-semibold text-ink mb-0.5">WGS84 Desimal</span>
+                  <p id="outWgs84" class="font-tech text-xs text-ink truncate">-7.782921, 110.367085</p>
+                </div>
+                <button type="button" data-copy="wgs84" class="copy-row-btn shrink-0 w-9 h-9 rounded-[4px] hover:bg-cobalt-soft text-ink-muted hover:text-cobalt flex items-center justify-center transition-colors" aria-label="Salin koordinat WGS84">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <!-- DMS Row -->
+              <div class="px-5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
+                <div class="min-w-0">
+                  <span class="block text-xs font-semibold text-ink mb-0.5">Geografis DMS</span>
+                  <p id="outDms" class="font-tech text-xs text-ink truncate">-</p>
+                </div>
+                <button type="button" data-copy="dms" class="copy-row-btn shrink-0 w-9 h-9 rounded-[4px] hover:bg-cobalt-soft text-ink-muted hover:text-cobalt flex items-center justify-center transition-colors" aria-label="Salin koordinat DMS">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 03 / RIWAYAT TITIK (Flat List on White) -->
+          <div class="py-4">
+            <div class="px-5 mb-2 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-tech text-[11px] font-semibold uppercase tracking-wider text-ink-muted">03 / Riwayat Titik</span>
+                <span id="historyCount" class="font-tech text-xs font-semibold text-cobalt">0</span>
+              </div>
+              <button
+                id="btnClearHistory"
+                type="button"
+                disabled
+                class="text-xs font-semibold text-red-700 hover:text-red-800 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors"
+              >
+                Hapus Semua
+              </button>
+            </div>
+            <div id="historyList" class="divide-y divide-slate-100 max-h-56 overflow-y-auto drawer-scroll">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- MODE 2: HITUNG LUAS BIDANG                                      -->
+        <!-- =============================================================== -->
+        <section id="panelArea" role="tabpanel" aria-labelledby="desktopTabArea" class="hidden divide-y divide-hairline">
+
+          <!-- 01 / METRIK BIDANG AKTIF (Flat Strip, Zero Cards) -->
+          <div class="px-5 py-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="font-tech text-[11px] font-semibold uppercase tracking-wider text-ink-muted">01 / Pengukuran Bidang</span>
+              <span id="parcelStatusBadge" class="font-tech text-[11px] font-semibold text-ink-muted">Siap Digitasi</span>
+            </div>
+
+            <!-- Flat Blue-Accented Readout Strip -->
+            <div class="border-l-[3px] border-teal bg-light px-3.5 py-3 space-y-2.5">
+              <div class="flex items-baseline justify-between gap-2">
+                <div>
+                  <span class="block font-tech text-[10px] uppercase text-ink-muted">Luas Bidang</span>
+                  <span id="metricAreaM2" class="font-tech text-xl font-bold text-cobalt">0.00</span>
+                  <span class="font-tech text-xs text-ink-muted ml-1">m²</span>
+                </div>
+                <span id="metricAreaHa" class="font-tech text-xs font-semibold text-ink">0.0000 Ha</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-2 border-t border-cobalt-line/60">
+                <div>
+                  <span class="block font-tech text-[10px] uppercase text-ink-muted">Keliling</span>
+                  <span id="metricPerimeter" class="font-tech text-sm font-semibold text-ink">0.00</span>
+                  <span class="font-tech text-xs text-ink-muted">m</span>
+                </div>
+                <div>
+                  <span class="block font-tech text-[10px] uppercase text-ink-muted">Titik Batas</span>
+                  <span id="metricPoints" class="font-tech text-sm font-semibold text-ink">0</span>
+                  <span class="font-tech text-xs text-ink-muted">titik</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="inParcelName" class="block text-xs font-medium text-ink-muted mb-1">Label Bidang (Opsional)</label>
+              <input id="inParcelName" type="text" placeholder="Contoh: Persil 04 — Gowongan" class="w-full h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white text-sm text-ink focus:border-cobalt" />
+            </div>
+
+            <!-- Digitization Controls -->
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                id="btnToggleDigitize"
+                type="button"
+                aria-pressed="true"
+                class="h-10 px-3 rounded-[4px] bg-cobalt hover:bg-cobalt-hover text-white font-display text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span id="btnToggleDigitizeLabel">Digitasi: Aktif</span>
+              </button>
+              <button
+                id="btnUndoPoint"
+                type="button"
+                disabled
+                class="h-10 px-3 rounded-[4px] border border-slate-300 bg-white hover:bg-slate-50 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed text-ink text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="undo-2" class="w-4 h-4"></i>
+                <span>Undo Titik</span>
+              </button>
+              <button
+                id="btnSaveParcel"
+                type="button"
+                disabled
+                class="h-10 px-3 rounded-[4px] bg-navy hover:bg-cobalt disabled:bg-light disabled:text-ink-muted disabled:cursor-not-allowed text-white font-display text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span>Simpan Bidang</span>
+              </button>
+              <button
+                id="btnCancelDigitize"
+                type="button"
+                disabled
+                class="h-10 px-3 rounded-[4px] border border-red-200 bg-white hover:bg-red-50 disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed text-red-700 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="x" class="w-4 h-4"></i>
+                <span>Batalkan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 02 / TITIK BATAS (Flat List) -->
+          <div class="py-4">
+            <div class="px-5 mb-2 flex items-center justify-between">
+              <span class="font-tech text-[11px] font-semibold uppercase tracking-wider text-ink-muted">02 / Titik Batas</span>
+              <span id="vertexCountBadge" class="font-tech text-xs text-ink-muted">0 titik</span>
+            </div>
+            <div id="vertexList" class="divide-y divide-slate-100 max-h-48 overflow-y-auto drawer-scroll">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 03 / BIDANG TERSIMPAN (Flat List) -->
+          <div class="py-4">
+            <div class="px-5 mb-2 flex items-center justify-between">
+              <span class="font-tech text-[11px] font-semibold uppercase tracking-wider text-ink-muted">03 / Bidang Tersimpan</span>
+              <span id="savedParcelCount" class="font-tech text-xs font-semibold text-cobalt">0</span>
+            </div>
+            <div id="savedParcelList" class="divide-y divide-slate-100 max-h-52 overflow-y-auto drawer-scroll">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Flat Technical Footer -->
+      <div class="px-5 py-2.5 bg-white border-t border-hairline flex items-center justify-between text-[11px] font-tech text-ink-muted shrink-0">
+        <span>WGS84 / DGN95</span>
+        <span>k0=0.9999 · TM-3°</span>
+      </div>
+    </aside>
+
+    <!-- FULL-HEIGHT MAP WORKSPACE -->
+    <main class="relative flex-1 h-full overflow-hidden isolate bg-slate-50">
+      <div id="gis-map-canvas" class="absolute inset-0 w-full h-full z-10"></div>
+
+      <!-- Minimal White Top-Left Live HUD Strip -->
+      <div id="mapHudBar" class="hidden md:flex absolute top-3 left-3 z-20 pointer-events-none">
+        <div class="pointer-events-auto bg-white/95 text-ink border border-slate-300 rounded-[4px] px-3 py-1.5 shadow-sm flex items-center gap-2.5 text-xs">
+          <span class="flex items-center gap-1.5 font-display font-semibold">
+            <span id="mapStatusDot" class="w-2 h-2 rounded-full bg-teal shrink-0"></span>
+            <span id="mapStatusText">Plot Koordinat</span>
+          </span>
+          <span class="w-px h-3.5 bg-hairline"></span>
+          <span id="hudPrimaryReadout" class="font-tech text-xs text-cobalt font-semibold">TM-3° 49.1 · X 295634.16 · Y 639344.25</span>
+        </div>
+      </div>
+
+      <!-- Minimal White Top-Right Map Controls -->
+      <div class="absolute top-3 right-3 z-20 flex flex-col items-end gap-2">
+        <div class="flex bg-white border border-slate-300 rounded-[4px] p-0.5 shadow-sm" role="group" aria-label="Pilih peta dasar">
+          <button
+            id="btnBaseSat"
+            type="button"
+            aria-pressed="true"
+            aria-label="Peta dasar Citra Satelit"
+            class="basemap-btn px-2.5 py-1.5 rounded-[3px] font-display text-xs font-semibold bg-cobalt text-white transition-colors"
+          >
+            Satelit
+          </button>
+          <button
+            id="btnBaseStreet"
+            type="button"
+            aria-pressed="false"
+            aria-label="Peta dasar Peta Jalan"
+            class="basemap-btn px-2.5 py-1.5 rounded-[3px] font-display text-xs font-medium text-ink hover:bg-cobalt-soft hover:text-cobalt transition-colors"
+          >
+            Jalan
+          </button>
+        </div>
+
+        <div class="flex flex-col bg-white border border-slate-300 rounded-[4px] overflow-hidden shadow-sm divide-y divide-hairline">
+          <button id="btnZoomIn" type="button" class="w-9 h-9 flex items-center justify-center text-ink hover:bg-cobalt-soft hover:text-cobalt transition-colors" aria-label="Perbesar peta">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </button>
+          <button id="btnZoomOut" type="button" class="w-9 h-9 flex items-center justify-center text-ink hover:bg-cobalt-soft hover:text-cobalt transition-colors" aria-label="Perkecil peta">
+            <i data-lucide="minus" class="w-4 h-4"></i>
+          </button>
+          <button id="btnRecenter" type="button" class="w-9 h-9 flex items-center justify-center text-ink hover:bg-cobalt-soft hover:text-cobalt transition-colors" aria-label="Pusatkan peta ke titik aktif">
+            <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Minimal White Bottom-Left Live Cursor Coordinate Bar -->
+      <div class="hidden sm:block absolute bottom-3 left-3 z-20 bg-white/95 border border-slate-300 rounded-[4px] px-3 py-1.5 shadow-sm">
+        <div class="flex items-center gap-2.5 font-tech text-[11px] text-ink">
+          <span id="liveCursorLatLng">-7.782921, 110.367085</span>
+          <span class="text-slate-300">|</span>
+          <span id="liveCursorTm3" class="text-teal font-semibold">TM-3° 49.1: 295634.16, 639344.25</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MOBILE BOTTOM WHITE NAVIGATION (< lg ONLY)                              -->
+  <!-- ======================================================================= -->
+  <nav
+    aria-label="Navigasi utama seluler"
+    class="lg:hidden h-[60px] bg-white border-t border-hairline z-40 grid grid-cols-3 shrink-0"
+  >
+    <button
+      id="mobileTabConvert"
+      type="button"
+      data-mobile-view="convert"
+      aria-current="page"
+      class="mobile-nav-btn flex flex-col items-center justify-center gap-1 font-display text-xs font-semibold text-cobalt border-t-2 border-cobalt"
+    >
+      <i data-lucide="crosshair" class="w-4 h-4"></i>
+      <span>Konversi</span>
+    </button>
+    <button
+      id="mobileTabArea"
+      type="button"
+      data-mobile-view="area"
+      class="mobile-nav-btn flex flex-col items-center justify-center gap-1 font-display text-xs font-medium text-ink-muted border-t-2 border-transparent"
+    >
+      <i data-lucide="pentagon" class="w-4 h-4"></i>
+      <span>Hitung Luas</span>
+    </button>
+    <button
+      id="mobileTabMap"
+      type="button"
+      data-mobile-view="map"
+      class="mobile-nav-btn flex flex-col items-center justify-center gap-1 font-display text-xs font-medium text-ink-muted border-t-2 border-transparent"
+    >
+      <i data-lucide="map" class="w-4 h-4"></i>
+      <span>Peta</span>
+    </button>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- SHARED ACCESSIBLE SUPPORT MODAL                                         -->
+  <!-- ======================================================================= -->
+  <div
+    id="supportModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="supportModalTitle"
+  >
+    <div class="bg-white border border-hairline rounded-[6px] w-full max-w-md shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-hairline flex items-center justify-between">
+        <div>
+          <p class="font-tech text-[10px] uppercase tracking-wider text-cobalt font-semibold">Pijak Bumi // Tentang</p>
+          <h2 id="supportModalTitle" class="font-display text-base font-bold text-ink">SurveyMap Pro</h2>
+        </div>
+        <button
+          id="btnCloseSupport"
+          type="button"
+          class="w-9 h-9 rounded-[4px] text-ink-muted hover:bg-cobalt-soft hover:text-cobalt flex items-center justify-center transition-colors"
+          aria-label="Tutup dialog informasi"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-sm text-ink leading-relaxed">
+        <p>Instrumen kerja survei dan pemetaan yang dirancang untuk keterbacaan lapangan dan presisi pengukuran.</p>
+        <p class="text-xs text-ink-muted bg-slate-50 border-l-2 border-cobalt p-3">
+          Catatan teknis: Hasil konversi dan luas bidang bersifat alat bantu kerja lapangan. Untuk kebutuhan pendaftaran tanah resmi, verifikasi kembali terhadap titik ikat dan ketentuan teknis yang berlaku.
+        </p>
+      </div>
+      <div class="px-5 py-3.5 border-t border-hairline flex justify-end">
+        <button
+          id="btnCloseSupportFooter"
+          type="button"
+          class="h-9 px-4 rounded-[4px] bg-cobalt hover:bg-cobalt-hover text-white font-display text-xs font-semibold transition-colors"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SHARED ACCESSIBLE CONFIRMATION MODAL                                    -->
+  <!-- ======================================================================= -->
+  <div
+    id="confirmModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmModalTitle"
+  >
+    <div class="bg-white border border-hairline rounded-[6px] w-full max-w-sm shadow-xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-hairline flex items-center justify-between">
+        <h2 id="confirmModalTitle" class="font-display text-sm font-bold text-ink">Konfirmasi Penghapusan</h2>
+        <button id="btnCloseConfirm" type="button" class="w-8 h-8 rounded-[4px] text-ink-muted hover:bg-slate-100 flex items-center justify-center" aria-label="Tutup konfirmasi">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5">
+        <p id="confirmModalBody" class="text-sm text-ink">Apakah Anda yakin ingin menghapus data ini?</p>
+      </div>
+      <div class="px-5 py-3 border-t border-hairline flex justify-end gap-2">
+        <button id="btnCancelConfirm" type="button" class="h-9 px-3.5 rounded-[4px] border border-slate-300 bg-white hover:bg-slate-50 text-ink text-xs font-semibold">Batal</button>
+        <button id="btnOkConfirm" type="button" class="h-9 px-3.5 rounded-[4px] bg-red-700 hover:bg-red-800 text-white font-display text-xs font-semibold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBTLE INLINE TOAST -->
+  <div
+    id="toastBox"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200"
+  >
+    <div class="bg-navy text-white font-tech text-xs px-3.5 py-2 rounded-[4px] shadow-lg flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-teal"></span>
+      <span id="toastMessage">Disalin ke papan klip</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GEODETIC MATH ENGINE (WGS84 <-> DMS <-> UTM <-> TM-3°)
+    // =========================================================================
+    const WGS84_A = 6378137.0;
+    const WGS84_F = 1 / 298.257223563;
+    const WGS84_E2 = WGS84_F * (2 - WGS84_F);
+    const WGS84_EP2 = WGS84_E2 / (1 - WGS84_E2);
+
+    const TM3_ZONES = [
+      { code: '46.2', cm: 94.5 }, { code: '47.1', cm: 97.5 }, { code: '47.2', cm: 100.5 },
+      { code: '48.1', cm: 103.5 }, { code: '48.2', cm: 106.5 }, { code: '49.1', cm: 109.5 },
+      { code: '49.2', cm: 112.5 }, { code: '50.1', cm: 115.5 }, { code: '50.2', cm: 118.5 },
+      { code: '51.1', cm: 121.5 }, { code: '51.2', cm: 124.5 }, { code: '52.1', cm: 127.5 },
+      { code: '52.2', cm: 130.5 }, { code: '53.1', cm: 133.5 }, { code: '53.2', cm: 136.5 },
+      { code: '54.1', cm: 139.5 }
+    ];
+
+    function degToRad(d) { return d * Math.PI / 180; }
+    function radToDeg(r) { return r * 180 / Math.PI; }
+
+    function forwardTM(latDeg, lonDeg, cmDeg, k0, fe, fn) {
+      const lat = degToRad(latDeg);
+      const lon = degToRad(lonDeg);
+      const lon0 = degToRad(cmDeg);
+
+      const sinLat = Math.sin(lat);
+      const cosLat = Math.cos(lat);
+      const tanLat = Math.tan(lat);
+
+      const N = WGS84_A / Math.sqrt(1 - WGS84_E2 * sinLat * sinLat);
+      const T = tanLat * tanLat;
+      const C = WGS84_EP2 * cosLat * cosLat;
+      const A = cosLat * (lon - lon0);
+
+      const e2 = WGS84_E2;
+      const e4 = e2 * e2;
+      const e6 = e4 * e2;
+
+      const M = WGS84_A * (
+        (1 - e2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * lat
+        - (3 * e2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * Math.sin(2 * lat)
+        + (15 * e4 / 256 + 45 * e6 / 1024) * Math.sin(4 * lat)
+        - (35 * e6 / 3072) * Math.sin(6 * lat)
+      );
+
+      const x = fe + k0 * N * (
+        A
+        + (1 - T + C) * Math.pow(A, 3) / 6
+        + (5 - 18 * T + T * T + 72 * C - 58 * WGS84_EP2) * Math.pow(A, 5) / 120
+      );
+
+      const y = fn + k0 * (
+        M + N * tanLat * (
+          A * A / 2
+          + (5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4) / 24
+          + (61 - 58 * T + T * T + 600 * C - 330 * WGS84_EP2) * Math.pow(A, 6) / 720
+        )
+      );
+
+      return { x, y };
+    }
+
+    function inverseTM(x, y, cmDeg, k0, fe, fn) {
+      const e2 = WGS84_E2;
+      const e4 = e2 * e2;
+      const e6 = e4 * e2;
+      const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+
+      const M = (y - fn) / k0;
+      const mu = M / (WGS84_A * (1 - e2 / 4 - 3 * e4 / 64 - 5 * e6 / 256));
+
+      const phi1 = mu
+        + (3 * e1 / 2 - 27 * Math.pow(e1, 3) / 32) * Math.sin(2 * mu)
+        + (21 * e1 * e1 / 16 - 55 * Math.pow(e1, 4) / 32) * Math.sin(4 * mu)
+        + (151 * Math.pow(e1, 3) / 96) * Math.sin(6 * mu)
+        + (1097 * Math.pow(e1, 4) / 512) * Math.sin(8 * mu);
+
+      const sinP = Math.sin(phi1);
+      const cosP = Math.cos(phi1);
+      const tanP = Math.tan(phi1);
+
+      const N1 = WGS84_A / Math.sqrt(1 - e2 * sinP * sinP);
+      const T1 = tanP * tanP;
+      const C1 = WGS84_EP2 * cosP * cosP;
+      const R1 = WGS84_A * (1 - e2) / Math.pow(1 - e2 * sinP * sinP, 1.5);
+      const D = (x - fe) / (N1 * k0);
+
+      const lat = phi1 - (N1 * tanP / R1) * (
+        D * D / 2
+        - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * WGS84_EP2) * Math.pow(D, 4) / 24
+        + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * WGS84_EP2 - 3 * C1 * C1) * Math.pow(D, 6) / 720
+      );
+
+      const lon = degToRad(cmDeg) + (
+        D
+        - (1 + 2 * T1 + C1) * Math.pow(D, 3) / 6
+        + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * WGS84_EP2 + 24 * T1 * T1) * Math.pow(D, 5) / 120
+      ) / cosP;
+
+      return { lat: radToDeg(lat), lng: radToDeg(lon) };
+    }
+
+    function toDMS(dec, isLat) {
+      const hemi = isLat ? (dec < 0 ? 'S' : 'N') : (dec < 0 ? 'W' : 'E');
+      const abs = Math.abs(dec);
+      const d = Math.floor(abs);
+      const mFloat = (abs - d) * 60;
+      const m = Math.floor(mFloat);
+      const s = (mFloat - m) * 60;
+      return { d, m, s, hemi, text: `${d}° ${String(m).padStart(2, '0')}' ${s.toFixed(2).padStart(5, '0')}" ${hemi}` };
+    }
+
+    function getBestTm3Zone(lng) {
+      let best = TM3_ZONES[5];
+      let minDiff = Infinity;
+      for (const z of TM3_ZONES) {
+        const diff = Math.abs(lng - z.cm);
+        if (diff < minDiff) {
+          minDiff = diff;
+          best = z;
+        }
+      }
+      return best;
+    }
+
+    function convertAllFromWgs84(lat, lng) {
+      const latDms = toDMS(lat, true);
+      const lngDms = toDMS(lng, false);
+
+      const utmZone = Math.floor((lng + 180) / 6) + 1;
+      const utmCm = (utmZone - 1) * 6 - 180 + 3;
+      const utmHemi = lat < 0 ? 'S' : 'N';
+      const utmFn = lat < 0 ? 10000000 : 0;
+      const utm = forwardTM(lat, lng, utmCm, 0.9996, 500000, utmFn);
+
+      const tm3ZoneObj = getBestTm3Zone(lng);
+      const tm3 = forwardTM(lat, lng, tm3ZoneObj.cm, 0.9999, 200000, 1500000);
+
+      return {
+        lat,
+        lng,
+        latDms,
+        lngDms,
+        dmsText: `${latDms.text}, ${lngDms.text}`,
+        utm: { zone: utmZone, hemi: utmHemi, e: utm.x, n: utm.y },
+        tm3: { zone: tm3ZoneObj.code, cm: tm3ZoneObj.cm, x: tm3.x, y: tm3.y }
+      };
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE (Verified reference: Tugu Yogyakarta)
+    // =========================================================================
+    const DEFAULT_POINT = { lat: -7.782921, lng: 110.367085 };
+
+    const state = {
+      mode: 'convert',
+      mobileView: 'convert',
+      inputSys: 'wgs84',
+      basemap: 'sat',
+      dockOpen: true,
+      currentCoord: convertAllFromWgs84(DEFAULT_POINT.lat, DEFAULT_POINT.lng),
+      history: [],
+      isDigitizing: true,
+      parcelPoints: [],
+      savedParcels: [],
+      pendingConfirmAction: null
+    };
+
+    try {
+      const savedHist = localStorage.getItem('surveymap_pro_redesign_history');
+      if (savedHist) state.history = JSON.parse(savedHist);
+      const savedParc = localStorage.getItem('surveymap_pro_redesign_parcels');
+      if (savedParc) state.savedParcels = JSON.parse(savedParc);
+    } catch (e) {
+      // Safe fallback
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem('surveymap_pro_redesign_history', JSON.stringify(state.history));
+        localStorage.setItem('surveymap_pro_redesign_parcels', JSON.stringify(state.savedParcels));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // =========================================================================
+    // 3. MAP INITIALIZATION (Leaflet + Keyless ArcGIS Tiles)
+    // =========================================================================
+    const map = L.map('gis-map-canvas', {
+      zoomControl: false,
+      center: [DEFAULT_POINT.lat, DEFAULT_POINT.lng],
+      zoom: 16
+    });
+
+    const satLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        maxZoom: 19,
+        attribution: 'Esri, Maxar, Earthstar Geographics'
+      }
+    ).addTo(map);
+
+    const streetLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      {
+        maxZoom: 19,
+        attribution: 'Esri, HERE, Garmin, USGS'
+      }
+    );
+
+    // Cobalt Precision Reticle Marker
+    const convertMarkerIcon = L.divIcon({
+      className: '',
+      html: `
+        <div style="position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;">
+          <div style="position:absolute;width:28px;height:1.5px;background:#245B78;"></div>
+          <div style="position:absolute;height:28px;width:1.5px;background:#245B78;"></div>
+          <div style="width:12px;height:12px;background:#168C86;border:2.5px solid #FFFFFF;border-radius:50%;box-shadow:0 2px 6px rgba(20,43,59,0.45);"></div>
+        </div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+
+    let activeMarker = L.marker([DEFAULT_POINT.lat, DEFAULT_POINT.lng], { icon: convertMarkerIcon }).addTo(map);
+    const parcelLayerGroup = L.layerGroup().addTo(map);
+
+    // =========================================================================
+    // 4. UI HELPERS (Toast, Clipboard, Modals)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMessage').textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-2');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} disalin`)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} disalin`);
+      } catch (e) {
+        showToast('Gagal menyalin teks');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openConfirm(title, body, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalBody').textContent = body;
+      state.pendingConfirmAction = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+      document.getElementById('btnOkConfirm').focus();
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      state.pendingConfirmAction = null;
+    }
+
+    // =========================================================================
+    // 5. RENDER FUNCTIONS
+    // =========================================================================
+    function syncInputsFromCurrentCoord() {
+      const c = state.currentCoord;
+      document.getElementById('inLat').value = c.lat.toFixed(6);
+      document.getElementById('inLng').value = c.lng.toFixed(6);
+
+      document.getElementById('inLatD').value = c.latDms.d;
+      document.getElementById('inLatM').value = c.latDms.m;
+      document.getElementById('inLatS').value = c.latDms.s.toFixed(2);
+      document.getElementById('inLatH').value = c.latDms.hemi;
+
+      document.getElementById('inLngD').value = c.lngDms.d;
+      document.getElementById('inLngM').value = c.lngDms.m;
+      document.getElementById('inLngS').value = c.lngDms.s.toFixed(2);
+      document.getElementById('inLngH').value = c.lngDms.hemi;
+
+      document.getElementById('inUtmZone').value = String(c.utm.zone);
+      document.getElementById('inUtmHemi').value = c.utm.hemi;
+      document.getElementById('inUtmE').value = c.utm.e.toFixed(2);
+      document.getElementById('inUtmN').value = c.utm.n.toFixed(2);
+
+      document.getElementById('inTm3Zone').value = c.tm3.zone;
+      document.getElementById('inTm3X').value = c.tm3.x.toFixed(2);
+      document.getElementById('inTm3Y').value = c.tm3.y.toFixed(2);
+    }
+
+    function updateHudReadout() {
+      const hud = document.getElementById('hudPrimaryReadout');
+      if (state.mode === 'convert') {
+        const c = state.currentCoord;
+        hud.textContent = `TM-3° ${c.tm3.zone} · X ${c.tm3.x.toFixed(2)} · Y ${c.tm3.y.toFixed(2)}`;
+      } else {
+        const { areaM2, perimeterM } = computeParcelMetrics(state.parcelPoints);
+        hud.textContent = `${state.parcelPoints.length} Titik · Luas ${areaM2.toFixed(2)} m² · K ${perimeterM.toFixed(2)} m`;
+      }
+    }
+
+    function renderConversionOutputs() {
+      const c = state.currentCoord;
+      document.getElementById('outWgs84').textContent = `${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`;
+      document.getElementById('outDms').textContent = c.dmsText;
+      document.getElementById('outUtmZone').textContent = `${c.utm.zone}${c.utm.hemi}`;
+      document.getElementById('outUtmE').textContent = `${c.utm.e.toFixed(2)} m`;
+      document.getElementById('outUtmN').textContent = `${c.utm.n.toFixed(2)} m`;
+      document.getElementById('outTm3Zone').textContent = `Zona ${c.tm3.zone}`;
+      document.getElementById('outTm3X').textContent = `${c.tm3.x.toFixed(2)} m`;
+      document.getElementById('outTm3Y').textContent = `${c.tm3.y.toFixed(2)} m`;
+
+      activeMarker.setLatLng([c.lat, c.lng]);
+      document.getElementById('liveCursorLatLng').textContent = `${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`;
+      document.getElementById('liveCursorTm3').textContent = `TM-3° ${c.tm3.zone}: ${c.tm3.x.toFixed(2)}, ${c.tm3.y.toFixed(2)}`;
+      updateHudReadout();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyList');
+      const countEl = document.getElementById('historyCount');
+      const clearBtn = document.getElementById('btnClearHistory');
+
+      countEl.textContent = String(state.history.length);
+      clearBtn.disabled = state.history.length === 0;
+
+      if (state.history.length === 0) {
+        container.innerHTML = `
+          <div class="px-5 py-4 text-xs text-ink-muted">
+            Belum ada titik tersimpan. Tekan <strong>Simpan</strong> setelah menghitung koordinat.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = state.history.map((item) => `
+        <div class="px-5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 transition-colors">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 mb-0.5">
+              <span class="text-xs font-semibold text-ink truncate">${item.label}</span>
+              <span class="font-tech text-[11px] text-ink-muted shrink-0">${item.time}</span>
+            </div>
+            <p class="font-tech text-[11px] text-ink-muted truncate">TM-3° ${item.tm3Zone}: ${item.tm3X}, ${item.tm3Y}</p>
+          </div>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              data-action="load-history"
+              data-id="${item.id}"
+              class="w-9 h-9 rounded-[4px] text-cobalt hover:bg-cobalt-soft flex items-center justify-center transition-colors"
+              aria-label="Muat titik ${item.label}"
+              title="Muat ke peta"
+            >
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </button>
+            <button
+              type="button"
+              data-action="del-history"
+              data-id="${item.id}"
+              class="w-9 h-9 rounded-[4px] text-ink-muted hover:text-red-700 hover:bg-red-50 flex items-center justify-center transition-colors"
+              aria-label="Hapus riwayat ${item.label}"
+              title="Hapus"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons({ nodes: [container] });
+    }
+
+    function computeParcelMetrics(pts) {
+      if (pts.length < 2) return { areaM2: 0, perimeterM: 0 };
+      let perimeter = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        perimeter += Math.hypot(pts[i + 1].tm3X - pts[i].tm3X, pts[i + 1].tm3Y - pts[i].tm3Y);
+      }
+      let area = 0;
+      if (pts.length >= 3) {
+        perimeter += Math.hypot(pts[0].tm3X - pts[pts.length - 1].tm3X, pts[0].tm3Y - pts[pts.length - 1].tm3Y);
+        let sum = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const j = (i + 1) % pts.length;
+          sum += pts[i].tm3X * pts[j].tm3Y - pts[j].tm3X * pts[i].tm3Y;
+        }
+        area = Math.abs(sum) / 2;
+      }
+      return { areaM2: area, perimeterM: perimeter };
+    }
+
+    function renderParcelMapAndPanel() {
+      const pts = state.parcelPoints;
+      const { areaM2, perimeterM } = computeParcelMetrics(pts);
+
+      document.getElementById('metricPoints').textContent = String(pts.length);
+      document.getElementById('metricAreaM2').textContent = areaM2.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('metricAreaHa').textContent = `${(areaM2 / 10000).toFixed(4)} Ha`;
+      document.getElementById('metricPerimeter').textContent = perimeterM.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('vertexCountBadge').textContent = `${pts.length} titik`;
+
+      document.getElementById('btnUndoPoint').disabled = pts.length === 0;
+      document.getElementById('btnCancelDigitize').disabled = pts.length === 0;
+      document.getElementById('btnSaveParcel').disabled = pts.length < 3;
+
+      const statusBadge = document.getElementById('parcelStatusBadge');
+      if (pts.length === 0) {
+        statusBadge.textContent = 'Siap Digitasi';
+        statusBadge.className = 'font-tech text-[11px] font-semibold text-ink-muted';
+      } else {
+        statusBadge.textContent = 'Draft Aktif';
+        statusBadge.className = 'font-tech text-[11px] font-semibold text-cobalt';
+      }
+
+      const vList = document.getElementById('vertexList');
+      if (pts.length === 0) {
+        vList.innerHTML = `<div class="px-5 py-4 text-xs text-ink-muted">Belum ada titik batas. Klik pada peta untuk menambahkan titik pertama.</div>`;
+      } else {
+        vList.innerHTML = pts.map((p, idx) => `
+          <div class="px-5 py-2 flex items-center justify-between gap-2 hover:bg-slate-50">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-tech text-xs font-semibold text-cobalt shrink-0">P${idx + 1}</span>
+              <div class="font-tech text-xs text-ink truncate">${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}</div>
+            </div>
+            <button
+              type="button"
+              data-action="del-vertex"
+              data-idx="${idx}"
+              class="w-8 h-8 rounded-[4px] text-ink-muted hover:text-red-700 hover:bg-red-50 flex items-center justify-center shrink-0"
+              aria-label="Hapus titik batas P${idx + 1}"
+            >
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+        lucide.createIcons({ nodes: [vList] });
+      }
+
+      parcelLayerGroup.clearLayers();
+      if (pts.length > 0) {
+        const latlngs = pts.map((p) => [p.lat, p.lng]);
+        if (pts.length >= 3) {
+          L.polygon(latlngs, {
+            color: '#245B78',
+            weight: 2.5,
+            fillColor: '#168C86',
+            fillOpacity: 0.2
+          }).addTo(parcelLayerGroup);
+        } else if (pts.length === 2) {
+          L.polyline(latlngs, { color: '#245B78', weight: 2.5, dashArray: '5,5' }).addTo(parcelLayerGroup);
+        }
+
+        pts.forEach((p, idx) => {
+          L.circleMarker([p.lat, p.lng], {
+            radius: 5,
+            color: '#FFFFFF',
+            weight: 2,
+            fillColor: '#168C86',
+            fillOpacity: 1
+          }).bindTooltip(`P${idx + 1}`, { permanent: true, direction: 'top', offset: [0, -6], className: 'survey-tooltip' })
+            .addTo(parcelLayerGroup);
+        });
+      }
+
+      updateHudReadout();
+    }
+
+    function renderSavedParcels() {
+      const list = document.getElementById('savedParcelList');
+      document.getElementById('savedParcelCount').textContent = String(state.savedParcels.length);
+
+      if (state.savedParcels.length === 0) {
+        list.innerHTML = `
+          <div class="px-5 py-4 text-xs text-ink-muted leading-relaxed">
+            Belum ada bidang tersimpan. Aktifkan <strong>Digitasi</strong>, klik minimal 3 titik di peta, lalu tekan <strong>Simpan Bidang</strong>.
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = state.savedParcels.map((parcel) => `
+        <div class="px-5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-ink truncate">${parcel.name}</p>
+            <p class="font-tech text-[11px] text-ink-muted">${parcel.areaM2.toFixed(2)} m² · ${parcel.points.length} titik</p>
+          </div>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              data-action="load-parcel"
+              data-id="${parcel.id}"
+              class="w-9 h-9 rounded-[4px] text-cobalt hover:bg-cobalt-soft flex items-center justify-center"
+              aria-label="Muat bidang ${parcel.name}"
+              title="Tampilkan di peta"
+            >
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+            <button
+              type="button"
+              data-action="del-parcel"
+              data-id="${parcel.id}"
+              class="w-9 h-9 rounded-[4px] text-ink-muted hover:text-red-700 hover:bg-red-50 flex items-center justify-center"
+              aria-label="Hapus bidang ${parcel.name}"
+              title="Hapus bidang"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons({ nodes: [list] });
+    }
+
+    function updateModeUI() {
+      const isConvert = state.mode === 'convert';
+
+      document.getElementById('panelConvert').classList.toggle('hidden', !isConvert);
+      document.getElementById('panelArea').classList.toggle('hidden', isConvert);
+      document.getElementById('drawerTitle').textContent = isConvert ? 'Konversi Koordinat' : 'Hitung Luas Bidang';
+
+      document.querySelectorAll('.desktop-tab-btn').forEach((btn) => {
+        const active = btn.dataset.mode === state.mode;
+        btn.setAttribute('aria-selected', String(active));
+        btn.className = active
+          ? 'desktop-tab-btn relative w-full py-3 flex flex-col items-center justify-center gap-1 transition-colors bg-cobalt-soft text-cobalt border-l-[3px] border-cobalt'
+          : 'desktop-tab-btn relative w-full py-3 flex flex-col items-center justify-center gap-1 transition-colors text-ink-muted hover:text-ink hover:bg-slate-50 border-l-[3px] border-transparent';
+      });
+
+      const pillText = document.getElementById('mapStatusText');
+      const pillDot = document.getElementById('mapStatusDot');
+      if (isConvert) {
+        pillText.textContent = 'Plot Koordinat';
+        pillDot.className = 'w-2 h-2 rounded-full bg-teal shrink-0';
+      } else if (state.isDigitizing) {
+        pillText.textContent = 'Digitasi Aktif';
+        pillDot.className = 'w-2 h-2 rounded-full bg-red-600 shrink-0';
+      } else {
+        pillText.textContent = 'Digitasi Dijeda';
+        pillDot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+      }
+
+      const isSmallScreen = window.innerWidth < 1024;
+      const dock = document.getElementById('toolDock');
+
+      if (isSmallScreen) {
+        dock.classList.toggle('hidden', state.mobileView === 'map');
+      } else {
+        dock.classList.toggle('hidden', !state.dockOpen);
+      }
+
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        const active = btn.dataset.mobileView === state.mobileView;
+        if (active) {
+          btn.setAttribute('aria-current', 'page');
+          btn.className = 'mobile-nav-btn flex flex-col items-center justify-center gap-1 font-display text-xs font-semibold text-cobalt border-t-2 border-cobalt';
+        } else {
+          btn.removeAttribute('aria-current');
+          btn.className = 'mobile-nav-btn flex flex-col items-center justify-center gap-1 font-display text-xs font-medium text-ink-muted border-t-2 border-transparent';
+        }
+      });
+
+      updateHudReadout();
+      setTimeout(() => map.invalidateSize(), 120);
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll('.desktop-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        state.mobileView = btn.dataset.mode;
+        state.dockOpen = true;
+        updateModeUI();
+      });
+    });
+
+    document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.mobileView;
+        state.mobileView = view;
+        if (view === 'convert' || view === 'area') {
+          state.mode = view;
+        }
+        updateModeUI();
+      });
+    });
+
+    document.querySelectorAll('.sys-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.inputSys = btn.dataset.sys;
+        document.querySelectorAll('.sys-tab-btn').forEach((b) => {
+          const active = b.dataset.sys === state.inputSys;
+          b.setAttribute('aria-selected', String(active));
+          b.className = active
+            ? 'sys-tab-btn pb-2 text-xs font-display font-semibold text-cobalt border-b-2 border-cobalt transition-colors'
+            : 'sys-tab-btn pb-2 text-xs font-display font-medium text-ink-muted hover:text-ink border-b-2 border-transparent transition-colors';
+        });
+        document.getElementById('fieldsWgs84').classList.toggle('hidden', state.inputSys !== 'wgs84');
+        document.getElementById('fieldsDms').classList.toggle('hidden', state.inputSys !== 'dms');
+        document.getElementById('fieldsUtm').classList.toggle('hidden', state.inputSys !== 'utm');
+        document.getElementById('fieldsTm3').classList.toggle('hidden', state.inputSys !== 'tm3');
+        document.getElementById('convertError').classList.add('hidden');
+      });
+    });
+
+    document.getElementById('convertForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('convertError');
+      errEl.classList.add('hidden');
+
+      let lat, lng;
+      try {
+        if (state.inputSys === 'wgs84') {
+          lat = parseFloat(document.getElementById('inLat').value);
+          lng = parseFloat(document.getElementById('inLng').value);
+        } else if (state.inputSys === 'dms') {
+          const ld = Math.abs(parseFloat(document.getElementById('inLatD').value) || 0);
+          const lm = Math.abs(parseFloat(document.getElementById('inLatM').value) || 0);
+          const ls = Math.abs(parseFloat(document.getElementById('inLatS').value) || 0);
+          const lh = document.getElementById('inLatH').value;
+          const gd = Math.abs(parseFloat(document.getElementById('inLngD').value) || 0);
+          const gm = Math.abs(parseFloat(document.getElementById('inLngM').value) || 0);
+          const gs = Math.abs(parseFloat(document.getElementById('inLngS').value) || 0);
+          const gh = document.getElementById('inLngH').value;
+          lat = (ld + lm / 60 + ls / 3600) * (lh === 'S' ? -1 : 1);
+          lng = (gd + gm / 60 + gs / 3600) * (gh === 'W' ? -1 : 1);
+        } else if (state.inputSys === 'utm') {
+          const zone = parseInt(document.getElementById('inUtmZone').value, 10);
+          const hemi = document.getElementById('inUtmHemi').value;
+          const easting = parseFloat(document.getElementById('inUtmE').value);
+          const northing = parseFloat(document.getElementById('inUtmN').value);
+          if (Number.isNaN(easting) || Number.isNaN(northing)) throw new Error('Masukkan nilai Easting dan Northing yang valid.');
+          const cm = (zone - 1) * 6 - 180 + 3;
+          const res = inverseTM(easting, northing, cm, 0.9996, 500000, hemi === 'S' ? 10000000 : 0);
+          lat = res.lat;
+          lng = res.lng;
+        } else if (state.inputSys === 'tm3') {
+          const zoneCode = document.getElementById('inTm3Zone').value;
+          const x = parseFloat(document.getElementById('inTm3X').value);
+          const y = parseFloat(document.getElementById('inTm3Y').value);
+          if (Number.isNaN(x) || Number.isNaN(y)) throw new Error('Masukkan nilai X dan Y TM-3° yang valid.');
+          const zoneObj = TM3_ZONES.find((z) => z.code === zoneCode) || TM3_ZONES[5];
+          const res = inverseTM(x, y, zoneObj.cm, 0.9999, 200000, 1500000);
+          lat = res.lat;
+          lng = res.lng;
+        }
+
+        if (Number.isNaN(lat) || Number.isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+          throw new Error('Koordinat di luar rentang geografis valid.');
+        }
+
+        state.currentCoord = convertAllFromWgs84(lat, lng);
+        syncInputsFromCurrentCoord();
+        renderConversionOutputs();
+        map.flyTo([lat, lng], Math.max(map.getZoom(), 16), { duration: 0.6 });
+        showToast('Koordinat dikonversi & diplot');
+      } catch (err) {
+        errEl.textContent = err.message || 'Input koordinat tidak valid.';
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btnResetCoord').addEventListener('click', () => {
+      state.currentCoord = convertAllFromWgs84(DEFAULT_POINT.lat, DEFAULT_POINT.lng);
+      syncInputsFromCurrentCoord();
+      renderConversionOutputs();
+      map.flyTo([DEFAULT_POINT.lat, DEFAULT_POINT.lng], 16, { duration: 0.5 });
+      showToast('Kembali ke titik acuan Tugu Yogyakarta');
+    });
+
+    document.getElementById('btnSaveHistory').addEventListener('click', () => {
+      const c = state.currentCoord;
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.history.unshift({
+        id: String(Date.now()),
+        label: `Titik #${state.history.length + 1}`,
+        time: timeStr,
+        lat: c.lat,
+        lng: c.lng,
+        tm3Zone: c.tm3.zone,
+        tm3X: c.tm3.x.toFixed(2),
+        tm3Y: c.tm3.y.toFixed(2)
+      });
+      persistState();
+      renderHistory();
+      showToast('Titik disimpan ke riwayat');
+    });
+
+    document.getElementById('btnClearHistory').addEventListener('click', () => {
+      openConfirm(
+        'Hapus Semua Riwayat?',
+        `Sebanyak ${state.history.length} entri riwayat konversi akan dihapus permanen.`,
+        () => {
+          state.history = [];
+          persistState();
+          renderHistory();
+          showToast('Semua riwayat dihapus');
+        }
+      );
+    });
+
+    document.getElementById('historyList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const item = state.history.find((h) => h.id === id);
+      if (!item) return;
+
+      if (btn.dataset.action === 'load-history') {
+        state.currentCoord = convertAllFromWgs84(item.lat, item.lng);
+        syncInputsFromCurrentCoord();
+        renderConversionOutputs();
+        map.flyTo([item.lat, item.lng], 17, { duration: 0.5 });
+        showToast(`${item.label} dimuat ke peta`);
+      } else if (btn.dataset.action === 'del-history') {
+        state.history = state.history.filter((h) => h.id !== id);
+        persistState();
+        renderHistory();
+        showToast('Entri riwayat dihapus');
+      }
+    });
+
+    document.querySelectorAll('.copy-row-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const c = state.currentCoord;
+        const type = btn.dataset.copy;
+        if (type === 'wgs84') copyText(`${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`, 'WGS84');
+        if (type === 'dms') copyText(c.dmsText, 'DMS');
+        if (type === 'utm') copyText(`UTM ${c.utm.zone}${c.utm.hemi} E:${c.utm.e.toFixed(2)} N:${c.utm.n.toFixed(2)}`, 'UTM');
+        if (type === 'tm3') copyText(`TM-3° ${c.tm3.zone} X:${c.tm3.x.toFixed(2)} Y:${c.tm3.y.toFixed(2)}`, 'TM-3°');
+      });
+    });
+
+    document.getElementById('btnCopyAll').addEventListener('click', () => {
+      const c = state.currentCoord;
+      const text = [
+        `WGS84: ${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`,
+        `DMS: ${c.dmsText}`,
+        `UTM (${c.utm.zone}${c.utm.hemi}): E ${c.utm.e.toFixed(2)} m, N ${c.utm.n.toFixed(2)} m`,
+        `TM-3° BPN (${c.tm3.zone}): X ${c.tm3.x.toFixed(2)} m, Y ${c.tm3.y.toFixed(2)} m`
+      ].join('\n');
+      copyText(text, 'Seluruh hasil konversi');
+    });
+
+    document.getElementById('btnToggleDigitize').addEventListener('click', () => {
+      state.isDigitizing = !state.isDigitizing;
+      const btn = document.getElementById('btnToggleDigitize');
+      const lbl = document.getElementById('btnToggleDigitizeLabel');
+      btn.setAttribute('aria-pressed', String(state.isDigitizing));
+      if (state.isDigitizing) {
+        btn.className = 'h-10 px-3 rounded-[4px] bg-cobalt hover:bg-cobalt-hover text-white font-display text-xs font-semibold transition-colors flex items-center justify-center gap-1.5';
+        lbl.textContent = 'Digitasi: Aktif';
+      } else {
+        btn.className = 'h-10 px-3 rounded-[4px] border border-cobalt bg-white hover:bg-cobalt-soft text-cobalt font-display text-xs font-semibold transition-colors flex items-center justify-center gap-1.5';
+        lbl.textContent = '+ Mulai Digitasi';
+      }
+      updateModeUI();
+    });
+
+    document.getElementById('btnUndoPoint').addEventListener('click', () => {
+      if (state.parcelPoints.length === 0) return;
+      state.parcelPoints.pop();
+      renderParcelMapAndPanel();
+    });
+
+    document.getElementById('btnCancelDigitize').addEventListener('click', () => {
+      if (state.parcelPoints.length === 0) return;
+      state.parcelPoints = [];
+      renderParcelMapAndPanel();
+      showToast('Digitasi dibatalkan');
+    });
+
+    document.getElementById('btnSaveParcel').addEventListener('click', () => {
+      if (state.parcelPoints.length < 3) return;
+      const nameInput = document.getElementById('inParcelName');
+      const name = nameInput.value.trim() || `Bidang #${state.savedParcels.length + 1}`;
+      const { areaM2, perimeterM } = computeParcelMetrics(state.parcelPoints);
+
+      state.savedParcels.unshift({
+        id: String(Date.now()),
+        name,
+        points: [...state.parcelPoints],
+        areaM2,
+        perimeterM
+      });
+      nameInput.value = '';
+      state.parcelPoints = [];
+      persistState();
+      renderParcelMapAndPanel();
+      renderSavedParcels();
+      showToast(`${name} tersimpan`);
+    });
+
+    document.getElementById('vertexList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action="del-vertex"]');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.idx, 10);
+      state.parcelPoints.splice(idx, 1);
+      renderParcelMapAndPanel();
+    });
+
+    document.getElementById('savedParcelList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const parcel = state.savedParcels.find((p) => p.id === id);
+      if (!parcel) return;
+
+      if (btn.dataset.action === 'load-parcel') {
+        state.parcelPoints = [...parcel.points];
+        renderParcelMapAndPanel();
+        const bounds = L.latLngBounds(parcel.points.map((p) => [p.lat, p.lng]));
+        map.fitBounds(bounds, { padding: [60, 60] });
+        showToast(`${parcel.name} dimuat di peta`);
+      } else if (btn.dataset.action === 'del-parcel') {
+        openConfirm('Hapus Bidang Tersimpan?', `Bidang "${parcel.name}" akan dihapus permanen.`, () => {
+          state.savedParcels = state.savedParcels.filter((p) => p.id !== id);
+          persistState();
+          renderSavedParcels();
+          showToast('Bidang dihapus');
+        });
+      }
+    });
+
+    map.on('click', (e) => {
+      const { lat, lng } = e.latlng;
+      if (state.mode === 'convert') {
+        state.currentCoord = convertAllFromWgs84(lat, lng);
+        syncInputsFromCurrentCoord();
+        renderConversionOutputs();
+      } else if (state.mode === 'area' && state.isDigitizing) {
+        const conv = convertAllFromWgs84(lat, lng);
+        state.parcelPoints.push({ lat, lng, tm3X: conv.tm3.x, tm3Y: conv.tm3.y });
+        renderParcelMapAndPanel();
+      }
+    });
+
+    map.on('mousemove', (e) => {
+      const { lat, lng } = e.latlng;
+      const conv = convertAllFromWgs84(lat, lng);
+      document.getElementById('liveCursorLatLng').textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      document.getElementById('liveCursorTm3').textContent = `TM-3° ${conv.tm3.zone}: ${conv.tm3.x.toFixed(2)}, ${conv.tm3.y.toFixed(2)}`;
+    });
+
+    function setBasemap(type) {
+      state.basemap = type;
+      if (type === 'sat') {
+        map.removeLayer(streetLayer);
+        satLayer.addTo(map);
+      } else {
+        map.removeLayer(satLayer);
+        streetLayer.addTo(map);
+      }
+      const btnSat = document.getElementById('btnBaseSat');
+      const btnStr = document.getElementById('btnBaseStreet');
+      btnSat.setAttribute('aria-pressed', String(type === 'sat'));
+      btnStr.setAttribute('aria-pressed', String(type === 'street'));
+      btnSat.className = type === 'sat'
+        ? 'basemap-btn px-2.5 py-1.5 rounded-[3px] font-display text-xs font-semibold bg-cobalt text-white transition-colors'
+        : 'basemap-btn px-2.5 py-1.5 rounded-[3px] font-display text-xs font-medium text-ink hover:bg-cobalt-soft hover:text-cobalt transition-colors';
+      btnStr.className = type === 'street'
+        ? 'basemap-btn px-2.5 py-1.5 rounded-[3px] font-display text-xs font-semibold bg-cobalt text-white transition-colors'
+        : 'basemap-btn px-2.5 py-1.5 rounded-[3px] font-display text-xs font-medium text-ink hover:bg-cobalt-soft hover:text-cobalt transition-colors';
+    }
+
+    document.getElementById('btnBaseSat').addEventListener('click', () => setBasemap('sat'));
+    document.getElementById('btnBaseStreet').addEventListener('click', () => setBasemap('street'));
+    document.getElementById('btnZoomIn').addEventListener('click', () => map.zoomIn());
+    document.getElementById('btnZoomOut').addEventListener('click', () => map.zoomOut());
+    document.getElementById('btnRecenter').addEventListener('click', () => {
+      if (state.mode === 'area' && state.parcelPoints.length > 0) {
+        map.fitBounds(L.latLngBounds(state.parcelPoints.map((p) => [p.lat, p.lng])), { padding: [60, 60] });
+      } else {
+        map.flyTo([state.currentCoord.lat, state.currentCoord.lng], 16, { duration: 0.5 });
+      }
+    });
+
+    document.getElementById('btnToggleDock').addEventListener('click', () => {
+      state.dockOpen = !state.dockOpen;
+      document.getElementById('btnToggleDock').setAttribute('aria-expanded', String(state.dockOpen));
+      document.getElementById('dockToggleLabel').textContent = state.dockOpen ? 'Tutup' : 'Panel';
+      updateModeUI();
+    });
+
+    const supportModal = document.getElementById('supportModal');
+    function openSupport() {
+      supportModal.classList.remove('hidden');
+      document.getElementById('btnCloseSupport').focus();
+    }
+    function closeSupport() { supportModal.classList.add('hidden'); }
+
+    document.getElementById('btnOpenSupport').addEventListener('click', openSupport);
+    document.getElementById('btnOpenSupportMobile').addEventListener('click', openSupport);
+    document.getElementById('btnCloseSupport').addEventListener('click', closeSupport);
+    document.getElementById('btnCloseSupportFooter').addEventListener('click', closeSupport);
+    supportModal.addEventListener('click', (e) => { if (e.target === supportModal) closeSupport(); });
+
+    document.getElementById('btnCloseConfirm').addEventListener('click', closeConfirm);
+    document.getElementById('btnCancelConfirm').addEventListener('click', closeConfirm);
+    document.getElementById('btnOkConfirm').addEventListener('click', () => {
+      const fn = state.pendingConfirmAction;
+      closeConfirm();
+      if (fn) fn();
+    });
+    document.getElementById('confirmModal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('confirmModal')) closeConfirm();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!supportModal.classList.contains('hidden')) closeSupport();
+        if (!document.getElementById('confirmModal').classList.contains('hidden')) closeConfirm();
+      }
+    });
+
+    window.addEventListener('resize', () => updateModeUI());
+
+    // =========================================================================
+    // 7. INITIAL BOOT
+    // =========================================================================
+    syncInputsFromCurrentCoord();
+    renderConversionOutputs();
+    renderHistory();
+    renderParcelMapAndPanel();
+    renderSavedParcels();
+    updateModeUI();
+    lucide.createIcons();
+  </script>
+</body>
+</html>

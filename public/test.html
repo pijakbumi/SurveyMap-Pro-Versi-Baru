@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<body>
+<button id="btn">Download SHP</button>
+<script type="module">
+  import shpwrite from 'https://cdn.skypack.dev/@mapbox/shp-write';
+  
+  document.getElementById('btn').onclick = async () => {
+    try {
+      const geojson = {
+        type: 'FeatureCollection',
+        features: [{
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [110, -7] },
+          properties: { name: 'Test' }
+        }]
+      };
+      
+      const zipData = await shpwrite.zip(geojson);
+      console.log(zipData);
+      alert('Success! length: ' + zipData.length);
+    } catch(e) {
+      alert('Error: ' + e.message);
+    }
+  };
+</script>
+</body>
+</html>

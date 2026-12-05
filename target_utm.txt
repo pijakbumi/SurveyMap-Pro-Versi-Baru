@@ -1,0 +1,41 @@
+                                onChange={(e) => setDmsLonM(e.target.value)}
+                                placeholder="00"
+                                className="w-full text-center text-sm font-mono font-black text-[#1B3F79] outline-none bg-transparent placeholder:text-slate-300 placeholder:font-normal"
+                              />
+                              <span className="text-xs font-bold text-slate-400">'</span>
+                            </div>
+                            <div className="flex items-center gap-1 border-b border-slate-300 pb-1 w-20">
+                              <input
+                                type="number"
+                                step="any"
+                                value={dmsLonS}
+                                onChange={(e) => setDmsLonS(e.target.value)}
+                                placeholder="00.0"
+                                className="w-full text-center text-sm font-mono font-black text-[#1B3F79] outline-none bg-transparent placeholder:text-slate-300 placeholder:font-normal"
+                              />
+                              <span className="text-xs font-bold text-slate-400">"</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-slate-500 font-bold leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <strong className="text-[#1B3F79]">Deteksi Zona Otomatis:</strong> UTM & TM-3 akan disesuaikan otomatis berdasarkan format DMS.
+                      </p>
+                    </div>
+                  )}
+                          <div className="grid grid-cols-3 gap-2">
+                            <div>
+                              <label className="text-[9px] text-slate-500 font-bold block mb-1">Derajat</label>
+                              <input
+                                type="number"
+                                value={dmsLonD}
+                                onChange={(e) => setDmsLonD(e.target.value)}
+                                placeholder="0-180"
+                                className="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-slate-900 font-mono font-bold text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[9px] text-slate-500 font-bold block mb-1">Menit</label>
+                              <input
+                                type="number"
+                                value={dmsLonM}

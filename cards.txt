@@ -1,0 +1,202 @@
+                <div className="flex flex-col gap-3">
+                  {/* Card 1: DD or DMS depending on activeTab */}
+                  {(activeTab === 'DMS' || activeTab === 'UTM' || activeTab === 'TM3') && (
+                    <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-4.5 space-y-3.5 shadow-sm relative overflow-hidden group transition-all">
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-[#1B3F79]/10 rounded-full blur-2xl pointer-events-none" />
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5">
+                          <Globe className="w-4 h-4 text-[#1B3F79]" />
+                          <span className="text-xs font-black text-[#1B3F79] uppercase tracking-wider font-sans">Desimal Derajat (DD)</span>
+                        </div>
+                        <button
+                          onClick={() => handleCopy(`${results.geo.lat.toFixed(4)},${results.geo.lon.toFixed(4)}`, 'geo_pair')}
+                          className="text-[#1B3F79] hover:text-[#2455A2] p-1.5 bg-white rounded-lg shadow-sm border border-slate-200 hover:bg-[#F8FAFC] transition-all cursor-pointer"
+                          title="Salin Koordinat DD"
+                        >
+                          {copiedField === 'geo_pair' ? <Check className="w-3.5 h-3.5 text-[#1B3F79]" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+
+                      <div className="space-y-3 font-mono text-xs relative z-10">
+                        <div>
+                          <div className="text-[10px] text-[#1B3F79] font-sans font-bold block mb-1">Lintang (Y)</div>
+                          <div className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-[#D1DCE3] shadow-sm">
+                            <span className="text-[#1B3F79] font-black text-sm truncate">{results.geo.lat.toFixed(4)}°</span>
+                            <button
+                              onClick={() => handleCopy(results.geo.lat.toFixed(4), 'geo_lat')}
+                              className="text-[#1B3F79] hover:text-[#2455A2] p-1 hover:bg-[#F8FAFC] rounded-lg transition-all cursor-pointer"
+                            >
+                              {copiedField === 'geo_lat' ? <Check className="w-3.5 h-3.5 text-[#1B3F79]" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="text-[10px] text-[#1B3F79] font-sans font-bold block mb-1">Bujur (X)</div>
+                          <div className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-[#D1DCE3] shadow-sm">
+                            <span className="text-[#1B3F79] font-black text-sm truncate">{results.geo.lon.toFixed(4)}°</span>
+                            <button
+                              onClick={() => handleCopy(results.geo.lon.toFixed(4), 'geo_lon')}
+                              className="text-[#1B3F79] hover:text-[#2455A2] p-1 hover:bg-[#F8FAFC] rounded-lg transition-all cursor-pointer"
+                            >
+                              {copiedField === 'geo_lon' ? <Check className="w-3.5 h-3.5 text-[#1B3F79]" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Card 2: DMS for GEO, UTM, TM3 inputs */}
+                  {(activeTab === 'GEO' || activeTab === 'UTM' || activeTab === 'TM3') && (
+                    <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-4.5 space-y-3.5 shadow-sm relative overflow-hidden group transition-all">
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-[#1B3F79]/10 rounded-full blur-2xl pointer-events-none" />
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5">
+                          <Compass className="w-4 h-4 text-[#1B3F79]" />
+                          <span className="text-xs font-black text-[#1B3F79] uppercase tracking-wider font-sans">Derajat Menit Detik (DMS)</span>
+                        </div>
+                        <button
+                          onClick={() => handleCopy(`${getDmsString(results.geo.lat, true)},${getDmsString(results.geo.lon, false)}`, 'dms_pair')}
+                          className="text-[#1B3F79] hover:text-[#2455A2] p-1.5 bg-white rounded-lg shadow-sm border border-slate-200 hover:bg-[#F8FAFC] transition-all cursor-pointer"
+                          title="Salin Koordinat DMS"
+                        >
+                          {copiedField === 'dms_pair' ? <Check className="w-3.5 h-3.5 text-[#1B3F79]" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+
+                      <div className="space-y-3 font-mono text-xs relative z-10">
+                        <div>
+                          <div className="text-[10px] text-[#1B3F79] font-sans font-bold block mb-1">Lintang (Y)</div>
+                          <div className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-[#D1DCE3] shadow-sm">
+                            <span className="text-[#1B3F79] font-black text-sm truncate">{getDmsString(results.geo.lat, true)}</span>
+                            <button
+                              onClick={() => handleCopy(getDmsString(results.geo.lat, true), 'dms_lat')}
+                              className="text-[#1B3F79] hover:text-[#2455A2] p-1 hover:bg-[#F8FAFC] rounded-lg transition-all cursor-pointer"
+                            >
+                              {copiedField === 'dms_lat' ? <Check className="w-3.5 h-3.5 text-[#1B3F79]" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="text-[10px] text-[#1B3F79] font-sans font-bold block mb-1">Bujur (X)</div>
+                          <div className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-[#D1DCE3] shadow-sm">
+                            <span className="text-[#1B3F79] font-black text-sm truncate">{getDmsString(results.geo.lon, false)}</span>
+                            <button
+                              onClick={() => handleCopy(getDmsString(results.geo.lon, false), 'dms_lon')}
+                              className="text-[#1B3F79] hover:text-[#2455A2] p-1 hover:bg-[#F8FAFC] rounded-lg transition-all cursor-pointer"
+                            >
+                              {copiedField === 'dms_lon' ? <Check className="w-3.5 h-3.5 text-[#1B3F79]" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Card 3: UTM for GEO, DMS, TM3 inputs */}
+                  {(activeTab === 'GEO' || activeTab === 'DMS' || activeTab === 'TM3') && (
+                    <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-4.5 space-y-3.5 shadow-sm relative overflow-hidden group transition-all">
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-[#1B3F79]/10 rounded-full blur-2xl pointer-events-none" />
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5">
+                          <Layers className="w-4 h-4 text-[#1B3F79]" />
+                          <span className="text-xs font-black text-[#1B3F79] uppercase tracking-wider font-sans">UTM</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] bg-[#1B3F79] text-white px-2.5 py-1 rounded-lg font-mono font-extrabold shadow-sm">Zone {results.utm.zone}{results.utm.hemi}</span>
+                          <button
+                            onClick={() => handleCopy(`${results.utm.x.toFixed(4)},${results.utm.y.toFixed(4)}`, 'utm_pair')}
+                            className="text-[#1B3F79] hover:text-[#2455A2] p-1.5 bg-white rounded-lg shadow-sm border border-slate-200 hover:bg-[#F8FAFC] transition-all cursor-pointer"
+                            title="Salin Koordinat UTM"
+                          >
+                            {copiedField === 'utm_pair' ? <Check className="w-3.5 h-3.5 text-[#1B3F79]" /> : <Copy className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3 font-mono text-xs relative z-10">
+                        <div>
+                          <div className="text-[10px] text-[#1B3F79] font-sans font-bold block mb-1">Easting (X)</div>
+                          <div className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-[#D1DCE3] shadow-sm">
+                            <span className="text-[#1B3F79] font-black text-sm truncate">{results.utm.x.toFixed(4)} m</span>
+                            <button
+                              onClick={() => handleCopy(results.utm.x.toFixed(4), 'utm_x')}
+                              className="text-[#1B3F79] hover:text-[#2455A2] p-1 hover:bg-[#F8FAFC] rounded-lg transition-all cursor-pointer"
+                            >
+                              {copiedField === 'utm_x' ? <Check className="w-3.5 h-3.5 text-[#1B3F79]" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="text-[10px] text-[#1B3F79] font-sans font-bold block mb-1">Northing (Y)</div>
+                          <div className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-[#D1DCE3] shadow-sm">
+                            <span className="text-[#1B3F79] font-black text-sm truncate">{results.utm.y.toFixed(4)} m</span>
+                            <button
+                              onClick={() => handleCopy(results.utm.y.toFixed(4), 'utm_y')}
+                              className="text-[#1B3F79] hover:text-[#2455A2] p-1 hover:bg-[#F8FAFC] rounded-lg transition-all cursor-pointer"
+                            >
+                              {copiedField === 'utm_y' ? <Check className="w-3.5 h-3.5 text-[#1B3F79]" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Card 4: TM-3 for GEO, DMS, UTM inputs */}
+                  {(activeTab === 'GEO' || activeTab === 'DMS' || activeTab === 'UTM') && (
+                    <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-4.5 space-y-3.5 shadow-sm relative overflow-hidden group transition-all">
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-[#1B3F79]/10 rounded-full blur-2xl pointer-events-none" />
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5">
+                          <MapPin className="w-4.5 h-4.5 text-[#1B3F79]" />
+                          <span className="text-xs font-black text-[#1B3F79] uppercase tracking-wider font-sans">TM-3°</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] bg-[#1B3F79] text-white px-2.5 py-1 rounded-lg font-mono font-extrabold shadow-sm">Zone {results.tm3.zone}</span>
+                          <button
+                            onClick={() => handleCopy(`${results.tm3.x.toFixed(4)},${results.tm3.y.toFixed(4)}`, 'tm3_pair')}
+                            className="text-[#1B3F79] hover:text-[#2455A2] p-1.5 bg-white rounded-lg shadow-sm border border-slate-200 hover:bg-[#F8FAFC] transition-all cursor-pointer"
+                            title="Salin Koordinat TM3"
+                          >
+                            {copiedField === 'tm3_pair' ? <Check className="w-3.5 h-3.5 text-[#1B3F79]" /> : <Copy className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3 font-mono text-xs relative z-10">
+                        <div>
+                          <div className="text-[10px] text-[#1B3F79] font-sans font-bold block mb-1">Easting (X)</div>
+                          <div className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-[#D1DCE3] shadow-sm">
+                            <span className="text-[#1B3F79] font-black text-sm truncate">{results.tm3.x.toFixed(4)} m</span>
+                            <button
+                              onClick={() => handleCopy(results.tm3.x.toFixed(4), 'tm3_x')}
+                              className="text-[#1B3F79] hover:text-[#2455A2] p-1 hover:bg-[#F8FAFC] rounded-lg transition-all cursor-pointer"
+                            >
+                              {copiedField === 'tm3_x' ? <Check className="w-3.5 h-3.5 text-[#1B3F79]" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="text-[10px] text-[#1B3F79] font-sans font-bold block mb-1">Northing (Y)</div>
+                          <div className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-[#D1DCE3] shadow-sm">
+                            <span className="text-[#1B3F79] font-black text-sm truncate">{results.tm3.y.toFixed(4)} m</span>
+                            <button
+                              onClick={() => handleCopy(results.tm3.y.toFixed(4), 'tm3_y')}
+                              className="text-[#1B3F79] hover:text-[#2455A2] p-1 hover:bg-[#F8FAFC] rounded-lg transition-all cursor-pointer"
+                            >
+                              {copiedField === 'tm3_y' ? <Check className="w-3.5 h-3.5 text-[#1B3F79]" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+            </div>

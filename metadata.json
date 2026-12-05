@@ -1,0 +1,10 @@
+{
+  "name": "Remix SurveyMap Pro V2",
+  "description": "Alat konversi koordinat interaktif presisi tinggi antara WGS84 (Geografis), UTM, dan TM-3° untuk kebutuhan GIS dan pertanahan.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,281 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #142B3B;
+  --color-cobalt: #245B78;
+  --color-cobalt-hover: #142B3B;
+  --color-cobalt-soft: #F2F5F7;
+  --color-cobalt-line: #CBD6DE;
+  --color-teal: #168C86;
+  --color-teal-hover: #11726D;
+  --color-teal-soft: #EBF6F5;
+  --color-ink: #142B3B;
+  --color-ink-muted: #647786;
+  --color-light: #F2F5F7;
+  --color-hairline: #DDE4EA;
+
+  --color-survey-primary: #245B78;
+  --color-survey-primary-hover: #142B3B;
+  --color-survey-bg: #F2F5F7;
+  --color-survey-border: #DDE4EA;
+  --color-survey-slate: #647786;
+
+  --font-display: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html, body {
+  font-family: var(--font-sans);
+  background-color: #FFFFFF;
+  color: #142B3B;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-tech,
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Accessible high-contrast keyboard focus outline */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid #245B78 !important;
+  outline-offset: 2px !important;
+}
+
+/* Elegant transparent grid lines pattern background - 28px GIS grid spacing */
+.bg-grid-pattern {
+  background-size: 28px 28px;
+  background-image: 
+    linear-gradient(to right, rgba(20, 43, 59, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 43, 59, 0.055) 1px, transparent 1px);
+}
+
+/* Flat panel styles replacing old glassmorphism & 0px border-radius rules */
+.glass-panel {
+  background: #FFFFFF;
+  border: 1px solid #DDE4EA;
+  border-radius: 6px;
+}
+
+.glass-panel-active {
+  background: #FFFFFF;
+  border: 1px solid #245B78;
+  border-radius: 6px;
+}
+
+.sub-card {
+  background: #F2F5F7;
+  border: 1px solid #DDE4EA;
+  border-radius: 4px;
+}
+
+.sub-card-interactive {
+  cursor: pointer;
+}
+
+.sub-card-interactive:hover {
+  border-color: #245B78;
+  background: #FFFFFF;
+}
+
+/* High contrast inputs optimized for field work */
+.high-glare-input {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD6DE !important;
+  color: #142B3B !important;
+  font-weight: 500;
+  border-radius: 4px;
+  transition: border-color 0.15s ease;
+}
+
+.high-glare-input:focus,
+.high-glare-input:focus-visible {
+  border-color: #245B78 !important;
+  outline: 2px solid #245B78 !important;
+  outline-offset: 2px !important;
+}
+
+.bg-radial-glow {
+  background-color: #F2F5F7 !important;
+  background-image: none !important;
+}
+
+/* Leaflet Light Custom Theme Overrides */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background-color: #F2F5F7 !important;
+  background-image:
+    linear-gradient(to right, rgba(20, 43, 59, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 43, 59, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.leaflet-control-attribution {
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #647786 !important;
+  border-top: 1px solid #DDE4EA;
+  border-left: 1px solid #DDE4EA;
+}
+
+.leaflet-bar {
+  border: 1px solid #DDE4EA !important;
+  box-shadow: 0 1px 3px rgba(20, 43, 59, 0.08) !important;
+  border-radius: 4px !important;
+  overflow: hidden;
+}
+
+.leaflet-bar a {
+  background-color: #FFFFFF !important;
+  color: #142B3B !important;
+  border-bottom: 1px solid #DDE4EA !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.leaflet-bar a:hover {
+  background-color: #F2F5F7 !important;
+  color: #245B78 !important;
+}
+
+/* Tooltip and popup overrides matching Navy & Teal geodetic theme */
+.leaflet-tooltip-pane .leaflet-tooltip {
+  background: #FFFFFF !important;
+  border: 1px solid #245B78 !important;
+  color: #142B3B !important;
+  box-shadow: 0 2px 6px rgba(20, 43, 59, 0.14) !important;
+  border-radius: 4px !important;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.survey-tooltip {
+  background: #142B3B !important;
+  color: #FFFFFF !important;
+  border: 1px solid #168C86 !important;
+  border-radius: 3px !important;
+  padding: 2px 6px !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 6px rgba(20, 43, 59, 0.22) !important;
+}
+
+.survey-tooltip::before {
+  display: none !important;
+}
+
+/* Accessible 6px Scrollbars */
+.custom-scrollbar::-webkit-scrollbar,
+.drawer-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track,
+.drawer-scroll::-webkit-scrollbar-track {
+  background: #FFFFFF;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb,
+.drawer-scroll::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover,
+.drawer-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Spinning slow animation */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 12s linear infinite;
+}
+
+/* Custom Segment dimension label styling */
+.custom-segment-dimension-label {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.custom-segment-dimension-label div {
+  border-radius: 4px !important;
+  text-shadow: 
+    -1.5px -1.5px 0 #ffffff,  
+     1.5px -1.5px 0 #ffffff,
+    -1.5px  1.5px 0 #ffffff,
+     1.5px  1.5px 0 #ffffff,
+    -1.5px  0px   0 #ffffff,
+     1.5px  0px   0 #ffffff,
+     0px   -1.5px 0 #ffffff,
+     0px    1.5px 0 #ffffff,
+     0px    0px   3px #ffffff,
+     0px    0px   3px #ffffff !important;
+}
+
+/* Custom cursors for leaflet map elements based on GIS active tool states */
+#gis-map-canvas.pointer-active .leaflet-container,
+#gis-map-canvas.pointer-active .leaflet-grab,
+#gis-map-canvas.pointer-active .leaflet-interactive,
+#gis-map-canvas.pointer-active {
+  cursor: pointer !important;
+}
+
+#gis-map-canvas.drafting-active .leaflet-container,
+#gis-map-canvas.drafting-active .leaflet-grab,
+#gis-map-canvas.drafting-active .leaflet-interactive,
+#gis-map-canvas.drafting-active {
+  cursor: crosshair !important;
+}
+
+/* Custom Tooltip Transparent Styling (No Background, Borders, or Shadows) */
+.leaflet-tooltip-pane .leaflet-tooltip.no-bg-tooltip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #142B3B !important;
+  text-shadow: 
+    -1.5px -1.5px 0 #ffffff,  
+     1.5px -1.5px 0 #ffffff,
+    -1.5px  1.5px 0 #ffffff,
+     1.5px  1.5px 0 #ffffff,
+    -1.5px  0px   0 #ffffff,
+     1.5px  0px   0 #ffffff,
+     0px   -1.5px 0 #ffffff,
+     0px    1.5px 0 #ffffff,
+     0px    0px   3px #ffffff,
+     0px    0px   3px #ffffff !important;
+}
+.leaflet-tooltip-pane .leaflet-tooltip.no-bg-tooltip::before {
+  display: none !important;
+}
+
+/* Remove arrows/spinners from number inputs */
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+  -webkit-appearance: none; 
+  margin: 0; 
+}
+input[type=number] {
+  -moz-appearance: textfield;
+}

@@ -1,0 +1,231 @@
+                      </div>
+
+                      {/* Parameter Input Manual */}
+                      <div className="space-y-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                        <span className="text-[10px] font-black text-[#1B3F79] uppercase tracking-wider block border-b border-slate-100 pb-1">
+                          Input Koordinat Titik Baru
+                        </span>
+
+                        {luasCoordSystem === 'DD' && (
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="space-y-1">
+                              <label className="text-[9px] font-black text-slate-500 uppercase">Lintang (Y)</label>
+                              <input
+                                type="text"
+                                value={manualLat}
+                                onChange={(e) => setManualLat(e.target.value.replace(',', '.'))}
+                                placeholder="Contoh: -7.885494"
+                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold focus:bg-white focus:border-[#1B3F79] outline-none"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-[9px] font-black text-slate-500 uppercase">Bujur (X)</label>
+                              <input
+                                type="text"
+                                value={manualLon}
+                                onChange={(e) => setManualLon(e.target.value.replace(',', '.'))}
+                                placeholder="Contoh: 110.332192"
+                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold focus:bg-white focus:border-[#1B3F79] outline-none"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {luasCoordSystem === 'DMS' && (
+                          <div className="space-y-2">
+                            {/* DMS Latitude */}
+                            <div className="space-y-1">
+                              <label className="text-[9px] font-black text-slate-500 uppercase block">Lintang (Y)</label>
+                              <div className="grid grid-cols-4 gap-1">
+                                <input
+                                  type="text"
+                                  value={manualDmsLatDeg}
+                                  onChange={(e) => setManualDmsLatDeg(e.target.value)}
+                                  placeholder="Deg"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 text-xs font-mono font-bold text-center"
+                                />
+                                <input
+                                  type="text"
+                                  value={manualDmsLatMin}
+                                  onChange={(e) => setManualDmsLatMin(e.target.value)}
+                                  placeholder="Min"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 text-xs font-mono font-bold text-center"
+                                />
+                                <input
+                                  type="text"
+                                  value={manualDmsLatSec}
+                                  onChange={(e) => setManualDmsLatSec(e.target.value)}
+                                  placeholder="Sec"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 text-xs font-mono font-bold text-center"
+                                />
+                                <select
+                                  value={manualDmsLatDir}
+                                  onChange={(e) => setManualDmsLatDir(e.target.value as 'LU' | 'LS')}
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1 py-1 text-xs font-mono font-bold text-center cursor-pointer"
+                                >
+                                  <option value="LS">LS</option>
+                                  <option value="LU">LU</option>
+                                </select>
+                              </div>
+                            </div>
+
+                            {/* DMS Longitude */}
+                            <div className="space-y-1">
+                              <label className="text-[9px] font-black text-slate-500 uppercase block">Bujur (X)</label>
+                              <div className="grid grid-cols-4 gap-1">
+                                <input
+                                  type="text"
+                                  value={manualDmsLonDeg}
+                                  onChange={(e) => setManualDmsLonDeg(e.target.value)}
+                                  placeholder="Deg"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 text-xs font-mono font-bold text-center"
+                                />
+                                <input
+                                  type="text"
+                                  value={manualDmsLonMin}
+                                  onChange={(e) => setManualDmsLonMin(e.target.value)}
+                                  placeholder="Min"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 text-xs font-mono font-bold text-center"
+                                />
+                                <input
+                                  type="text"
+                                  value={manualDmsLonSec}
+                                  onChange={(e) => setManualDmsLonSec(e.target.value)}
+                                  placeholder="Sec"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 text-xs font-mono font-bold text-center"
+                                />
+                                <select
+                                  value={manualDmsLonDir}
+                                  onChange={(e) => setManualDmsLonDir(e.target.value as 'BT' | 'BB')}
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1 py-1 text-xs font-mono font-bold text-center cursor-pointer"
+                                >
+                                  <option value="BT">BT</option>
+                                  <option value="BB">BB</option>
+                                </select>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {luasCoordSystem === 'UTM' && (
+                          <div className="space-y-2">
+                            <div className="grid grid-cols-2 gap-2">
+                              <div className="space-y-1">
+                                <label className="text-[9px] font-black text-slate-500 uppercase">Easting X (m)</label>
+                                <input
+                                  type="text"
+                                  value={manualUtmX}
+                                  onChange={(e) => setManualUtmX(e.target.value.replace(',', '.'))}
+                                  placeholder="Contoh: 426315"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-mono font-bold"
+                                />
+                              </div>
+                              <div className="space-y-1">
+                                <label className="text-[9px] font-black text-slate-500 uppercase">Northing Y (m)</label>
+                                <input
+                                  type="text"
+                                  value={manualUtmY}
+                                  onChange={(e) => setManualUtmY(e.target.value.replace(',', '.'))}
+                                  placeholder="Contoh: 9128540"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-mono font-bold"
+                                />
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div className="space-y-1">
+                                <label className="text-[9px] font-black text-slate-500 uppercase">Zona UTM</label>
+                                <input
+                                  type="text"
+                                  value={manualUtmZone}
+                                  onChange={(e) => setManualUtmZone(e.target.value)}
+                                  placeholder="Contoh: 49"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-center"
+                                />
+                              </div>
+                              <div className="space-y-1">
+                                <label className="text-[9px] font-black text-slate-500 uppercase">Hemisfer</label>
+                                <select
+                                  value={manualUtmHemi}
+                                  onChange={(e) => setManualUtmHemi(e.target.value as 'N' | 'S')}
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-mono font-bold text-center cursor-pointer"
+                                >
+                                  <option value="S">S (Selatan)</option>
+                                  <option value="N">N (Utara)</option>
+                                </select>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {luasCoordSystem === 'TM3' && (
+                          <div className="flex gap-1.5">
+                            <div className="space-y-1 w-[60px] shrink-0">
+                              <label className="text-[9px] font-black text-slate-500 uppercase">Zona</label>
+                              <input
+                                type="text"
+                                value={manualTm3Zone}
+                                onChange={(e) => setManualTm3Zone(e.target.value)}
+                                placeholder="49.1"
+                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1 py-1.5 text-xs font-mono font-bold text-center"
+                              />
+                            </div>
+                            <div className="space-y-1 flex-1">
+                              <label className="text-[9px] font-black text-slate-500 uppercase">Easting X</label>
+                              <input
+                                type="text"
+                                value={manualTm3X}
+                                onChange={(e) => setManualTm3X(e.target.value.replace(',', '.'))}
+                                placeholder="X (m)"
+                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1 py-1.5 text-xs font-mono font-bold text-center"
+                              />
+                            </div>
+                            <div className="space-y-1 flex-1">
+                              <label className="text-[9px] font-black text-slate-500 uppercase">Northing Y</label>
+                              <input
+                                type="text"
+                                value={manualTm3Y}
+                                onChange={(e) => setManualTm3Y(e.target.value.replace(',', '.'))}
+                                placeholder="Y (m)"
+                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1 py-1.5 text-xs font-mono font-bold text-center"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+
+
+                      {/* Vertices list and add controls */}
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs font-bold text-slate-700">Daftar Titik Batas ({draftVertices.length} Titik)</span>
+                          {draftVertices.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setDraftVertices(prev => prev.slice(0, -1))}
+                              className="text-[10px] text-[#5B6F7A] hover:text-[#1B3F79] font-bold flex items-center gap-1 cursor-pointer"
+                            >
+                              Hapus Titik Terakhir
+                            </button>
+                          )}
+                        </div>
+
+                        {draftVertices.length === 0 ? (
+                          <div className="text-center py-4 bg-white border border-dashed border-slate-300 rounded-xl text-slate-500 text-[11px] font-bold px-2">
+                            Klik langsung di peta atau masukkan koordinat di atas lalu klik Tambah Titik.
+                          </div>
+                        ) : (
+                          <div className="max-h-[160px] overflow-y-auto space-y-1 border border-slate-200 rounded-xl bg-white p-2 custom-scrollbar">
+                            {draftVertices.map((vertex, idx) => {
+                              const itemResults = convertFromGeo(vertex.lat, vertex.lon);
+                              
+                              let displayText = '';
+                              let subText = '';
+                              
+                              if (luasCoordSystem === 'DD') {
+                                displayText = `${vertex.lat.toFixed(4)}, ${vertex.lon.toFixed(4)}`;
+                              } else if (luasCoordSystem === 'DMS') {
+                                const dmsLat = DESIMAL_KE_DMS(vertex.lat);
+                                const dmsLon = DESIMAL_KE_DMS(vertex.lon);
+                                const latDir = vertex.lat >= 0 ? 'LU' : 'LS';
+                                const lonDir = vertex.lon >= 0 ? 'BT' : 'BB';

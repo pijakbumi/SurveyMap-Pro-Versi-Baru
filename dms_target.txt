@@ -1,0 +1,111 @@
+                    </div>
+                  )}
+
+                  {/* DMS (Derajat Menit Detik) */}
+                  {activeTab === 'DMS' && (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-3 animate-fade-in">
+                          <div className="flex justify-between items-center">
+                            <span className="text-xs font-bold text-slate-700">Lintang</span>
+                            <div className="flex bg-slate-200/75 rounded-xl p-1 border border-slate-300 text-[10px] shadow-inner">
+                              <button
+                                type="button"
+                                onClick={() => setDmsLatDir('N')}
+                                className={`px-2 py-1 rounded-lg font-black transition-all cursor-pointer ${dmsLatDir === 'N' ? 'bg-[#1B3F79] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                              >
+                                LU
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDmsLatDir('S')}
+                                className={`px-2 py-1 rounded-lg font-black transition-all cursor-pointer ${dmsLatDir === 'S' ? 'bg-[#1B3F79] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                              >
+                                LS
+                              </button>
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-3 gap-2">
+                            <div>
+                              <label className="text-[9px] text-slate-500 font-bold block mb-1">Derajat</label>
+                              <input
+                                type="number"
+                                value={dmsLatD}
+                                onChange={(e) => setDmsLatD(e.target.value)}
+                                placeholder="0-90"
+                                className="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-slate-900 font-mono font-bold text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[9px] text-slate-500 font-bold block mb-1">Menit</label>
+                              <input
+                                type="number"
+                                value={dmsLatM}
+                                onChange={(e) => setDmsLatM(e.target.value)}
+                                placeholder="0-59"
+                                className="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-slate-900 font-mono font-bold text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[9px] text-slate-500 font-bold block mb-1">Detik</label>
+                              <input
+                                type="number"
+                                step="any"
+                                value={dmsLatS}
+                                onChange={(e) => setDmsLatS(e.target.value)}
+                                placeholder="0-59.9"
+                                className="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-slate-900 font-mono font-bold text-xs"
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-3 animate-fade-in">
+                          <div className="flex justify-between items-center">
+                            <span className="text-xs font-bold text-slate-700">Bujur</span>
+                            <div className="flex bg-slate-200/75 rounded-xl p-1 border border-slate-300 text-[10px] shadow-inner">
+                              <button
+                                type="button"
+                                onClick={() => setDmsLonDir('E')}
+                                className={`px-2 py-1 rounded-lg font-black transition-all cursor-pointer ${dmsLonDir === 'E' ? 'bg-[#1B3F79] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                              >
+                                BT
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDmsLonDir('W')}
+                                className={`px-2 py-1 rounded-lg font-black transition-all cursor-pointer ${dmsLonDir === 'W' ? 'bg-[#1B3F79] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                              >
+                                BB
+                              </button>
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-3 gap-2">
+                            <div>
+                              <label className="text-[9px] text-slate-500 font-bold block mb-1">Derajat</label>
+                              <input
+                                type="number"
+                                value={dmsLonD}
+                                onChange={(e) => setDmsLonD(e.target.value)}
+                                placeholder="0-180"
+                                className="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-slate-900 font-mono font-bold text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[9px] text-slate-500 font-bold block mb-1">Menit</label>
+                              <input
+                                type="number"
+                                value={dmsLonM}
+                                onChange={(e) => setDmsLonM(e.target.value)}
+                                placeholder="0-59"
+                                className="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-slate-900 font-mono font-bold text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[9px] text-slate-500 font-bold block mb-1">Detik</label>
+                              <input
+                                type="number"
+                                step="any"
+                                value={dmsLonS}
+                                onChange={(e) => setDmsLonS(e.target.value)}
+                                placeholder="0-59.9"

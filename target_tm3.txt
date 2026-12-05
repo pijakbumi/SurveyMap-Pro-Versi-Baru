@@ -1,0 +1,47 @@
+                  {/* TM-3 */}
+                  {activeTab === 'TM3' && (
+                    <div className="space-y-4 animate-fade-in">
+                      <div className="flex flex-col divide-y divide-slate-200/80 border-t border-b border-slate-200/80 mt-2">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between py-3 gap-2">
+                          <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                            <span>Easting (X)</span>
+                            <span className="text-[9px] text-slate-500 font-mono font-bold bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">m</span>
+                          </label>
+                          <input
+                            type="text"
+                            value={tm3X}
+                            onChange={(e) => setTm3X(e.target.value.replace(',', '.'))}
+                            placeholder="Contoh: 202000"
+                            className="w-full sm:w-48 text-left sm:text-right text-sm font-mono font-black text-[#1B3F79] outline-none bg-transparent placeholder:text-slate-300 placeholder:font-normal"
+                          />
+                        </div>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between py-3 gap-2">
+                          <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                            <span>Northing (Y)</span>
+                            <span className="text-[9px] text-slate-500 font-mono font-bold bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">m</span>
+                          </label>
+                          <input
+                            type="text"
+                            value={tm3Y}
+                            onChange={(e) => setTm3Y(e.target.value.replace(',', '.'))}
+                            placeholder="Contoh: 1517000"
+                            className="w-full sm:w-48 text-left sm:text-right text-sm font-mono font-black text-[#1B3F79] outline-none bg-transparent placeholder:text-slate-300 placeholder:font-normal"
+                          />
+                        </div>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between py-3 gap-2">
+                          <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                            <span>Zona TM-3°</span>
+                          </label>
+                          <input
+                            type="text"
+                            value={tm3Zone}
+                            onChange={(e) => setTm3Zone(e.target.value)}
+                            placeholder="Contoh: 48.2"
+                            className="w-full sm:w-48 text-left sm:text-right text-sm font-mono font-black text-[#1B3F79] outline-none bg-transparent placeholder:text-slate-300 placeholder:font-normal"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex gap-3 pt-2">
