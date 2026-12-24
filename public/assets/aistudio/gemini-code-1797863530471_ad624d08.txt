@@ -1,0 +1,25 @@
+Perbarui tampilan visual ekspor PDF laporan perhitungan bidang di `src/utils/reportGenerator.ts` (tanpa mengubah rumus luas/keliling/koordinat, utilitas ekspor DXF/SHP, maupun isi teks hukum Disclaimer).
+
+Target visual: jadikan laporan PDF tampil bersih, profesional, dan serasi dengan desain terbaru SurveyMap Pro (latar putih datar bergaya Swiss-cartographic, tanpa banner biru pekat dan tanpa tumpukan card bersudut bulat).
+
+SPESIFIKASI PERBAIKAN VISUAL PDF (`src/utils/reportGenerator.ts`):
+
+1. PALET WARNA & PEMISAHAN TIPOGRAFI:
+- Terapkan palet resmi SurveyMap Pro: Putih `#FFFFFF`, Light `#F2F5F7`, Navy `#142B3B`, Blue `#245B78`, Teal `#168C86`, Slate `#556775` (kontras tinggi untuk teks sekunder), garis tipis `#DDE4EA`, serta `#B91C1C` / `#FEF2F2` khusus kotak peringatan `PENTING`.
+- Hentikan penggunaan font monospace untuk seluruh dokumen. Gunakan font sans-serif (Helvetica / sans yang tersedia di jsPDF) untuk seluruh judul, label, metadata, legenda, header/footer halaman, dan seluruh teks Disclaimer. Gunakan font monospace KHUSUS untuk angka koordinat X/Y, luas, keliling, panjang sisi, skala, dan ID laporan.
+
+2. HALAMAN 1 — HEADER EDITORIAL, STRIP METRIK & SKETSA PETA:
+- Ganti blok banner biru tua tebal di atas dengan garis aksen tipis 3 warna di tepi atas (Navy → Blue → Teal), diikuti header putih bersih: kicker kecil Teal `SURVEYMAP PRO · LAPORAN PENGUKURAN BIDANG DIGITAL` + judul bidang besar Navy (22–24pt bold) di kiri, serta blok metadata (`ID Laporan`, `Sistem Proyeksi`, `Basemap`, `Skala`) rata kanan, ditutup garis bawah tipis Navy.
+- Ganti kartu mengambang bersudut bulat dengan strip metrik datar 3 kolom (`LUAS BIDANG`, `KELILING`, `JUMLAH TITIK`) berlatar `#F2F5F7`, garis tepi kiri 3.5px Teal (`#168C86`), dan garis pemisah vertikal `#DDE4EA`. Samakan format tanda desimal Indonesia di semua metrik (gunakan koma pada Ha, misal `3.611 m² (0,36 Ha)`).
+- Pada `01 Sketsa Bidang`: gunakan bingkai peta tegas `#142B3B` tanpa sudut membulat besar. Perbaiki Panah Utara (North Arrow) agar berada di dalam lencana putih kontras tinggi (border Navy, panah Navy/Blue, huruf `U` tegas) dan posisikan sedikit di bawah teks koordinat pojok kanan atas agar tidak saling bertumpuk.
+- Tambahkan blok Legenda & Referensi Spasial 3 kolom berlatar `#F2F5F7` tepat menempel di bawah bingkai peta (`Legenda Sketsa`, `Referensi Spasial`, dan `Batas Koordinat Peta SW/NE`) agar bagian bawah Halaman 1 terisi seimbang.
+
+3. HALAMAN 2 — TABEL KOORDINAT & DISCLAIMER SANS-SERIF:
+- Pada `02 Daftar Koordinat Titik`: gunakan tabel datar (tanpa sudut melengkung besar), header Navy (`#142B3B`) dengan garis aksen bawah Teal (`#168C86`), zebra striping `#F2F5F7`, serta kolom: `Titik` (center), `X / Easting (m)` (rata kanan, 4 desimal), `Y / Northing (m)` (rata kanan, 4 desimal), `Zona` (center), dan tambahkan kolom `Panjang Sisi (m)` (rata kanan, menampilkan panjang antar titik berurutan seperti `1–2: 69,81`). Tutup tabel dengan satu baris footer ringkasan (`Ringkasan Geometri`, luas dalam Ha, dan `Keliling: ... m` dalam satu baris tanpa terpotong).
+- Pada `03 Syarat, Ketentuan, dan Penolakan Jaminan (Disclaimer)`: pertahankan seluruh teks disclaimer secara verbatim, tetapi ubah tipografinya ke sans-serif yang bersih (9.5–10pt, jarak baris lega) dengan kotak sorotan `PENTING` berlatar `#FEF2F2` dan garis kiri 3.5px `#B91C1C`.
+
+4. RUNNING HEADER & FOOTER KONSISTEN:
+- Tambahkan header tipis di Halaman 2 dan seterusnya (`SURVEYMAP PRO · LAPORAN PERHITUNGAN BIDANG` di kiri, `ID · Nama Bidang` di kanan).
+- Tambahkan footer di SEMUA halaman (`Dihasilkan otomatis oleh sistem SurveyMap Pro pada [TANGGAL]` di kiri, dan `Halaman X dari Y` di kanan).
+
+Setelah selesai mengedit `src/utils/reportGenerator.ts`, jalankan pengecekan TypeScript dan build, lalu laporkan perubahan yang dilakukan.

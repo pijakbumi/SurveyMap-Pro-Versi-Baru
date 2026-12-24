@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { GeographicCoord, BatchCoordinateItem, BidangTanah } from '../types';
 import { Layers, Globe, Map, Compass, MapPin, Ruler, Copy, Check, ExternalLink, Heart, X, Sparkles, Navigation, Maximize2 } from 'lucide-react';
-import { SurveyLocationItem, PRESET_SURVEY_LOCATIONS } from './LocationCardDirectory';
+import { SurveyLocationItem } from '../data/presets';
 
 // Monkeypatch Leaflet to prevent "Invalid LatLng object: (NaN, NaN)" from crashing the app
 if (typeof window !== 'undefined' && L) {
@@ -666,6 +666,7 @@ export default function MapComponent({
   const batchMarkersGroupRef = useRef<L.FeatureGroup | null>(null);
   const polygonsLayerGroupRef = useRef<L.FeatureGroup | null>(null);
   const prevBatchCountRef = useRef<number>(0);
+  const prevBatchSignatureRef = useRef<string>('');
   const draftLayerGroupRef = useRef<L.FeatureGroup | null>(null);
 
   const polygonsRef = useRef<BidangTanah[]>([]);
@@ -1150,8 +1151,11 @@ export default function MapComponent({
       !isNaN(item.lat) && !isNaN(item.lon) && isFinite(item.lat) && isFinite(item.lon) &&
       item.lat >= -90 && item.lat <= 90 && item.lon >= -180 && item.lon <= 180
     );
-    const shouldFitBounds = validBatchItems.length > 0 && prevBatchCountRef.current === 0;
+    const batchSignature = validBatchItems.map((item) => item.id).join('|');
+    const shouldFitBounds =
+      validBatchItems.length > 0 && batchSignature !== prevBatchSignatureRef.current;
     prevBatchCountRef.current = validBatchItems.length;
+    prevBatchSignatureRef.current = batchSignature;
 
     if (shouldFitBounds) {
       const first = validBatchItems[0];
@@ -1162,6 +1166,7 @@ export default function MapComponent({
       map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
     } else if (validBatchItems.length === 0) {
       prevBatchCountRef.current = 0;
+      prevBatchSignatureRef.current = '';
     }
 
     batchCoords.forEach((item) => {
@@ -1632,7 +1637,7 @@ export default function MapComponent({
           <button
             type="button"
             onClick={() => mapRef.current?.zoomIn()}
-            className="w-9 h-9 flex items-center justify-center text-[#142B3B] hover:bg-[#F2F5F7] hover:text-[#245B78] font-mono text-base font-semibold transition-colors cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center text-[#142B3B] hover:bg-[#F2F5F7] hover:text-[#245B78] font-mono text-base font-semibold transition-colors cursor-pointer"
             aria-label="Perbesar peta"
             title="Perbesar peta"
           >
@@ -1641,7 +1646,7 @@ export default function MapComponent({
           <button
             type="button"
             onClick={() => mapRef.current?.zoomOut()}
-            className="w-9 h-9 flex items-center justify-center text-[#142B3B] hover:bg-[#F2F5F7] hover:text-[#245B78] font-mono text-base font-semibold transition-colors cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center text-[#142B3B] hover:bg-[#F2F5F7] hover:text-[#245B78] font-mono text-base font-semibold transition-colors cursor-pointer"
             aria-label="Perkecil peta"
             title="Perkecil peta"
           >
@@ -1650,7 +1655,7 @@ export default function MapComponent({
           <button
             type="button"
             onClick={handleRecenter}
-            className="w-9 h-9 flex items-center justify-center text-[#142B3B] hover:bg-[#F2F5F7] hover:text-[#245B78] transition-colors cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center text-[#142B3B] hover:bg-[#F2F5F7] hover:text-[#245B78] transition-colors cursor-pointer"
             aria-label="Pusatkan peta ke titik aktif"
             title="Pusatkan peta ke titik aktif"
           >
@@ -1661,7 +1666,7 @@ export default function MapComponent({
               type="button"
               onClick={onLocateUser}
               disabled={isLocatingUser}
-              className={`w-9 h-9 flex items-center justify-center transition-colors cursor-pointer ${
+              className={`w-10 h-10 flex items-center justify-center transition-colors cursor-pointer ${
                 isLocatingUser
                   ? 'text-[#168C86] bg-[#F2F5F7]'
                   : 'text-[#142B3B] hover:bg-[#F2F5F7] hover:text-[#245B78]'
@@ -1679,11 +1684,11 @@ export default function MapComponent({
       <div className="hidden sm:block absolute bottom-3 left-3 z-20 bg-white/95 border border-slate-300 rounded-[4px] px-3 py-1.5 shadow-sm pointer-events-none">
         <div className="flex items-center gap-2.5 font-mono text-[11px] text-[#142B3B]">
           <span>
-            {cursorInfo.lat.toFixed(6)}, {cursorInfo.lon.toFixed(6)}
+            {cursorInfo.lat.toFixed(4)}, {cursorInfo.lon.toFixed(4)}
           </span>
           <span className="text-slate-300">|</span>
           <span className="text-[#168C86] font-semibold">
-            TM-3° {cursorInfo.tm3Zone}: {cursorInfo.tm3X.toFixed(2)}, {cursorInfo.tm3Y.toFixed(2)}
+            TM-3° {cursorInfo.tm3Zone}: {cursorInfo.tm3X.toFixed(4)}, {cursorInfo.tm3Y.toFixed(4)}
           </span>
           {userLocation && (
             <>

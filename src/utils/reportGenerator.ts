@@ -8,36 +8,57 @@ export interface PDFExportSettings {
   coordinateSystem: string;
 }
 
-const fetchImageAsBase64 = async (url: string) => {
+const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { mode: 'cors' });
+    if (!res.ok) return null;
     const blob = await res.blob();
+    if (!blob.type.startsWith('image/')) return null;
     return await new Promise<string>((resolve) => {
       const reader = new FileReader();
       reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = () => resolve('');
       reader.readAsDataURL(blob);
-    });
-  } catch (e) {
+    }).then((val) => val || null);
+  } catch {
     return null;
   }
 };
 
+const fetchImageWithFallback = async (urls: string[]): Promise<string | null> => {
+  for (const url of urls) {
+    const b64 = await fetchImageAsBase64(url);
+    if (b64) return b64;
+  }
+  return null;
+};
+
 export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExportSettings) => {
-  const pts = polygon.coordinates.map(c => {
+  const pts = polygon.coordinates.map((c) => {
     const out = convertFromGeo(c.lat, c.lon);
     return { geo: c, utm: out.utm, tm3: out.tm3 };
   });
 
-  const getCoord = (p: any) => {
+  const getCoord = (p: {
+    geo: { lat: number; lon: number };
+    utm: { x: number; y: number };
+    tm3: { x: number; y: number };
+  }) => {
     if (settings.coordinateSystem === 'tm3') return { x: p.tm3.x, y: p.tm3.y };
     if (settings.coordinateSystem === 'wgs84') return { x: p.geo.lon, y: p.geo.lat };
     return { x: p.utm.x, y: p.utm.y };
   };
 
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
-  
-  pts.forEach(p => {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let minLat = Infinity;
+  let maxLat = -Infinity;
+  let minLon = Infinity;
+  let maxLon = -Infinity;
+
+  pts.forEach((p) => {
     const c = getCoord(p);
     if (c.x < minX) minX = c.x;
     if (c.x > maxX) maxX = c.x;
@@ -57,142 +78,162 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
   const svgH = 420;
 
   const rawScale = Math.min((svgW - 2 * padding) / rangeX, (svgH - 2 * padding) / rangeY);
-  
-  let scaleDenominator;
+
+  let scaleDenominator: number;
   if (settings.coordinateSystem === 'wgs84') {
-     scaleDenominator = (3779.52 * 111320) / rawScale;
+    scaleDenominator = (3779.52 * 111320) / rawScale;
   } else {
-     scaleDenominator = 3779.52 / rawScale;
+    scaleDenominator = 3779.52 / rawScale;
   }
-  
+
   const roundScale = (val: number) => {
-     if (val <= 100) return Math.ceil(val / 10) * 10;
-     if (val <= 1000) return Math.ceil(val / 10) * 10;
-     if (val <= 10000) return Math.ceil(val / 100) * 100;
-     if (val <= 100000) return Math.ceil(val / 1000) * 1000;
-     return Math.ceil(val / 10000) * 10000;
+    if (val <= 100) return Math.ceil(val / 10) * 10;
+    if (val <= 1000) return Math.ceil(val / 10) * 10;
+    if (val <= 10000) return Math.ceil(val / 100) * 100;
+    if (val <= 100000) return Math.ceil(val / 1000) * 1000;
+    return Math.ceil(val / 10000) * 10000;
   };
-  
+
   const niceScaleDenominator = roundScale(scaleDenominator);
-  
-  let scale;
+
+  let scale: number;
   if (settings.coordinateSystem === 'wgs84') {
-     scale = (3779.52 / niceScaleDenominator) * 111320;
+    scale = (3779.52 / niceScaleDenominator) * 111320;
   } else {
-     scale = 3779.52 / niceScaleDenominator;
+    scale = 3779.52 / niceScaleDenominator;
   }
 
   const finalSvgW = svgW;
   const finalSvgH = svgH;
 
-  const mapX = (x: number) => padding + (x - minX) * scale + (finalSvgW - 2 * padding - rangeX * scale) / 2;
-  const mapY = (y: number) => padding + (maxY - y) * scale + (finalSvgH - 2 * padding - rangeY * scale) / 2;
+  const mapX = (x: number) =>
+    padding + (x - minX) * scale + (finalSvgW - 2 * padding - rangeX * scale) / 2;
+  const mapY = (y: number) =>
+    padding + (maxY - y) * scale + (finalSvgH - 2 * padding - rangeY * scale) / 2;
 
-  const unmapX = (svgX: number) => minX + (svgX - padding - (finalSvgW - 2 * padding - rangeX * scale) / 2) / scale;
-  const unmapY = (svgY: number) => maxY - (svgY - padding - (finalSvgH - 2 * padding - rangeY * scale) / 2) / scale;
+  const unmapX = (svgX: number) =>
+    minX + (svgX - padding - (finalSvgW - 2 * padding - rangeX * scale) / 2) / scale;
+  const unmapY = (svgY: number) =>
+    maxY - (svgY - padding - (finalSvgH - 2 * padding - rangeY * scale) / 2) / scale;
 
-  const svgPts = pts.map(p => {
+  const svgPts = pts.map((p) => {
     const c = getCoord(p);
     return { x: mapX(c.x), y: mapY(c.y) };
   });
 
-  const polygonPointsStr = svgPts.map(p => `${p.x},${p.y}`).join(' ');
+  const polygonPointsStr = svgPts.map((p) => `${p.x},${p.y}`).join(' ');
 
   let perimeter = 0;
   const edges = svgPts.map((p1, i) => {
     const p2 = svgPts[(i + 1) % svgPts.length];
     const midX = (p1.x + p2.x) / 2;
     const midY = (p1.y + p2.y) / 2;
-    
+
     const svgDx = p2.x - p1.x;
     const svgDy = p2.y - p1.y;
     let angle = Math.atan2(svgDy, svgDx) * (180 / Math.PI);
     if (angle > 90 || angle < -90) {
       angle += 180;
     }
-    
+
     const utm1 = pts[i].utm;
     const utm2 = pts[(i + 1) % pts.length].utm;
     const dx = utm2.x - utm1.x;
     const dy = utm2.y - utm1.y;
-    const dist = Math.sqrt(dx*dx + dy*dy);
+    const dist = Math.sqrt(dx * dx + dy * dy);
     perimeter += dist;
-    
-    const distPx = Math.sqrt(svgDx*svgDx + svgDy*svgDy);
-    return { midX, midY, angle, dist, distPx };
+
+    const distPx = Math.sqrt(svgDx * svgDx + svgDy * svgDy);
+    return { midX, midY, angle, dist, distPx, fromIdx: i + 1, toIdx: ((i + 1) % svgPts.length) + 1 };
   });
 
-  let cx = 0, cy = 0;
-  svgPts.forEach(p => { cx += p.x; cy += p.y; });
-  cx /= svgPts.length;
-  cy /= svgPts.length;
+  // Formatters (Indonesian decimal comma for area/perimeter/edge lengths; 4 decimals for table coords)
+  const formatHa = (val: number) =>
+    val.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formatMeters = (val: number) =>
+    val.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formatSqm = (val: number) => Math.floor(val).toLocaleString('id-ID');
 
-  let stepMeters = 10;
-  if (rangeX > 1000) stepMeters = 500;
-  else if (rangeX > 500) stepMeters = 100;
-  else if (rangeX > 100) stepMeters = 50;
-  else if (rangeX > 20) stepMeters = 10;
-  else stepMeters = 5;
+  const dateStr = new Date()
+    .toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
+    .toUpperCase();
+  const reportId = polygon.id.substring(0, 8).toUpperCase();
+  const utmZoneLabel = pts.length > 0 ? `${pts[0].utm.zone}${pts[0].utm.hemi}` : '-';
+  const tm3ZoneLabel = pts.length > 0 ? pts[0].tm3.zone : '-';
 
-  let centroidLat = 0, centroidLon = 0;
-  let centroidUtmX = 0, centroidUtmY = 0;
-  let centroidTm3X = 0, centroidTm3Y = 0;
-  if (pts.length > 0) {
-    pts.forEach(p => {
-      centroidLat += p.geo.lat;
-      centroidLon += p.geo.lon;
-      centroidUtmX += p.utm.x;
-      centroidUtmY += p.utm.y;
-      centroidTm3X += p.tm3.x;
-      centroidTm3Y += p.tm3.y;
-    });
-    centroidLat /= pts.length;
-    centroidLon /= pts.length;
-    centroidUtmX /= pts.length;
-    centroidUtmY /= pts.length;
-    centroidTm3X /= pts.length;
-    centroidTm3Y /= pts.length;
-  }
+  const isWgs84 = settings.coordinateSystem === 'wgs84';
+  const isUtm = settings.coordinateSystem === 'utm';
+  const isTm3 = settings.coordinateSystem === 'tm3';
 
-  // wPx needs to be relative to the coordinate system scale.
-  // If it's WGS84, stepMeters is meaningless directly unless we convert it.
-  const wPx = settings.coordinateSystem === 'wgs84' ? stepMeters * (scale / 111320) : stepMeters * scale;
+  const projectionShort = isWgs84
+    ? 'WGS84 Geografis'
+    : isTm3
+    ? `TM-3° Zona ${tm3ZoneLabel}`
+    : isUtm
+    ? `UTM Zona ${utmZoneLabel}`
+    : `Multi-CRS (UTM ${utmZoneLabel})`;
 
-  const dateStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase();
-  const zoneStr = pts.length > 0 ? `ZONA ${pts[0].utm.zone}${pts[0].utm.hemi}` : '';
-  const tm3ZoneStr = pts.length > 0 ? pts[0].tm3.zone : '';
+  const projectionFull = isWgs84
+    ? 'Geografis WGS84 (Derajat Desimal)'
+    : isTm3
+    ? `TM-3° Zona ${tm3ZoneLabel} (DGN95 / WGS84)`
+    : isUtm
+    ? `UTM Zona ${utmZoneLabel} (WGS84)`
+    : `WGS84 · UTM ${utmZoneLabel} · TM-3° ${tm3ZoneLabel}`;
 
+  const tableUnitLabel = isWgs84 ? 'Satuan Derajat (°)' : 'Satuan Meter (m)';
+
+  const basemapHeaderLabel =
+    settings.basemap === 'none'
+      ? 'Tanpa Basemap'
+      : settings.basemap === 'satellite'
+      ? 'Satellite Hybrid'
+      : 'Peta Jalan (OSM)';
+
+  const basemapLegendLabel =
+    settings.basemap === 'none'
+      ? 'Tanpa Basemap (Poligon)'
+      : settings.basemap === 'satellite'
+      ? 'Citra Satelit Hybrid'
+      : 'Peta Jalan (OSM)';
+
+  const isSatellite = settings.basemap === 'satellite';
   let tileHtml = '';
-  if (settings.basemap !== 'none') {
+  const hasBasemap = settings.basemap !== 'none' && pts.length > 0;
+
+  if (hasBasemap) {
     const xLeft = unmapX(0);
     const xRight = unmapX(finalSvgW);
     const yTop = unmapY(0);
     const yBottom = unmapY(finalSvgH);
 
-    let expMinLat, expMaxLat, expMinLon, expMaxLon;
+    let expMinLat: number;
+    let expMaxLat: number;
+    let expMinLon: number;
+    let expMaxLon: number;
 
     if (settings.coordinateSystem === 'tm3') {
-        const zone = pts[0].tm3.zone;
-        const p1 = convertFromTm3(xLeft, yBottom, zone);
-        const p2 = convertFromTm3(xRight, yTop, zone);
-        expMinLon = Math.min(p1.geo.lon, p2.geo.lon);
-        expMaxLon = Math.max(p1.geo.lon, p2.geo.lon);
-        expMinLat = Math.min(p1.geo.lat, p2.geo.lat);
-        expMaxLat = Math.max(p1.geo.lat, p2.geo.lat);
+      const zone = pts[0].tm3.zone;
+      const p1 = convertFromTm3(xLeft, yBottom, zone);
+      const p2 = convertFromTm3(xRight, yTop, zone);
+      expMinLon = Math.min(p1.geo.lon, p2.geo.lon);
+      expMaxLon = Math.max(p1.geo.lon, p2.geo.lon);
+      expMinLat = Math.min(p1.geo.lat, p2.geo.lat);
+      expMaxLat = Math.max(p1.geo.lat, p2.geo.lat);
     } else if (settings.coordinateSystem === 'utm') {
-        const zone = pts[0].utm.zone;
-        const hemi = pts[0].utm.hemi;
-        const p1 = convertFromUtm(xLeft, yBottom, zone, hemi);
-        const p2 = convertFromUtm(xRight, yTop, zone, hemi);
-        expMinLon = Math.min(p1.geo.lon, p2.geo.lon);
-        expMaxLon = Math.max(p1.geo.lon, p2.geo.lon);
-        expMinLat = Math.min(p1.geo.lat, p2.geo.lat);
-        expMaxLat = Math.max(p1.geo.lat, p2.geo.lat);
+      const zone = pts[0].utm.zone;
+      const hemi = pts[0].utm.hemi;
+      const p1 = convertFromUtm(xLeft, yBottom, zone, hemi);
+      const p2 = convertFromUtm(xRight, yTop, zone, hemi);
+      expMinLon = Math.min(p1.geo.lon, p2.geo.lon);
+      expMaxLon = Math.max(p1.geo.lon, p2.geo.lon);
+      expMinLat = Math.min(p1.geo.lat, p2.geo.lat);
+      expMaxLat = Math.max(p1.geo.lat, p2.geo.lat);
     } else {
-        expMinLon = Math.min(xLeft, xRight);
-        expMaxLon = Math.max(xLeft, xRight);
-        expMinLat = Math.min(yBottom, yTop);
-        expMaxLat = Math.max(yBottom, yTop);
+      expMinLon = Math.min(xLeft, xRight);
+      expMaxLon = Math.max(xLeft, xRight);
+      expMinLat = Math.min(yBottom, yTop);
+      expMaxLat = Math.max(yBottom, yTop);
     }
 
     const maxDiff = Math.max(expMaxLat - expMinLat, expMaxLon - expMinLon);
@@ -204,18 +245,34 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
     else if (maxDiff > 0.005) zoom = 17;
     else if (maxDiff > 0.002) zoom = 18;
 
-    const lon2tile = (lon: number, zoom: number) => Math.floor((lon + 180) / 360 * Math.pow(2, zoom));
-    const lat2tile = (lat: number, zoom: number) => Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * Math.pow(2, zoom));
+    const lon2tile = (lon: number, z: number) =>
+      Math.floor(((lon + 180) / 360) * Math.pow(2, z));
+    const lat2tile = (lat: number, z: number) =>
+      Math.floor(
+        ((1 -
+          Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) /
+            Math.PI) /
+          2) *
+          Math.pow(2, z)
+      );
     const tile2lon = (x: number, z: number) => (x / Math.pow(2, z)) * 360 - 180;
     const tile2lat = (y: number, z: number) => {
-      const n = Math.PI - 2 * Math.PI * y / Math.pow(2, z);
-      return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+      const n = Math.PI - (2 * Math.PI * y) / Math.pow(2, z);
+      return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
     };
 
     const txMin = lon2tile(expMinLon, zoom);
     const txMax = lon2tile(expMaxLon, zoom);
     const tyMin = lat2tile(expMaxLat, zoom);
     const tyMax = lat2tile(expMinLat, zoom);
+
+    const tileTasks: Array<{
+      svgX: number;
+      svgY: number;
+      w: number;
+      h: number;
+      urls: string[];
+    }> = [];
 
     for (let tx = txMin; tx <= txMax; tx++) {
       for (let ty = tyMin; ty <= tyMax; ty++) {
@@ -231,312 +288,829 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
         const c2 = getCoord({ geo: p2.geo, utm: p2.utm, tm3: p2.tm3 });
 
         const x1 = mapX(c1.x);
-        const y1 = mapY(c1.y); 
+        const y1 = mapY(c1.y);
         const x2 = mapX(c2.x);
-        const y2 = mapY(c2.y); 
+        const y2 = mapY(c2.y);
 
         const svgX = Math.min(x1, x2);
         const svgY = Math.min(y1, y2);
         const w = Math.abs(x2 - x1);
         const h = Math.abs(y2 - y1);
 
-        const url = settings.basemap === 'satellite'
-          ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${tx}`
-          : `https://tile.openstreetmap.org/${zoom}/${tx}/${ty}.png`;
-        
-        const b64 = await fetchImageAsBase64(url);
-        if (b64) {
-          tileHtml += `<image x="${svgX}" y="${svgY}" width="${w}" height="${h}" href="${b64}" preserveAspectRatio="none" opacity="${settings.basemap === 'satellite' ? 1.0 : 0.6}"/>`;
-        }
+        const shard = (Math.abs(tx) + Math.abs(ty)) % 4;
+        const urls = isSatellite
+          ? [
+              // Match MapComponent default basemap: Google Maps Satellite Hybrid
+              `https://mt${shard}.google.com/vt/lyrs=y&x=${tx}&y=${ty}&z=${zoom}`,
+              // Fallback if Google tile fails due to CORS/network
+              `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${tx}`,
+            ]
+          : [`https://tile.openstreetmap.org/${zoom}/${tx}/${ty}.png`];
+
+        tileTasks.push({ svgX, svgY, w, h, urls });
       }
     }
+
+    const fetchedTiles = await Promise.all(
+      tileTasks.map(async (t) => {
+        const b64 = await fetchImageWithFallback(t.urls);
+        return b64
+          ? `<image x="${t.svgX}" y="${t.svgY}" width="${t.w + 0.5}" height="${t.h + 0.5}" href="${b64}" preserveAspectRatio="none" opacity="${isSatellite ? 1.0 : 0.85}"/>`
+          : '';
+      })
+    );
+    tileHtml = fetchedTiles.join('');
   }
 
-  const cInk = '#1B3F79';
-  const cPanel = '#FFFFFF';
-  const cFaint = '#CBD5E1';
-  const cMuted = '#64748B';
-  const cAccent = '#0284C7';
-  const cPaper = '#F8FAFC';
-  const cLine = '#E2E8F0';
-  const cStripe = '#F1F5F9';
+  // Swiss-cartographic SurveyMap Pro Palette
+  const cWhite = '#FFFFFF';
+  const cLight = '#F2F5F7';
+  const cNavy = '#142B3B';
+  const cBlue = '#245B78';
+  const cTeal = '#168C86';
+  const cSlate = '#556775';
+  const cLine = '#DDE4EA';
+  const cDanger = '#B91C1C';
+  const cDangerBg = '#FEF2F2';
 
-  const isWgs84 = settings.coordinateSystem === 'wgs84';
-  const isUtm = settings.coordinateSystem === 'utm';
-  const isTm3 = settings.coordinateSystem === 'tm3';
+  const polyStroke = isSatellite ? '#38BDF8' : cBlue;
+  const polyFill = isSatellite ? '#38BDF8' : cTeal;
 
-  return `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-      <meta charset="utf-8">
-      <style>
-        
-        body { margin: 0; padding: 0; background: #ffffff; }
-        .report-root {
-          font-family: 'IBM Plex Mono', monospace;
-          color: ${cInk};
-          background: ${cPaper};
-          width: 100%;
-          max-width: 820px;
-          margin: 0 auto;
-          box-sizing: border-box;
+  const swText = isWgs84
+    ? `${minX.toFixed(5)}° / ${minY.toFixed(5)}°`
+    : `${minX.toFixed(1)} mE / ${minY.toFixed(1)} mN`;
+  const neText = isWgs84
+    ? `${maxX.toFixed(5)}° / ${maxY.toFixed(5)}°`
+    : `${maxX.toFixed(1)} mE / ${maxY.toFixed(1)} mN`;
+
+  const swLegendText = isWgs84
+    ? `${minY.toFixed(5)}°, ${minX.toFixed(5)}°`
+    : `${minX.toFixed(1)} mE, ${minY.toFixed(1)} mN`;
+  const neLegendText = isWgs84
+    ? `${maxY.toFixed(5)}°, ${maxX.toFixed(5)}°`
+    : `${maxX.toFixed(1)} mE, ${maxY.toFixed(1)} mN`;
+
+  const markerRadius = Math.max(5.5, Math.min(9.5, 200 / Math.max(pts.length, 1)));
+  const markerFontSize = Math.max(5, Math.min(8.5, markerRadius * 0.95));
+
+  // Separate Disclaimer onto Page 3 if coordinate table has many vertices so nothing overflows
+  const splitDisclaimerPage = pts.length > 12;
+  const totalPages = splitDisclaimerPage ? 3 : 2;
+
+  const buildRunningHeader = () => `
+    <div class="running-header">
+      <div class="rh-left">SURVEYMAP PRO &middot; LAPORAN PERHITUNGAN BIDANG</div>
+      <div class="rh-right">ID: <span class="mono">${reportId}</span> &nbsp;&middot;&nbsp; ${polygon.nama.toUpperCase()}</div>
+    </div>
+  `;
+
+  const buildRunningFooter = (pageNum: number) => `
+    <div class="running-footer">
+      <div class="rf-left">Dihasilkan otomatis oleh sistem SurveyMap Pro pada ${dateStr}</div>
+      <div class="rf-right">Halaman ${pageNum} dari ${totalPages}</div>
+    </div>
+  `;
+
+  const buildTableHeader = () => {
+    if (isWgs84) {
+      return `
+        <tr>
+          <th class="center" style="width: 58px;">Titik</th>
+          <th class="right">Latitude (&deg;)</th>
+          <th class="right">Longitude (&deg;)</th>
+          <th class="center" style="width: 82px;">Datum</th>
+          <th class="right" style="width: 132px;">Panjang Sisi (m)</th>
+        </tr>
+      `;
+    }
+    if (isTm3) {
+      return `
+        <tr>
+          <th class="center" style="width: 58px;">Titik</th>
+          <th class="right">X / Easting (m)</th>
+          <th class="right">Y / Northing (m)</th>
+          <th class="center" style="width: 78px;">Zona</th>
+          <th class="right" style="width: 132px;">Panjang Sisi (m)</th>
+        </tr>
+      `;
+    }
+    if (isUtm) {
+      return `
+        <tr>
+          <th class="center" style="width: 58px;">Titik</th>
+          <th class="right">X / Easting (m)</th>
+          <th class="right">Y / Northing (m)</th>
+          <th class="center" style="width: 78px;">Zona</th>
+          <th class="right" style="width: 132px;">Panjang Sisi (m)</th>
+        </tr>
+      `;
+    }
+    return `
+      <tr>
+        <th class="center" style="width: 44px;">Titik</th>
+        <th class="right">WGS84 (Lat / Lon)</th>
+        <th class="right">UTM (E / N / Zona)</th>
+        <th class="right">TM-3&deg; (X / Y / Zona)</th>
+        <th class="right" style="width: 112px;">Panjang Sisi (m)</th>
+      </tr>
+    `;
+  };
+
+  const buildTableRows = () =>
+    pts
+      .map((p, i) => {
+        const edge = edges[i];
+        const edgeLabel = `${edge.fromIdx}&ndash;${edge.toIdx}: ${formatMeters(edge.dist)}`;
+        if (isWgs84) {
+          return `
+            <tr>
+              <td class="center idx-cell">${i + 1}</td>
+              <td class="right mono">${p.geo.lat.toFixed(4)}</td>
+              <td class="right mono">${p.geo.lon.toFixed(4)}</td>
+              <td class="center mono zone-cell">WGS84</td>
+              <td class="right mono edge-cell">${edgeLabel}</td>
+            </tr>
+          `;
         }
-        .report-header {
-          background: ${cInk};
-          color: #fff;
-          padding: 34px 40px 64px;
-          position: relative;
+        if (isTm3) {
+          return `
+            <tr>
+              <td class="center idx-cell">${i + 1}</td>
+              <td class="right mono">${p.tm3.x.toFixed(4)}</td>
+              <td class="right mono">${p.tm3.y.toFixed(4)}</td>
+              <td class="center mono zone-cell">${p.tm3.zone}</td>
+              <td class="right mono edge-cell">${edgeLabel}</td>
+            </tr>
+          `;
         }
-        .eyebrow {
-          font-family: monospace;
-          font-size: 11px;
-          letter-spacing: .14em;
-          text-transform: uppercase;
-          color: #38BDF8;
-          margin-bottom: 10px;
-          line-height: normal;
+        if (isUtm) {
+          return `
+            <tr>
+              <td class="center idx-cell">${i + 1}</td>
+              <td class="right mono">${p.utm.x.toFixed(4)}</td>
+              <td class="right mono">${p.utm.y.toFixed(4)}</td>
+              <td class="center mono zone-cell">${p.utm.zone}${p.utm.hemi}</td>
+              <td class="right mono edge-cell">${edgeLabel}</td>
+            </tr>
+          `;
         }
-        .eyebrow::before { content: ""; width: 16px; height: 2px; background: #38BDF8; display: inline-block; vertical-align: middle; margin-right: 8px; margin-top: -2px; }
-        .report-header h1 {
-          font-size: 34px;
-          font-weight: 700;
-          margin: 0;
-          letter-spacing: -.01em;
-        }
-        .report-header .sub {
-          margin-top: 6px;
-          font-size: 13.5px;
-          color: #94A3B8;
-        }
-        .header-tags {
-          margin-top: 20px; text-align: left;
-        }
-        .tag {
-          font-family: monospace;
-          font-size: 13.5px;
-          font-weight: 700;
-          color: #E2E8F0;
-          display: inline-block;
-          vertical-align: middle;
-          line-height: normal;
-        }
-        .summary-grid {
-          display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1px;
-          background: ${cLine};
-          margin: -18px 40px 0;
-          position: relative;
-          z-index: 10;
-          border-radius: 12px;
-          overflow: hidden;
-        }
-        .stat { background: ${cPanel}; padding: 16px 18px; }
-        .stat .label {
-          font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em;
-          color: #475569; font-weight: 600; margin-bottom: 6px;
-        }
-        .stat .value { font-weight: 700; font-size: 21px; color: ${cInk}; }
-        .stat .value small { font-weight: 500; font-size: 12px; color: ${cMuted}; margin-left: 4px; }
-        .stat.accent .value { color: ${cAccent}; }
-        section { padding: 6px 40px 8px; }
-        .section-title {
-          display: flex; align-items: center; gap: 10px; margin: 22px 0 14px;
-          line-height: normal;
-        }
-        .section-title h2 { font-size: 16px; font-weight: 600; margin: 0; padding-bottom: 2px; }
-        .section-title .idx { font-family: monospace; font-size: 11px; color: ${cAccent}; font-weight: bold; padding-bottom: 2px; }
-        .section-title::after { content: ""; flex: 1; height: 1px; background: transparent; }
-        .sketch-wrap {
-          background: ${cPanel}; border: 1px solid ${cLine}; border-radius: 14px; padding: 10px;
-          overflow: auto;
-        }
-        .sketch-wrap svg { display: block; width: 100%; height: auto; }
-        .sketch-caption {
-          display: flex; justify-content: space-between; align-items: center;
-          font-family: monospace; font-size: 10.5px; color: ${cMuted};
-          padding: 10px 6px 2px;
-        }
-        .table-wrap {
-          background: ${cPanel}; border: 1px solid ${cLine}; border-radius: 14px; overflow: hidden;
-        }
-        table { width: 100%; border-collapse: collapse; }
-        thead th {
-          background: ${cInk}; color: #fff;
-          font-size: 12.5px; font-weight: 600; padding: 10px 10px; text-align: center;
-          border-left: 1px solid rgba(255,255,255,.12);
-        }
-        thead tr.cols th {
-          background: #1B3F79; color: #CBD5E1; font-family: monospace; font-size: 12.5px; padding: 8px;
-        }
-        tbody td {
-          font-family: monospace; font-size: 14px; text-align: center; padding: 14px 10px;
-          border-top: 1px solid ${cLine};
-        }
-        tbody tr:nth-child(even) { background: ${cStripe}; }
-        .badge {
-          color: ${cInk}; font-weight: 700; font-size: 14.5px;
-          line-height: normal;
-        }
-        .report-footer {
-          margin-top: 8px; padding: 20px 40px 30px;
-          display: flex; justify-content: space-between; align-items: flex-end;
-        }
-        .report-footer .note { font-size: 11px; color: ${cFaint}; max-width: 420px; line-height: 1.5; }
-        .report-footer .gen { font-family: monospace; font-size: 10.5px; color: ${cMuted}; text-align: right; }
-      </style>
-    </head>
-    <body>
-      <div class="report-root">
-        <div style="min-height: 1160px;">
-        <header class="report-header">
-          
-          <h1>${polygon.nama}</h1>
-          
-          <div class="header-tags">
-            
-            <span class="tag" style="margin-right:16px;">BASEMAP: ${settings.basemap === 'none' ? 'TIDAK ADA' : settings.basemap.toUpperCase()}</span>
-            <span class="tag" style="margin-right:16px;">SKALA 1:${niceScaleDenominator}</span>
-            <span class="tag">UTM ${zoneStr}</span>
+        return `
+          <tr>
+            <td class="center idx-cell">${i + 1}</td>
+            <td class="right mono small-multi">${p.geo.lat.toFixed(4)}<br/>${p.geo.lon.toFixed(4)}</td>
+            <td class="right mono small-multi">${p.utm.x.toFixed(4)}<br/>${p.utm.y.toFixed(4)} <span class="zone-inline">${p.utm.zone}${p.utm.hemi}</span></td>
+            <td class="right mono small-multi">${p.tm3.x.toFixed(4)}<br/>${p.tm3.y.toFixed(4)} <span class="zone-inline">${p.tm3.zone}</span></td>
+            <td class="right mono edge-cell">${edgeLabel}</td>
+          </tr>
+        `;
+      })
+      .join('');
+
+  const disclaimerSectionHtml = `
+    <section class="disclaimer-section">
+      <div class="sec-head" style="margin-bottom: 10px;">
+        <div class="sec-title">
+          <span class="sec-idx mono">03</span>
+          <h2>Syarat, Ketentuan, dan Penolakan Jaminan (Disclaimer)</h2>
+        </div>
+      </div>
+      <div class="disc-subtitle">Hasil Digitasi dan Perhitungan Luas Bidang Tanah Digital</div>
+
+      <div class="warning-box">
+        <strong class="warn-label">PENTING:</strong> Peta sketsa, koordinat titik, dan luas bidang dalam laporan ini <strong>bukan produk hukum resmi</strong> dan <strong>tidak memiliki kekuatan hukum</strong>.
+      </div>
+
+      <div class="disc-body">
+        <div class="disc-item">
+          <div class="disc-heading">1. Dasar Data dan Keterbatasan Akurasi</div>
+          <p>Digitasi dilakukan di atas citra satelit (basemap satellite), bukan hasil pengukuran terestris atau kadastral. Metode ini berpotensi mengandung pergeseran geometris, distorsi proyeksi, dan keterbatasan resolusi spasial yang memengaruhi presisi batas bidang yang diplot.</p>
+        </div>
+
+        <div class="disc-item">
+          <div class="disc-heading">2. Bukan Batas Bidang Tanah Resmi</div>
+          <p>Garis batas dan titik koordinat tidak menggantikan atau merepresentasikan batas kepemilikan tanah yang sah.</p>
+        </div>
+
+        <div class="disc-item">
+          <div class="disc-heading">3. Larangan Penggunaan dan Batasan Tanggung Jawab</div>
+          <p style="margin-bottom: 5px;">Laporan disediakan sebagaimana adanya dan dilarang dijadikan:</p>
+          <div class="disc-list">
+            <div>a. alat bukti hukum atau dokumen formal dalam sengketa pertanahan, di dalam maupun di luar pengadilan;</div>
+            <div>b. dasar transaksi jual-beli, sewa-menyewa, agunan perbankan, atau penetapan nilai investasi yang mengikat secara finansial;</div>
+            <div>c. acuan konstruksi fisik atau pemancangan patok batas riil tanpa verifikasi lapangan.</div>
+          </div>
+          <p style="margin-top: 8px;">Penyedia dibebaskan dari segala tuntutan hukum serta kerugian materiil maupun immateriil &mdash; langsung, tidak langsung, maupun konsekuensial &mdash; yang timbul akibat kelalaian, kesalahan interpretasi, atau penyalahgunaan laporan oleh pengguna maupun pihak ketiga.</p>
+        </div>
+
+        <div class="disc-item">
+          <div class="disc-heading">4. Rekomendasi Penggunaan</div>
+          <p>Laporan ber-ID <strong class="mono" style="color:${cNavy};">${reportId}</strong> ini hanya berlaku untuk estimasi awal, perencanaan internal informal, atau studi akademik. Kepastian luas dan batas yang berkekuatan hukum tetap wajib diperoleh melalui permohonan pengukuran resmi sesuai ketentuan perundang-undangan yang berlaku.</p>
+        </div>
+      </div>
+    </section>
+  `;
+
+  return `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #ffffff;
+      color: ${cNavy};
+      font-family: 'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums slashed-zero;
+    }
+    .report-root {
+      width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+    }
+    .report-page {
+      width: 820px;
+      height: 1160px;
+      background: ${cWhite};
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+    }
+    .report-page:last-child {
+      page-break-after: auto;
+    }
+    .page-inner {
+      flex: 1;
+      padding: 28px 46px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .page-inner.page1-inner {
+      padding-top: 26px;
+    }
+
+    /* 3-color top accent strip: Navy -> Blue -> Teal */
+    .accent-bar {
+      height: 6px;
+      width: 100%;
+      display: flex;
+      flex-shrink: 0;
+    }
+    .accent-bar .seg-navy { width: 42%; background: ${cNavy}; }
+    .accent-bar .seg-blue { width: 32%; background: ${cBlue}; }
+    .accent-bar .seg-teal { width: 26%; background: ${cTeal}; }
+
+    /* Page 1 Editorial Header */
+    .p1-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid ${cNavy};
+    }
+    .p1-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: ${cTeal};
+      margin-bottom: 6px;
+    }
+    .p1-title {
+      font-size: 30px;
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: ${cNavy};
+    }
+    .p1-meta {
+      text-align: right;
+      font-size: 12px;
+      line-height: 1.65;
+      color: ${cSlate};
+      flex-shrink: 0;
+    }
+    .p1-meta strong {
+      color: ${cNavy};
+      font-weight: 600;
+    }
+
+    /* Flat 3-column Metric Strip */
+    .metric-strip {
+      margin-top: 18px;
+      background: ${cLight};
+      border-top: 1px solid ${cLine};
+      border-right: 1px solid ${cLine};
+      border-bottom: 1px solid ${cLine};
+      border-left: 3.5px solid ${cTeal};
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 0.9fr;
+    }
+    .metric-cell {
+      padding: 15px 20px;
+      border-right: 1px solid ${cLine};
+    }
+    .metric-cell:last-child {
+      border-right: none;
+    }
+    .metric-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: ${cSlate};
+      margin-bottom: 6px;
+    }
+    .metric-val {
+      font-size: 21px;
+      font-weight: 700;
+      color: ${cNavy};
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .metric-val.teal {
+      color: ${cTeal};
+    }
+    .metric-val .unit {
+      font-family: 'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: ${cSlate};
+      margin-left: 3px;
+    }
+    .metric-val .sub-ha {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: ${cTeal};
+      margin-left: 6px;
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid ${cLine};
+    }
+    .sec-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .sec-idx {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: ${cTeal};
+    }
+    .sec-title h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: ${cNavy};
+      letter-spacing: -0.01em;
+    }
+    .sec-meta {
+      font-size: 11.5px;
+      color: ${cSlate};
+      white-space: nowrap;
+    }
+
+    /* Map Frame + Attached Legend Strip */
+    .sketch-section {
+      margin-top: 24px;
+    }
+    .map-frame {
+      border: 1.5px solid ${cNavy};
+      background: ${cWhite};
+      padding: 8px;
+    }
+    .map-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .legend-strip {
+      background: ${cLight};
+      border: 1px solid ${cLine};
+      border-top: none;
+      padding: 13px 16px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1.25fr;
+      gap: 16px;
+    }
+    .legend-col-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: ${cNavy};
+      margin-bottom: 7px;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: ${cNavy};
+      margin-bottom: 5px;
+      line-height: 1.35;
+    }
+    .legend-row:last-child {
+      margin-bottom: 0;
+    }
+    .legend-line-swatch {
+      width: 16px;
+      height: 3px;
+      background: ${cBlue};
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .legend-dot-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: ${cBlue};
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px ${cBlue};
+      display: inline-block;
+      margin: 0 2.5px;
+      flex-shrink: 0;
+    }
+    .legend-text {
+      font-size: 11.5px;
+      color: ${cNavy};
+      line-height: 1.65;
+    }
+    .legend-coords {
+      font-size: 10.5px;
+      color: ${cNavy};
+      line-height: 1.75;
+    }
+
+    /* Running Header (Page 2+) */
+    .running-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 46px 10px;
+      border-bottom: 1px solid ${cLine};
+      flex-shrink: 0;
+    }
+    .rh-left {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: ${cNavy};
+    }
+    .rh-right {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: ${cSlate};
+    }
+
+    /* Running Footer (All Pages) */
+    .running-footer {
+      margin-top: auto;
+      padding: 12px 46px 20px;
+      border-top: 1px solid ${cLine};
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      flex-shrink: 0;
+    }
+    .rf-left {
+      color: ${cSlate};
+    }
+    .rf-right {
+      font-weight: 600;
+      color: ${cNavy};
+    }
+
+    /* Page 2 Coordinate Table */
+    .table-section {
+      margin-top: 8px;
+    }
+    .coord-table-wrap {
+      border: 1px solid ${cLine};
+      background: ${cWhite};
+    }
+    table.coord-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table.coord-table thead th {
+      background: ${cNavy};
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-bottom: 2.5px solid ${cTeal};
+    }
+    table.coord-table tbody td {
+      font-size: 12.5px;
+      color: ${cNavy};
+      padding: 9px 14px;
+      border-bottom: 1px solid ${cLine};
+    }
+    table.coord-table tbody tr:nth-child(even) td {
+      background: ${cLight};
+    }
+    table.coord-table tbody td.idx-cell {
+      font-weight: 700;
+      color: ${cNavy};
+    }
+    table.coord-table tbody td.zone-cell {
+      font-size: 11.5px;
+      color: ${cSlate};
+    }
+    table.coord-table tbody td.edge-cell {
+      font-size: 12px;
+      color: ${cNavy};
+      white-space: nowrap;
+    }
+    table.coord-table tbody td.small-multi {
+      font-size: 10.5px;
+      line-height: 1.45;
+    }
+    .zone-inline {
+      color: ${cTeal};
+      font-weight: 600;
+      font-size: 10px;
+    }
+    .center { text-align: center; }
+    .right { text-align: right; }
+
+    .table-summary-row {
+      background: ${cLight};
+      border-top: 1.5px solid ${cNavy};
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .tsr-left {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: ${cNavy};
+    }
+    .tsr-right {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: ${cNavy};
+      white-space: nowrap;
+    }
+    .tsr-sep {
+      margin: 0 12px;
+      color: ${cSlate};
+      font-weight: 400;
+    }
+
+    /* Disclaimer Section (Clean Sans-Serif) */
+    .disclaimer-section {
+      margin-top: 30px;
+    }
+    .disc-subtitle {
+      font-size: 12px;
+      font-weight: 500;
+      color: ${cSlate};
+      margin-bottom: 12px;
+    }
+    .warning-box {
+      background: ${cDangerBg};
+      border-left: 3.5px solid ${cDanger};
+      padding: 12px 16px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: ${cDanger};
+      margin-bottom: 18px;
+    }
+    .warning-box .warn-label {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .warning-box strong {
+      font-weight: 700;
+    }
+    .disc-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 12.5px;
+      line-height: 1.58;
+      color: #334654;
+    }
+    .disc-heading {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: ${cNavy};
+      margin-bottom: 4px;
+    }
+    .disc-list {
+      padding-left: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="report-root">
+    <!-- ==================== HALAMAN 1 ==================== -->
+    <div class="report-page">
+      <div class="accent-bar">
+        <div class="seg-navy"></div>
+        <div class="seg-blue"></div>
+        <div class="seg-teal"></div>
+      </div>
+
+      <div class="page-inner page1-inner">
+        <header class="p1-header">
+          <div>
+            <div class="p1-kicker">SurveyMap Pro &middot; Laporan Pengukuran Bidang Digital</div>
+            <h1 class="p1-title">${polygon.nama}</h1>
+          </div>
+          <div class="p1-meta">
+            <div>ID Laporan: <strong class="mono">${reportId}</strong></div>
+            <div>Sistem Proyeksi: <strong class="mono">${projectionShort}</strong></div>
+            <div>Basemap: <strong>${basemapHeaderLabel}</strong> &middot; Skala: <strong class="mono">1:${niceScaleDenominator}</strong></div>
           </div>
         </header>
 
-        <div class="summary-grid">
-          <div class="stat">
-            <div class="label">Luas Bidang</div>
-            <div class="value">${Math.floor(polygon.luasSqm).toLocaleString('id-ID')}<small>m²</small> <span style="font-size: 16px; font-weight: 600; color: #64748B;">(${polygon.luasHa.toFixed(2)} Ha)</span></div>
+        <div class="metric-strip">
+          <div class="metric-cell">
+            <div class="metric-label">Luas Bidang</div>
+            <div class="metric-val teal mono">${formatSqm(polygon.luasSqm)}<span class="unit">m&sup2;</span><span class="sub-ha">(${formatHa(polygon.luasHa)} Ha)</span></div>
           </div>
-          <div class="stat">
-            <div class="label">Keliling</div>
-            <div class="value">${perimeter.toLocaleString('id-ID', { maximumFractionDigits: 2 })}<small>m</small></div>
+          <div class="metric-cell">
+            <div class="metric-label">Keliling</div>
+            <div class="metric-val mono">${formatMeters(perimeter)}<span class="unit">m</span></div>
           </div>
-          <div class="stat">
-            <div class="label">Jumlah Titik</div>
-            <div class="value">${pts.length}<small>titik</small></div>
+          <div class="metric-cell">
+            <div class="metric-label">Jumlah Titik</div>
+            <div class="metric-val mono">${pts.length}<span class="unit">titik</span></div>
           </div>
         </div>
 
-        <section>
-          <div class="section-title"><span class="idx">01</span><h2>Sketsa Bidang</h2></div>
-          <div class="sketch-wrap">
+        <section class="sketch-section">
+          <div class="sec-head">
+            <div class="sec-title">
+              <span class="sec-idx mono">01</span>
+              <h2>Sketsa Bidang</h2>
+            </div>
+            <div class="sec-meta mono">${projectionShort} &middot; Skala 1:${niceScaleDenominator}</div>
+          </div>
+
+          <div class="map-frame">
             <svg viewBox="0 0 ${finalSvgW} ${finalSvgH}" xmlns="http://www.w3.org/2000/svg">
-              <rect x="0" y="0" width="${finalSvgW}" height="${finalSvgH}" fill="#F8FAFC" stroke="${cLine}" stroke-width="1.5"/>
+              <rect x="0" y="0" width="${finalSvgW}" height="${finalSvgH}" fill="${cLight}" stroke="${cLine}" stroke-width="1" />
               ${tileHtml}
-              <!-- Polygon -->
-              <polygon points="${polygonPointsStr}" fill="${cAccent}" fill-opacity="0.16" stroke="${cAccent}" stroke-width="2.5" stroke-linejoin="round"/>
 
-              <!-- Edge labels -->
-              ${edges.map(e => `
-                <text transform="translate(${e.midX}, ${e.midY}) rotate(${e.angle})" y="-4" text-anchor="middle" font-family="monospace" font-size="${Math.min(12, Math.max(5, e.distPx * 0.15))}" font-weight="600" fill="${cInk}" paint-order="stroke" stroke="${cPanel}" stroke-width="2.5">${e.dist.toLocaleString('id-ID', { maximumFractionDigits: 2 })} m</text>
-              `).join('')}
+              <!-- Parcel boundary with crisp casing for legibility on satellite imagery -->
+              <polygon points="${polygonPointsStr}" fill="${polyFill}" fill-opacity="0.16" stroke="#FFFFFF" stroke-opacity="${isSatellite ? 0.45 : 0.7}" stroke-width="4" stroke-linejoin="round" />
+              <polygon points="${polygonPointsStr}" fill="none" stroke="${polyStroke}" stroke-width="2.4" stroke-linejoin="round" />
 
-              <!-- Patok markers -->
-              <g font-family="system-ui, sans-serif" font-weight="700" font-size="${Math.max(4, Math.min(9, 200 / pts.length))}" fill="#fff">
-                ${svgPts.map((p, i) => `
-                  <circle cx="${p.x}" cy="${p.y}" r="${Math.max(4, Math.min(9, 200 / pts.length))}" fill="${cAccent}" stroke="#fff" stroke-width="2"/>
-                  <text x="${p.x}" y="${p.y + Math.max(4, Math.min(9, 200 / pts.length)) * 0.35}" text-anchor="middle">${i + 1}</text>
-                `).join('')}
+              <!-- Edge distance labels -->
+              ${edges
+                .map((e) => {
+                  const fontSize = Math.min(11, Math.max(6.5, e.distPx * 0.12));
+                  return `<text transform="translate(${e.midX}, ${e.midY}) rotate(${e.angle})" y="-5" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="${fontSize}" font-weight="700" fill="${cNavy}" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round">${formatMeters(e.dist)} m</text>`;
+                })
+                .join('')}
+
+              <!-- Numbered vertex markers -->
+              <g font-family="'IBM Plex Sans', sans-serif" font-weight="700" font-size="${markerFontSize}" fill="#FFFFFF">
+                ${svgPts
+                  .map(
+                    (p, i) => `
+                  <circle cx="${p.x}" cy="${p.y}" r="${markerRadius}" fill="${cBlue}" stroke="#FFFFFF" stroke-width="1.8" />
+                  <text x="${p.x}" y="${p.y + markerFontSize * 0.35}" text-anchor="middle">${i + 1}</text>
+                `
+                  )
+                  .join('')}
               </g>
 
-              <!-- North arrow -->
-              <g transform="translate(${finalSvgW - 40}, 52)">
-                <polygon points="0,-20 7,4 0,-2 -7,4" fill="${cInk}"/>
-                <text x="0" y="20" text-anchor="middle" font-family="monospace" font-size="11" font-weight="600" fill="${cInk}">U</text>
+              <!-- Corner coordinate labels (positioned cleanly away from North Arrow badge) -->
+              <g font-family="'IBM Plex Mono', monospace" font-size="8.5" font-weight="600">
+                ${
+                  isSatellite
+                    ? `<text x="${finalSvgW - 10}" y="15" text-anchor="end" fill="#FFFFFF" paint-order="stroke" stroke="${cNavy}" stroke-width="3" stroke-linejoin="round" opacity="0.95">${neText}</text>
+                       <text x="10" y="${finalSvgH - 9}" text-anchor="start" fill="#FFFFFF" paint-order="stroke" stroke="${cNavy}" stroke-width="3" stroke-linejoin="round" opacity="0.95">${swText}</text>`
+                    : `<text x="${finalSvgW - 10}" y="15" text-anchor="end" fill="${cSlate}" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">${neText}</text>
+                       <text x="10" y="${finalSvgH - 9}" text-anchor="start" fill="${cSlate}" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">${swText}</text>`
+                }
               </g>
 
-              <!-- Corner coord ticks -->
-              <text x="34" y="${finalSvgH - 8}" font-family="monospace" font-size="9" fill="${cFaint}">${settings.coordinateSystem === 'wgs84' ? `${minX.toFixed(5)}° / ${minY.toFixed(5)}°` : `${minX.toFixed(1)} mE / ${minY.toFixed(1)} mN`}</text>
-              <text x="${finalSvgW - 34}" y="14" text-anchor="end" font-family="monospace" font-size="9" fill="${cFaint}">${settings.coordinateSystem === 'wgs84' ? `${maxX.toFixed(5)}° / ${maxY.toFixed(5)}°` : `${maxX.toFixed(1)} mE / ${maxY.toFixed(1)} mN`}</text>
+              <!-- High-contrast North Arrow badge positioned below top-right coordinate text -->
+              <g transform="translate(${finalSvgW - 32}, 52)">
+                <rect x="-18" y="-26" width="36" height="52" fill="#FFFFFF" fill-opacity="0.96" stroke="${cNavy}" stroke-width="1.5" />
+                <polygon points="0,-19 0,3 -8,7" fill="${cNavy}" />
+                <polygon points="0,-19 8,7 0,3" fill="${cBlue}" />
+                <text x="0" y="20" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11.5" font-weight="700" fill="${cNavy}">U</text>
+              </g>
             </svg>
-            
-          </div>
-        </section>
-        </div>
-
-        <section>
-          <div class="section-title"><span class="idx">02</span><h2>Daftar Koordinat Titik</h2></div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th rowspan="2" style="width:64px; border-left:none;">Titik</th>
-                  ${isWgs84 ? '<th colspan="2">Geografis (WGS84)</th>' : ''}
-                  ${isUtm ? '<th colspan="3">UTM</th>' : ''}
-                  ${isTm3 ? `<th colspan="3">TM3</th>` : ''}
-                  ${(!isWgs84 && !isUtm && !isTm3) ? `<th colspan="2">Geografis (WGS84)</th><th colspan="3">UTM</th><th colspan="3">TM3</th>` : ''}
-                </tr>
-                <tr class="cols">
-                  ${isWgs84 ? '<th style="border-left:none;">Latitude</th><th>Longitude</th>' : ''}
-                  ${isUtm ? '<th style="border-left:none;">X</th><th>Y</th><th>Zona</th>' : ''}
-                  ${isTm3 ? '<th style="border-left:none;">X</th><th>Y</th><th>Zona TM3</th>' : ''}
-                  ${(!isWgs84 && !isUtm && !isTm3) ? '<th style="border-left:none;">Latitude</th><th>Longitude</th><th>X</th><th>Y</th><th>Zona</th><th>X</th><th>Y</th><th>Zona TM3</th>' : ''}
-                </tr>
-              </thead>
-              <tbody>
-                ${pts.map((p, i) => `
-                  <tr>
-                    <td style="padding: 8px;"><span class="badge">${i + 1}</span></td>
-                    ${isWgs84 ? `<td>${p.geo.lat.toFixed(4)}</td><td>${p.geo.lon.toFixed(4)}</td>` : ''}
-                    ${isUtm ? `<td>${p.utm.x.toFixed(4)}</td><td>${p.utm.y.toFixed(4)}</td><td style="color:${cMuted}; font-size:12.5px;">${p.utm.zone}${p.utm.hemi}</td>` : ''}
-                    ${isTm3 ? `<td>${p.tm3.x.toFixed(4)}</td><td>${p.tm3.y.toFixed(4)}</td><td style="color:${cMuted}; font-size:12.5px;">${p.tm3.zone}</td>` : ''}
-                    ${(!isWgs84 && !isUtm && !isTm3) ? `
-                      <td>${p.geo.lat.toFixed(4)}</td><td>${p.geo.lon.toFixed(4)}</td>
-                      <td>${p.utm.x.toFixed(4)}</td><td>${p.utm.y.toFixed(4)}</td>
-                      <td style="color:${cMuted}; font-size:12.5px;">${p.utm.zone}${p.utm.hemi}</td>
-                      <td>${p.tm3.x.toFixed(4)}</td><td>${p.tm3.y.toFixed(4)}</td><td style="color:${cMuted}; font-size:12.5px;">${p.tm3.zone}</td>
-                    ` : ''}
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section style="margin: 40px 40px; padding-top: 30px; border-top: 2px dashed ${cLine};">
-          <h2 style="font-size: 14px; margin-bottom: 12px; color: ${cInk}; letter-spacing: -0.02em;">SYARAT, KETENTUAN, DAN PENOLAKAN JAMINAN (DISCLAIMER)</h2>
-          <h3 style="font-size: 12px; margin-bottom: 12px; color: ${cMuted};">Hasil Digitasi dan Perhitungan Luas Bidang Tanah Digital</h3>
-          
-          <div style="background: rgba(239, 68, 68, 0.05); border-left: 3px solid #ef4444; padding: 12px; margin-bottom: 16px; font-size: 11px;">
-            <strong style="color: #ef4444;">PENTING:</strong> Peta sketsa, koordinat titik, dan luas bidang dalam laporan ini <strong>bukan</strong> produk hukum resmi dan <strong>tidak memiliki kekuatan hukum</strong>.
           </div>
 
-          <div style="font-size: 11px; line-height: 1.6; color: ${cMuted}; display: grid; gap: 12px;">
+          <div class="legend-strip">
             <div>
-              <strong style="color: ${cInk}; display: block; margin-bottom: 2px;">1. Dasar Data dan Keterbatasan Akurasi</strong>
-              Digitasi dilakukan di atas citra satelit (basemap satellite), bukan hasil pengukuran terestris atau kadastral. Metode ini berpotensi mengandung pergeseran geometris, distorsi proyeksi, dan keterbatasan resolusi spasial yang memengaruhi presisi batas bidang yang diplot.
+              <div class="legend-col-title">Legenda Sketsa</div>
+              <div class="legend-row">
+                <span class="legend-line-swatch"></span>
+                <span>Batas Bidang Digital</span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-dot-swatch"></span>
+                <span>Titik Sudut Batas (1&ndash;${pts.length})</span>
+              </div>
             </div>
-            
             <div>
-              <strong style="color: ${cInk}; display: block; margin-bottom: 2px;">2. Bukan Batas Bidang Tanah Resmi</strong>
-              Garis batas dan titik koordinat tidak menggantikan atau merepresentasikan batas kepemilikan tanah yang sah.
+              <div class="legend-col-title">Referensi Spasial</div>
+              <div class="legend-text">
+                <div>${projectionFull}</div>
+                <div>Basemap: ${basemapLegendLabel}</div>
+              </div>
             </div>
-
             <div>
-              <strong style="color: ${cInk}; display: block; margin-bottom: 2px;">3. Larangan Penggunaan dan Batasan Tanggung Jawab</strong>
-              Laporan disediakan sebagaimana adanya dan dilarang dijadikan:<br>
-              <strong>a.</strong> alat bukti hukum atau dokumen formal dalam sengketa pertanahan, di dalam maupun di luar pengadilan;<br>
-              <strong>b.</strong> dasar transaksi jual-beli, sewa-menyewa, agunan perbankan, atau penetapan nilai investasi yang mengikat secara finansial;<br>
-              <strong>c.</strong> acuan konstruksi fisik atau pemancangan patok batas riil tanpa verifikasi lapangan.<br><br>
-              Penyedia dibebaskan dari segala tuntutan hukum serta kerugian materiil maupun immateriil &mdash; langsung, tidak langsung, maupun konsekuensial &mdash; yang timbul akibat kelalaian, kesalahan interpretasi, atau penyalahgunaan laporan oleh pengguna maupun pihak ketiga.
+              <div class="legend-col-title">Batas Koordinat Peta</div>
+              <div class="legend-coords mono">
+                <div>SW: ${swLegendText}</div>
+                <div>NE: ${neLegendText}</div>
+              </div>
             </div>
-
-            <div>
-              <strong style="color: ${cInk}; display: block; margin-bottom: 2px;">4. Rekomendasi Penggunaan</strong>
-              Laporan berID <strong>${polygon.id.substring(0, 8).toUpperCase()}</strong> ini hanya berlaku untuk estimasi awal, perencanaan internal informal, atau studi akademik. Kepastian luas dan batas yang berkekuatan hukum tetap wajib diperoleh melalui permohonan pengukuran resmi sesuai ketentuan perundang-undangan yang berlaku.
-            </div>
-          </div>
-          
-          <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid ${cLine}; font-size: 10px; color: ${cMuted}; font-style: italic;">
-            Dihasilkan otomatis oleh sistem SurveyMap Pro pada ${dateStr}.
           </div>
         </section>
       </div>
-    </body>
-    </html>
-  `;
-}
+
+      ${buildRunningFooter(1)}
+    </div>
+
+    <!-- ==================== HALAMAN 2 ==================== -->
+    <div class="report-page">
+      ${buildRunningHeader()}
+
+      <div class="page-inner">
+        <section class="table-section">
+          <div class="sec-head">
+            <div class="sec-title">
+              <span class="sec-idx mono">02</span>
+              <h2>Daftar Koordinat Titik</h2>
+            </div>
+            <div class="sec-meta mono">${projectionShort} &middot; ${tableUnitLabel}</div>
+          </div>
+
+          <div class="coord-table-wrap">
+            <table class="coord-table">
+              <thead>
+                ${buildTableHeader()}
+              </thead>
+              <tbody>
+                ${buildTableRows()}
+              </tbody>
+            </table>
+            <div class="table-summary-row">
+              <div class="tsr-left">Ringkasan Geometri ${polygon.nama} (${pts.length} Titik)</div>
+              <div class="tsr-right mono">${formatHa(polygon.luasHa)} Ha<span class="tsr-sep">&nbsp;</span>Keliling: ${formatMeters(perimeter)} m</div>
+            </div>
+          </div>
+        </section>
+
+        ${!splitDisclaimerPage ? disclaimerSectionHtml : ''}
+      </div>
+
+      ${buildRunningFooter(2)}
+    </div>
+
+    ${
+      splitDisclaimerPage
+        ? `
+    <!-- ==================== HALAMAN 3 (Disclaimer untuk poligon banyak titik) ==================== -->
+    <div class="report-page">
+      ${buildRunningHeader()}
+      <div class="page-inner">
+        ${disclaimerSectionHtml}
+      </div>
+      ${buildRunningFooter(3)}
+    </div>
+    `
+        : ''
+    }
+  </div>
+</body>
+</html>`;
+};
 
 export const generateAndDownloadPDF = async (polygon: BidangTanah, settings: PDFExportSettings) => {
   const iframe = document.createElement('iframe');
@@ -544,81 +1118,59 @@ export const generateAndDownloadPDF = async (polygon: BidangTanah, settings: PDF
   iframe.style.left = '-9999px';
   iframe.style.top = '0px';
   iframe.style.width = '840px';
-  iframe.style.height = '4000px'; 
+  iframe.style.height = '4000px';
   document.body.appendChild(iframe);
 
   const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
   if (!iframeDoc) {
     document.body.removeChild(iframe);
-    throw new Error("Iframe document not accessible");
+    throw new Error('Iframe document not accessible');
   }
 
   const html = await generateReportHTML(polygon, settings);
-  
+
   iframeDoc.open();
   iframeDoc.write(html);
   iframeDoc.close();
 
   try {
     await iframeDoc.fonts?.ready;
-    await new Promise(r => setTimeout(r, 800));
+    await new Promise((r) => setTimeout(r, 700));
 
-    const element = iframeDoc.querySelector('.report-root') as HTMLElement;
-    if (!element) throw new Error("Report element not found in iframe");
-    
-    element.style.width = '820px';
-    
-    const canvas = await html2canvas(element, {
-      scale: 4,
-      useCORS: true,
-      logging: false,
-      backgroundColor: '#ffffff',
-      windowWidth: 820
-    });
-    
-    const dataUrl = canvas.toDataURL('image/jpeg', 1.0);
+    const pages = Array.from(iframeDoc.querySelectorAll('.report-page')) as HTMLElement[];
+    if (pages.length === 0) throw new Error('Report pages not found in iframe');
+
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
-      format: 'a4'
+      format: 'a4',
     });
 
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
-    
-    const img = new Image();
-    img.src = dataUrl;
-    await new Promise((resolve, reject) => {
-      img.onload = resolve;
-      img.onerror = () => reject(new Error("Failed to load image from canvas data URL"));
-    });
 
-    const ratio = img.height / img.width;
-    const renderHeight = pdfWidth * ratio;
-    
-    let yPos = 0;
-    while (yPos < renderHeight) {
-      if (yPos > 0) pdf.addPage();
-      
-      const drawHeight = Math.min(pdfHeight, renderHeight - yPos);
-      
-      pdf.addImage(
-        img, 
-        'JPEG', 
-        0, 
-        -yPos,
-        pdfWidth, 
-        renderHeight, 
-        '', 
-        'FAST'
-      );
-      yPos += pdfHeight;
+    for (let i = 0; i < pages.length; i++) {
+      const pageEl = pages[i];
+      const canvas = await html2canvas(pageEl, {
+        scale: 3,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        windowWidth: 820,
+        width: 820,
+        height: 1160,
+      });
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.96);
+      if (i > 0) pdf.addPage();
+      pdf.addImage(dataUrl, 'JPEG', 0, 0, pdfWidth, pdfHeight, '', 'FAST');
     }
 
     pdf.save(`Laporan_Bidang_${polygon.nama.replace(/\s+/g, '_')}.pdf`);
-  } catch (err: any) {
-    console.error("PDF generation error", err);
-    alert(`Terjadi kesalahan saat membuat PDF: ${err.message || err}`);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('PDF generation error', err);
+    alert(`Terjadi kesalahan saat membuat PDF: ${message}`);
   } finally {
     document.body.removeChild(iframe);
   }
