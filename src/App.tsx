@@ -196,6 +196,36 @@ export default function App() {
   });
 
   const [previewHtml, setPreviewHtml] = useState<string>('');
+  const previewContainerRef = useRef<HTMLDivElement | null>(null);
+  const [previewContainerWidth, setPreviewContainerWidth] = useState<number>(852);
+  const [previewDocHeight, setPreviewDocHeight] = useState<number>(2360);
+
+  useEffect(() => {
+    if (!exportPdfSettings.isOpen) return;
+    const el = previewContainerRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const nextWidth = el.clientWidth;
+      if (nextWidth > 0) setPreviewContainerWidth(nextWidth);
+    };
+
+    updateWidth();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (width && width > 0) {
+        setPreviewContainerWidth(width);
+      } else {
+        updateWidth();
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [exportPdfSettings.isOpen]);
+
+  const previewScale = Math.min(1, Math.max(0.35, (previewContainerWidth - 32) / 820));
 
   useEffect(() => {
     let active = true;
@@ -210,6 +240,7 @@ export default function App() {
       });
     } else {
       setPreviewHtml('');
+      setPreviewDocHeight(2360);
     }
     return () => { active = false; };
   }, [exportPdfSettings.isOpen, exportPdfSettings.basemap, exportPdfSettings.coordinateSystem, exportPdfSettings.polygon]);
@@ -2246,7 +2277,7 @@ export default function App() {
             }
           }}
         >
-          <div className="bg-white border border-[#DDE4EA] rounded-[6px] shadow-xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden text-[#142B3B]">
+          <div className="bg-white border border-[#DDE4EA] rounded-[6px] shadow-xl w-full max-w-6xl h-[88vh] flex flex-col overflow-hidden text-[#142B3B]">
             <div className="px-5 py-3.5 border-b border-[#DDE4EA] flex justify-between items-center bg-white">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-wider text-[#245B78] font-semibold">
@@ -2347,13 +2378,37 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="flex-1 bg-[#F2F5F7] overflow-hidden relative min-h-[360px]">
+              <div
+                ref={previewContainerRef}
+                className="flex-1 bg-[#F2F5F7] overflow-y-auto overflow-x-hidden p-4 relative min-h-[360px]"
+              >
                 {previewHtml ? (
-                  <iframe
-                    srcDoc={previewHtml}
-                    className="w-full h-full border-0 bg-white"
-                    title="Pratinjau Laporan PDF"
-                  />
+                  <div
+                    style={{
+                      width: 820 * previewScale,
+                      height: previewDocHeight * previewScale,
+                      margin: '0 auto',
+                    }}
+                  >
+                    <iframe
+                      srcDoc={previewHtml}
+                      scrolling="no"
+                      onLoad={(e) => {
+                        const h =
+                          e.currentTarget.contentDocument?.documentElement.scrollHeight || 2360;
+                        setPreviewDocHeight(h);
+                      }}
+                      style={{
+                        width: 820,
+                        height: previewDocHeight,
+                        transform: `scale(${previewScale})`,
+                        transformOrigin: 'top left',
+                        border: 0,
+                        display: 'block',
+                      }}
+                      title="Pratinjau Laporan PDF"
+                    />
+                  </div>
                 ) : (
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-[#647786]">
                     <RefreshCw className="w-6 h-6 animate-spin mb-2 text-[#245B78]" />

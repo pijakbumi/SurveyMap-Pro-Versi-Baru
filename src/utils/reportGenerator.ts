@@ -845,12 +845,16 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
       font-weight: 600;
       padding: 10px 14px;
       border-bottom: 2.5px solid ${cTeal};
+      vertical-align: middle;
+      line-height: 1.3;
     }
     table.coord-table tbody td {
       font-size: 12.5px;
       color: ${cNavy};
       padding: 9px 14px;
       border-bottom: 1px solid ${cLine};
+      vertical-align: middle;
+      line-height: 1.35;
     }
     table.coord-table tbody tr:nth-child(even) td {
       background: ${cLight};
@@ -888,6 +892,53 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
       justify-content: space-between;
       align-items: center;
       gap: 16px;
+      line-height: 1.3;
+    }
+
+    /* Preview-only page separation (does not affect PDF export) */
+    body:not(.pdf-export-mode) {
+      background: #F2F5F7;
+      padding: 8px 0 16px;
+    }
+    body:not(.pdf-export-mode) .report-root {
+      background: transparent;
+    }
+    body:not(.pdf-export-mode) .report-page {
+      margin: 0 auto 16px;
+      box-shadow: 0 1px 4px rgba(20, 43, 59, 0.12);
+    }
+
+    /* Export-only baseline compensation for html2canvas (total box heights unchanged) */
+    body.pdf-export-mode {
+      background: #ffffff;
+      padding: 0;
+    }
+    body.pdf-export-mode .report-root {
+      background: #ffffff;
+    }
+    body.pdf-export-mode .report-page {
+      margin: 0;
+      box-shadow: none;
+    }
+    body.pdf-export-mode table.coord-table thead th {
+      padding-top: 6px;
+      padding-bottom: 14px;
+    }
+    body.pdf-export-mode table.coord-table tbody td {
+      padding-top: 5px;
+      padding-bottom: 13px;
+    }
+    body.pdf-export-mode .table-summary-row {
+      padding-top: 7px;
+      padding-bottom: 15px;
+    }
+    body.pdf-export-mode .running-header {
+      padding-top: 16px;
+      padding-bottom: 14px;
+    }
+    body.pdf-export-mode .running-footer {
+      padding-top: 8px;
+      padding-bottom: 24px;
     }
     .tsr-left {
       font-size: 12.5px;
@@ -1175,6 +1226,7 @@ export const generateAndDownloadPDF = async (polygon: BidangTanah, settings: PDF
   iframeDoc.open();
   iframeDoc.write(html);
   iframeDoc.close();
+  iframeDoc.body?.classList.add('pdf-export-mode');
 
   try {
     await iframeDoc.fonts?.ready;
@@ -1200,6 +1252,8 @@ export const generateAndDownloadPDF = async (polygon: BidangTanah, settings: PDF
         logging: false,
         backgroundColor: '#ffffff',
         windowWidth: 820,
+        scrollX: 0,
+        scrollY: 0,
         width: 820,
         height: 1160,
       });
