@@ -98,8 +98,8 @@ export default function BatchPanel({
         {/* ========================================================= */}
         <div className="px-5 py-4 space-y-3.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775]">
-              01 / Input Koordinat
+            <span className="font-mono text-[11px] font-semibold text-[#556775]">
+              Input Koordinat
             </span>
             <button
               type="button"
@@ -232,8 +232,8 @@ export default function BatchPanel({
           <div className="py-4">
             <div className="px-5 mb-2 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775]">
-                  03 / Riwayat Titik
+                <span className="font-mono text-[11px] font-semibold text-[#556775]">
+                  Riwayat Titik
                 </span>
                 <span className="font-mono text-xs font-semibold text-[#245B78]">
                   {history.length}
@@ -272,8 +272,8 @@ export default function BatchPanel({
       >
         <div className="py-4 flex flex-col min-w-0">
           <div className="px-5 pb-3 border-b border-[#DDE4EA] flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775] whitespace-nowrap">
-              02 / Hasil Batch ({batchList.length})
+            <span className="font-mono text-[11px] font-semibold text-[#556775] whitespace-nowrap">
+              Hasil Batch ({batchList.length})
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               <button
@@ -328,7 +328,7 @@ export default function BatchPanel({
 
           {batchList.length === 0 ? (
             <div className="px-5 py-6 text-xs text-[#556775]">
-              Belum ada data batch. Tempel koordinat atau unggah file CSV/TXT di kolom kiri untuk menampilkan tabel hasil konversi.
+              Belum ada data batch. Tempel koordinat atau unggah file CSV/TXT pada panel input.
             </div>
           ) : (
             <div className="w-full overflow-x-auto max-h-[calc(100vh-220px)] overflow-y-auto drawer-scroll">
@@ -445,8 +445,8 @@ export default function BatchPanel({
         <div className={isConverterTwoColumnDesktop ? 'lg:hidden py-4' : 'py-4'}>
           <div className="px-5 mb-2 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775]">
-                03 / Riwayat Titik
+              <span className="font-mono text-[11px] font-semibold text-[#556775]">
+                Riwayat Titik
               </span>
               <span className="font-mono text-xs font-semibold text-[#245B78]">
                 {history.length}

@@ -4,9 +4,9 @@ export default function Footer() {
   return (
     <footer className="px-5 py-2.5 bg-white border-t border-[#DDE4EA] flex flex-col gap-1.5 shrink-0 z-10">
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#556775]">
-        <span>WGS84 / DGN95 · k0=0.9999 · TM-3°</span>
+        <span>WGS84 / DGN95, TM-3° (k0 = 0.9999)</span>
         <span className="font-sans text-[11px] text-[#556775]">
-          Konversi lokal (offline-ready) · Internet hanya untuk basemap
+          Konversi berjalan lokal di perangkat (internet hanya untuk peta dasar)
         </span>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#DDE4EA]/60 text-xs font-sans text-[#556775]">

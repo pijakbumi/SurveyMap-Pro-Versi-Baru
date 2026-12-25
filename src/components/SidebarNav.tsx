@@ -22,7 +22,7 @@ export default function SidebarNav({
 }: SidebarNavProps) {
   return (
     <aside
-      aria-label="Rel instrumen utama"
+      aria-label="Navigasi utama"
       className="hidden lg:flex w-16 shrink-0 bg-white border-r border-[#DDE4EA] flex-col items-center justify-between py-3 z-30 select-none"
     >
       <div className="flex flex-col items-center gap-4 w-full">

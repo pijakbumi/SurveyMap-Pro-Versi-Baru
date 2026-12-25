@@ -585,7 +585,7 @@ export default function App() {
             utmX: null, utmY: null, utmZone: null, utmHemi: null,
             tm3X: null, tm3Y: null, tm3Zone: null,
             isValid: false,
-            error: 'Koordinat di luar batas bumi (Lat -90 s.d 90, Lon -180 s.d 180).'
+            error: 'Koordinat di luar rentang valid (Lintang -90° s.d. 90°, Bujur -180° s.d. 180°).'
           });
           return;
         }
@@ -655,7 +655,7 @@ export default function App() {
             tm3Y: isConvertedValid ? converted.tm3.y : null,
             tm3Zone: isConvertedValid ? converted.tm3.zone : null,
             isValid: isConvertedValid,
-            error: isConvertedValid ? undefined : 'Hasil konversi menghasilkan koordinat tidak valid (NaN).'
+            error: isConvertedValid ? undefined : 'Koordinat tidak dapat dikonversi. Periksa angka dan zona yang dimasukkan.'
           });
         } catch (err: any) {
           items.push({
@@ -711,7 +711,7 @@ export default function App() {
             utmHemi: isConvertedValid ? converted.utm.hemi : null,
             tm3X: xVal, tm3Y: yVal, tm3Zone: zoneVal,
             isValid: isConvertedValid,
-            error: isConvertedValid ? undefined : 'Hasil konversi menghasilkan koordinat tidak valid (NaN).'
+            error: isConvertedValid ? undefined : 'Koordinat tidak dapat dikonversi. Periksa angka dan zona yang dimasukkan.'
           });
         } catch (err: any) {
           items.push({
@@ -1862,7 +1862,7 @@ export default function App() {
                     ? 'border-[#168C86] bg-[#F2F5F7] text-[#168C86]'
                     : 'border-slate-300 bg-white text-[#245B78] hover:bg-[#F2F5F7] hover:text-[#142B3B]'
                 }`}
-                title="Deteksi lokasi terkini secara akurat menggunakan GPS"
+                title="Ambil koordinat lokasi saat ini (GPS)"
               >
                 <MapPin className={`w-3.5 h-3.5 ${isLocatingUser ? 'animate-pulse text-[#168C86]' : ''}`} />
                 <span>{isLocatingUser ? 'Mendeteksi...' : 'Lokasi Saya'}</span>

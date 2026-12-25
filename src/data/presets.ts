@@ -29,7 +29,7 @@ export const PRESET_SURVEY_LOCATIONS: SurveyLocationItem[] = [
     description: 'Pusat layanan pemetaan geospasial dan sertifikasi tanah wilayah Bantul.',
     utmZone: '49S',
     tm3Zone: '49.1',
-    tags: ['TM-3 Subzona 49.1', 'UTM 49S', 'Pusat Survei', 'Presisi Tinggi'],
+    tags: ['TM-3 Subzona 49.1', 'UTM 49S', 'Pusat Survei'],
     isFavorite: true,
     dateAdded: '2026-03-15',
   },

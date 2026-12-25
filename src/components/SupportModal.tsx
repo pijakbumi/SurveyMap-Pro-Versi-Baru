@@ -33,8 +33,8 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
       <div className="bg-white border border-[#DDE4EA] rounded-[6px] w-full max-w-md shadow-xl overflow-hidden text-[#142B3B]">
         <div className="px-5 py-4 border-b border-[#DDE4EA] flex items-center justify-between">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-[#245B78] font-semibold">
-              Pijak Bumi · Tentang &amp; Dukungan
+            <p className="font-mono text-[11px] text-[#245B78] font-semibold">
+              Tentang SurveyMap Pro
             </p>
             <h2 id="supportModalTitle" className="font-sans text-base font-bold text-[#142B3B]">
               SurveyMap Pro
@@ -52,10 +52,10 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
 
         <div className="p-5 space-y-3 text-sm text-[#142B3B] leading-relaxed font-sans">
           <p className="font-semibold">
-            Instrumen kerja survei dan pemetaan yang dirancang untuk keterbacaan lapangan dan presisi pengukuran.
+            Alat konversi koordinat (WGS84, DMS, UTM, TM-3° BPN) dan hitung luas bidang untuk pekerjaan survei.
           </p>
           <p className="text-xs text-[#556775]">
-            Setiap kontribusi yang Anda berikan digunakan untuk mengembangkan fitur baru, meningkatkan kualitas aplikasi, dan menjaga proyek Pijak Bumi tetap berjalan bagi rekan-rekan surveyor di lapangan.
+            Dukungan Anda membantu biaya operasional dan pengembangan fitur SurveyMap Pro.
           </p>
           <div className="text-xs text-[#556775] bg-[#F2F5F7] border border-[#DDE4EA] rounded-[4px] p-3">
             Catatan teknis: Hasil konversi dan luas bidang bersifat alat bantu kerja lapangan. Untuk kebutuhan pendaftaran tanah resmi, verifikasi kembali terhadap titik ikat dan ketentuan teknis yang berlaku.

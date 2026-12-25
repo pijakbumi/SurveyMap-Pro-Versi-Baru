@@ -59,8 +59,8 @@ export default function CoordinateHistory({
       {!embedded && (
         <div className="px-5 pb-2 flex items-center justify-between border-b border-[#DDE4EA]">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775]">
-              03 / Riwayat Titik
+            <span className="font-mono text-[11px] font-semibold text-[#556775]">
+              Riwayat Titik
             </span>
             <span className="font-mono text-xs font-semibold text-[#245B78]">
               {historyList.length}

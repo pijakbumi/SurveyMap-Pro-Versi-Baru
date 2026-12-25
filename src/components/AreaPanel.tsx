@@ -157,8 +157,8 @@ export default function AreaPanel({
       {/* 01 / PENGUKURAN BIDANG (Flat Strip, Zero Cards) */}
       <div className="px-5 py-4 space-y-3.5">
         <div className="flex items-center justify-between">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#647786]">
-            01 / Pengukuran Bidang
+          <span className="font-mono text-[11px] font-semibold text-[#647786]">
+            Pengukuran Bidang
           </span>
           <span
             className={`font-mono text-[11px] font-semibold ${
@@ -530,8 +530,8 @@ export default function AreaPanel({
       {/* 02 / TITIK BATAS (Flat List) */}
       <div className="py-4">
         <div className="px-5 mb-2 flex items-center justify-between">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#647786]">
-            02 / Titik Batas
+          <span className="font-mono text-[11px] font-semibold text-[#647786]">
+            Titik Batas
           </span>
           <span className="font-mono text-xs text-[#647786]">
             {activeParcelCoords.length} titik
@@ -577,8 +577,8 @@ export default function AreaPanel({
       {/* 03 / BIDANG TERSIMPAN (Flat List) */}
       <div className="py-4">
         <div className="px-5 mb-2 flex items-center justify-between">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#647786]">
-            03 / Bidang Tersimpan
+          <span className="font-mono text-[11px] font-semibold text-[#647786]">
+            Bidang Tersimpan
           </span>
           <span className="font-mono text-xs font-semibold text-[#245B78]">
             {polygons.length}

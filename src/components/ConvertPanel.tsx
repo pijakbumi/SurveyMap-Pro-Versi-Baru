@@ -187,8 +187,8 @@ export default function ConvertPanel({
         {/* ========================================================= */}
         <div className="px-5 py-4 space-y-3.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775]">
-              01 / Input Koordinat
+            <span className="font-mono text-[11px] font-semibold text-[#556775]">
+              Input Koordinat
             </span>
             <button
               type="button"
@@ -213,7 +213,7 @@ export default function ConvertPanel({
                 htmlFor="smartPasteField"
                 className="text-[11px] font-semibold text-[#142B3B]"
               >
-                Smart Paste (Tempel Cepat WhatsApp / GPS / Excel)
+                Tempel Cepat (WhatsApp / GPS / Excel)
               </label>
               {smartPasteFeedback && (
                 <span className="font-mono text-[11px] font-semibold text-[#168C86]">
@@ -560,8 +560,8 @@ export default function ConvertPanel({
           <div className="py-4">
             <div className="px-5 mb-2 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775]">
-                  03 / Riwayat Titik
+                <span className="font-mono text-[11px] font-semibold text-[#556775]">
+                  Riwayat Titik
                 </span>
                 <span className="font-mono text-xs font-semibold text-[#245B78]">
                   {history.length}
@@ -598,8 +598,8 @@ export default function ConvertPanel({
       >
         <div className="py-4">
           <div className="px-5 mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775]">
-              02 / Hasil Transformasi
+            <span className="font-mono text-[11px] font-semibold text-[#556775]">
+              Hasil Konversi
             </span>
 
             <div className="flex items-center gap-1.5">
@@ -853,8 +853,8 @@ export default function ConvertPanel({
         <div className={isConverterTwoColumnDesktop ? 'lg:hidden py-4' : 'py-4'}>
           <div className="px-5 mb-2 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775]">
-                03 / Riwayat Titik
+              <span className="font-mono text-[11px] font-semibold text-[#556775]">
+                Riwayat Titik
               </span>
               <span className="font-mono text-xs font-semibold text-[#245B78]">
                 {history.length}
