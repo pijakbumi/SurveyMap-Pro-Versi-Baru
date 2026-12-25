@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   CoordinateType, 
   GeographicCoord, 
@@ -18,7 +18,9 @@ import {
 } from './utils/coordinateMath';
 import { generateBatchDXF } from './utils/dxfGenerator';
 import MapComponent from './components/MapComponent';
-import CoordinateHistory from './components/CoordinateHistory';
+import ConvertPanel from './components/ConvertPanel';
+import BatchPanel from './components/BatchPanel';
+import AreaPanel from './components/AreaPanel';
 import SidebarNav from './components/SidebarNav';
 import MobileBottomNav, { MobileViewMode } from './components/MobileBottomNav';
 import Footer from './components/Footer';
@@ -31,6 +33,8 @@ import {
   Check, 
   RefreshCw, 
   AlertTriangle, 
+  AlertCircle,
+  CheckCircle2,
   FileSpreadsheet, 
   Compass, 
   BookOpen, 
@@ -67,6 +71,32 @@ export default function App() {
   const [isBatchMapHidden, setIsBatchMapHidden] = useState<boolean>(false);
   const [showSupportModal, setShowSupportModal] = useState<boolean>(false);
   const [showBatchMap, setShowBatchMap] = useState<boolean>(false);
+  const [isExportingPdf, setIsExportingPdf] = useState<boolean>(false);
+  const [toast, setToast] = useState<{
+    id: number;
+    type: 'success' | 'warning' | 'error';
+    message: string;
+  } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = (message: string, type: 'success' | 'warning' | 'error' = 'success') => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToast({ id: Date.now(), type, message });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 4500);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
   const [copyFormatMode, setCopyFormatMode] = useState<'COMMA' | 'TAB'>('COMMA');
   const [tm3ZoneMode, setTm3ZoneMode] = useState<'AUTO' | 'MANUAL'>('AUTO');
   const [smartPasteText, setSmartPasteText] = useState<string>('');
@@ -372,7 +402,7 @@ export default function App() {
     }
 
     if (errorsFound.length > 0) {
-      alert(errorsFound.join("\n"));
+      showToast(errorsFound.join(' '), 'error');
       return;
     }
 
@@ -432,7 +462,7 @@ export default function App() {
     const lon2 = parseFloat(calcPt2Lon);
     
     if (isNaN(lat1) || isNaN(lon1) || isNaN(lat2) || isNaN(lon2)) {
-      alert('Mohon masukkan nilai koordinat secara lengkap.');
+      showToast('Mohon masukkan nilai koordinat secara lengkap.', 'warning');
       return;
     }
     
@@ -465,7 +495,7 @@ export default function App() {
     const dist = parseFloat(offsetDistance);
     
     if (isNaN(lat) || isNaN(lon) || isNaN(az) || isNaN(dist)) {
-      alert('Mohon masukkan semua data offset secara lengkap.');
+      showToast('Mohon masukkan semua data offset secara lengkap.', 'warning');
       return;
     }
     
@@ -1155,7 +1185,8 @@ export default function App() {
   };
 
   const handleConfirmExportPDF = async () => {
-    if (!exportPdfSettings.polygon) return;
+    if (!exportPdfSettings.polygon || isExportingPdf) return;
+    setIsExportingPdf(true);
     try {
       const { generateAndDownloadPDF } = await import('./utils/reportGenerator');
       await generateAndDownloadPDF(exportPdfSettings.polygon, {
@@ -1163,16 +1194,23 @@ export default function App() {
         coordinateSystem: exportPdfSettings.coordinateSystem
       });
       setExportPdfSettings(prev => ({ ...prev, isOpen: false }));
-    } catch (err) {
+      showToast('Laporan PDF berhasil dibuat dan diunduh.', 'success');
+    } catch (err: unknown) {
       console.error(err);
-      alert('Gagal membuat PDF laporan.');
+      const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
+      showToast(`Gagal membuat PDF laporan${detail}.`, 'error');
+    } finally {
+      setIsExportingPdf(false);
     }
   };
 
   // Map click triggers updates
 
   const handleDownloadDXF = (crs: 'UTM' | 'TM3' = 'UTM') => {
-    if (batchList.length === 0) return;
+    if (batchList.length === 0) {
+      showToast('Tidak ada data batch untuk diekspor ke DXF.', 'warning');
+      return;
+    }
     
     const dxfContent = generateBatchDXF(batchList, crs);
     const blob = new Blob([dxfContent], { type: 'application/dxf' });
@@ -1183,6 +1221,8 @@ export default function App() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast(`Berkas DXF (${crs}) berhasil diunduh.`, 'success');
   };
 
 
@@ -1728,6 +1768,47 @@ export default function App() {
   const shouldMountMap = isDesktopMapVisible || mobileView === 'MAP';
   const isConverterTwoColumnDesktop = currentAppTab === 'CONVERTER';
 
+  const converterTabBar = (
+    <div
+      className="grid grid-cols-5 border-b border-[#DDE4EA]"
+      role="tablist"
+      aria-label="Sistem koordinat input"
+    >
+      {[
+        { id: 'GEO', label: 'WGS84' },
+        { id: 'DMS', label: 'DMS' },
+        { id: 'UTM', label: 'UTM' },
+        { id: 'TM3', label: 'TM-3°' },
+        { id: 'BATCH', label: 'Batch' },
+      ].map((item) => {
+        const isActive = activeTab === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => {
+              const nextTab = item.id as CoordinateType;
+              setActiveTab(nextTab);
+              setErrors([]);
+              if (nextTab === 'BATCH') {
+                setShowBatchMap(false);
+              }
+            }}
+            className={`pb-2.5 text-xs font-sans transition-colors cursor-pointer whitespace-nowrap ${
+              isActive
+                ? 'font-semibold text-[#245B78] border-b-2 border-[#245B78]'
+                : 'font-medium text-[#556775] hover:text-[#142B3B] border-b-2 border-transparent'
+            }`}
+          >
+            {item.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col lg:flex-row bg-white text-[#142B3B] font-sans">
       {/* 1. DESKTOP LEFT WHITE NAVIGATION RAIL & MOBILE TOP WHITE BAR */}
@@ -1806,1612 +1887,245 @@ export default function App() {
           {/* Flat Hairline-Separated Content (Zero Nested Cards!) */}
           <div className="flex-1 overflow-y-auto drawer-scroll pb-6 lg:pb-0">
             {currentAppTab === 'CONVERTER' ? (
-              <section
-                role="tabpanel"
-                aria-label="Panel Konversi Koordinat"
-                className={
-                  isConverterTwoColumnDesktop
-                    ? 'w-full lg:grid lg:grid-cols-12 lg:divide-x lg:divide-[#DDE4EA] lg:min-h-full'
-                    : 'divide-y divide-[#DDE4EA]'
-                }
-              >
-                {/* LEFT COLUMN IN 2-COL MODE (OR TOP IN 1-COL MODE): 01 / INPUT + 03 / RIWAYAT */}
-                <div
-                  className={
-                    isConverterTwoColumnDesktop
-                      ? isBatchTab
-                        ? showBatchMap
-                          ? 'lg:col-span-5 divide-y divide-[#DDE4EA] min-w-0'
-                          : 'lg:col-span-4 divide-y divide-[#DDE4EA] min-w-0'
-                        : 'lg:col-span-6 divide-y divide-[#DDE4EA] min-w-0'
-                      : 'divide-y divide-[#DDE4EA] min-w-0'
+              activeTab === 'BATCH' ? (
+                <BatchPanel
+                  tabBar={converterTabBar}
+                  isConverterTwoColumnDesktop={isConverterTwoColumnDesktop}
+                  showBatchMap={showBatchMap}
+                  onToggleBatchMap={() => setShowBatchMap((prev) => !prev)}
+                  errors={errors}
+                  batchSourceType={batchSourceType}
+                  batchRawInput={batchRawInput}
+                  batchList={batchList}
+                  onBatchSourceTypeChange={setBatchSourceType}
+                  onBatchRawInputChange={(text) => {
+                    setBatchRawInput(text);
+                    const parsed = parseBatchCoordinates(text, batchSourceType);
+                    setBatchList(parsed);
+                  }}
+                  onBatchFileUpload={(file) => {
+                    const reader = new FileReader();
+                    reader.onload = (evt) => {
+                      const text = evt.target?.result as string;
+                      if (text) {
+                        setBatchRawInput(text);
+                        const parsed = parseBatchCoordinates(text, batchSourceType);
+                        setBatchList(parsed);
+                      }
+                    };
+                    reader.readAsText(file);
+                  }}
+                  onDownloadTemplateBatch={handleDownloadTemplateBatch}
+                  onProcessBatch={handleProcessBatch}
+                  onClearBatch={handleClearBatch}
+                  copiedField={copiedField}
+                  onViewActiveOnMap={handleViewActiveOnMap}
+                  onFocusBatchItem={(item) => {
+                    if (item.isValid && item.lat !== null && item.lon !== null) {
+                      setActiveMapCoord({ lat: item.lat, lon: item.lon });
+                      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                        setMobileView('MAP');
+                      }
+                    }
+                  }}
+                  onDeleteBatchItem={(id) =>
+                    setBatchList((prev) => prev.filter((b) => b.id !== id))
                   }
-                >
-                  {/* ========================================================= */}
-                  {/* 01 / INPUT KOORDINAT                                      */}
-                  {/* ========================================================= */}
-                  <div className="px-5 py-4 space-y-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775]">
-                        01 / Input Koordinat
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleViewActiveOnMap()}
-                        className="lg:hidden text-xs font-semibold text-[#245B78] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                      >
-                        <Map className="w-3.5 h-3.5" />
-                        <span>Plot / Ambil dari Peta</span>
-                      </button>
-                      {!isBatchTab && (
-                        <span className="hidden lg:inline text-[11px] text-[#556775]">
-                          Klik peta untuk pilih titik
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Flat Underline Tab Bar (Zero Boxy Pills) */}
-                    <div
-                      className="grid grid-cols-5 border-b border-[#DDE4EA]"
-                      role="tablist"
-                      aria-label="Sistem koordinat input"
-                    >
-                      {[
-                        { id: 'GEO', label: 'WGS84' },
-                        { id: 'DMS', label: 'DMS' },
-                        { id: 'UTM', label: 'UTM' },
-                        { id: 'TM3', label: 'TM-3°' },
-                        { id: 'BATCH', label: 'Batch' },
-                      ].map((item) => {
-                        const isActive = activeTab === item.id;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={isActive}
-                            onClick={() => {
-                              const nextTab = item.id as CoordinateType;
-                              setActiveTab(nextTab);
-                              setErrors([]);
-                              if (nextTab === 'BATCH') {
-                                setShowBatchMap(false);
-                              }
-                            }}
-                            className={`pb-2.5 text-xs font-sans transition-colors cursor-pointer whitespace-nowrap ${
-                              isActive
-                                ? 'font-semibold text-[#245B78] border-b-2 border-[#245B78]'
-                                : 'font-medium text-[#556775] hover:text-[#142B3B] border-b-2 border-transparent'
-                            }`}
-                          >
-                            {item.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Smart Paste Box (for single-point tabs) */}
-                    {activeTab !== 'BATCH' && (
-                      <div className="bg-[#F2F5F7] px-3 py-2 rounded-[4px] border border-[#DDE4EA]">
-                        <div className="flex items-center justify-between mb-1">
-                          <label
-                            htmlFor="smartPasteField"
-                            className="text-[11px] font-semibold text-[#142B3B]"
-                          >
-                            Smart Paste (Tempel Cepat WhatsApp / GPS / Excel)
-                          </label>
-                          {smartPasteFeedback && (
-                            <span className="font-mono text-[11px] font-semibold text-[#168C86]">
-                              {smartPasteFeedback}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <input
-                            id="smartPasteField"
-                            type="text"
-                            value={smartPasteText}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setSmartPasteText(val);
-                              applySmartCoordinatePair(val);
-                            }}
-                            onPaste={(e) => {
-                              const pasted = e.clipboardData.getData('text');
-                              if (pasted) {
-                                e.preventDefault();
-                                setSmartPasteText(pasted);
-                                applySmartCoordinatePair(pasted);
-                              }
-                            }}
-                            placeholder={
-                              activeTab === 'UTM'
-                                ? 'Tempel pasangan E, N (misal: 426365.12, 9128345.82)'
-                                : activeTab === 'TM3'
-                                ? 'Tempel pasangan X, Y (misal: 241285.50 1428510.40)'
-                                : 'Tempel pasangan Lat, Lon (misal: -7.782921, 110.367085)'
-                            }
-                            className="flex-1 h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                          />
-                          {smartPasteText && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSmartPasteText('');
-                                setSmartPasteFeedback(null);
-                              }}
-                              className="h-9 px-2.5 rounded-[4px] text-xs font-medium text-[#556775] hover:text-[#142B3B] hover:bg-white cursor-pointer"
-                            >
-                              Reset
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Validation Errors */}
-                    {errors.length > 0 && (
-                      <div
-                        className="text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-[4px] px-3 py-2 space-y-1"
-                        role="alert"
-                      >
-                        {errors.map((err, idx) => (
-                          <p key={idx}>
-                            <strong className="font-semibold">{err.field}:</strong> {err.message}
-                          </p>
-                        ))}
-                      </div>
-                    )}
-
-                    {activeTab === 'BATCH' ? (
-                      <div className="space-y-3">
-                        <div>
-                          <label className="block text-xs font-medium text-[#556775] mb-1">
-                            Sistem Proyeksi Input Batch
-                          </label>
-                          <div className="grid grid-cols-3 border-b border-[#DDE4EA]">
-                            {[
-                              { id: 'GEO', label: 'WGS84 (DD)' },
-                              { id: 'UTM', label: 'UTM' },
-                              { id: 'TM3', label: 'TM-3°' },
-                            ].map((mode) => (
-                              <button
-                                key={mode.id}
-                                type="button"
-                                onClick={() => setBatchSourceType(mode.id as 'GEO' | 'UTM' | 'TM3')}
-                                className={`pb-1.5 text-xs font-sans transition-colors cursor-pointer ${
-                                  batchSourceType === mode.id
-                                    ? 'font-semibold text-[#245B78] border-b-2 border-[#245B78]'
-                                    : 'font-medium text-[#556775] hover:text-[#142B3B] border-b-2 border-transparent'
-                                }`}
-                              >
-                                {mode.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="flex items-center justify-between mb-1">
-                            <label htmlFor="batchTextarea" className="text-xs font-medium text-[#556775]">
-                              Daftar Koordinat (CSV / TXT)
-                            </label>
-                            <div className="flex items-center gap-1.5 text-[11px]">
-                              <button
-                                type="button"
-                                onClick={() => handleDownloadTemplateBatch('csv')}
-                                className="text-[#245B78] hover:underline font-medium cursor-pointer"
-                              >
-                                Template CSV
-                              </button>
-                              <span className="text-slate-300">·</span>
-                              <button
-                                type="button"
-                                onClick={() => document.getElementById('batch-file-input')?.click()}
-                                className="text-[#245B78] hover:underline font-semibold cursor-pointer"
-                              >
-                                Unggah File
-                              </button>
-                              <input
-                                id="batch-file-input"
-                                type="file"
-                                accept=".csv,.txt"
-                                className="hidden"
-                                onChange={(e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) {
-                                    const reader = new FileReader();
-                                    reader.onload = (evt) => {
-                                      const text = evt.target?.result as string;
-                                      if (text) {
-                                        setBatchRawInput(text);
-                                        const parsed = parseBatchCoordinates(text, batchSourceType);
-                                        setBatchList(parsed);
-                                      }
-                                    };
-                                    reader.readAsText(file);
-                                  }
-                                }}
-                              />
-                            </div>
-                          </div>
-                          <textarea
-                            id="batchTextarea"
-                            rows={4}
-                            value={batchRawInput}
-                            onChange={(e) => {
-                              setBatchRawInput(e.target.value);
-                              const parsed = parseBatchCoordinates(e.target.value, batchSourceType);
-                              setBatchList(parsed);
-                            }}
-                            placeholder={
-                              batchSourceType === 'GEO'
-                                ? 'Titik_1,-7.782921,110.367085\nTitik_2,-7.785000,110.370000'
-                                : batchSourceType === 'UTM'
-                                ? 'Titik_A,430215.4,9139540.2,49,S'
-                                : 'Titik_TM3,295634.16,639344.25,49.1'
-                            }
-                            className="w-full p-2.5 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B] focus:border-[#245B78] resize-none drawer-scroll"
-                          />
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={handleProcessBatch}
-                            className="flex-1 h-10 px-3 rounded-[4px] bg-[#245B78] hover:bg-[#142B3B] text-white font-sans text-xs font-semibold uppercase tracking-wide transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                          >
-                            <Crosshair className="w-3.5 h-3.5" />
-                            <span>Proses Batch</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleClearBatch}
-                            disabled={batchList.length === 0 && !batchRawInput}
-                            className="h-10 px-3 rounded-[4px] border border-slate-300 bg-white hover:bg-red-50 hover:text-red-700 disabled:text-slate-400 disabled:cursor-not-allowed text-[#142B3B] text-xs font-semibold transition-colors cursor-pointer"
-                          >
-                            Bersihkan
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          handleCalculate();
-                        }}
-                        className="space-y-3"
-                        noValidate
-                      >
-                        {/* WGS84 (DD) */}
-                        {activeTab === 'GEO' && (
-                          <div className="grid grid-cols-2 gap-3">
-                            <div>
-                              <label htmlFor="inLat" className="block text-xs font-medium text-[#556775] mb-1">
-                                Lintang (Lat)
-                              </label>
-                              <input
-                                id="inLat"
-                                type="text"
-                                value={latInput}
-                                onPaste={handleFirstInputPaste}
-                                onChange={(e) => setLatInput(e.target.value.replace(',', '.'))}
-                                placeholder="-7.782921"
-                                className="w-full h-10 px-2.5 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B] focus:border-[#245B78]"
-                              />
-                            </div>
-                            <div>
-                              <label htmlFor="inLng" className="block text-xs font-medium text-[#556775] mb-1">
-                                Bujur (Lon)
-                              </label>
-                              <input
-                                id="inLng"
-                                type="text"
-                                value={lonInput}
-                                onChange={(e) => setLonInput(e.target.value.replace(',', '.'))}
-                                placeholder="110.367085"
-                                className="w-full h-10 px-2.5 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B] focus:border-[#245B78]"
-                              />
-                            </div>
-                          </div>
-                        )}
-
-                        {/* DMS */}
-                        {activeTab === 'DMS' && (
-                          <div className="space-y-2.5">
-                            <div>
-                              <span className="block text-xs font-medium text-[#556775] mb-1">
-                                Lintang (D° M&apos; S&quot;)
-                              </span>
-                              <div className="grid grid-cols-4 gap-1.5">
-                                <input
-                                  type="number"
-                                  aria-label="Derajat Lintang"
-                                  placeholder="D"
-                                  value={dmsLatD}
-                                  onChange={(e) => setDmsLatD(e.target.value)}
-                                  className="h-10 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                />
-                                <input
-                                  type="number"
-                                  aria-label="Menit Lintang"
-                                  placeholder="M"
-                                  value={dmsLatM}
-                                  onChange={(e) => setDmsLatM(e.target.value)}
-                                  className="h-10 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                />
-                                <input
-                                  type="number"
-                                  step="any"
-                                  aria-label="Detik Lintang"
-                                  placeholder="S"
-                                  value={dmsLatS}
-                                  onChange={(e) => setDmsLatS(e.target.value)}
-                                  className="h-10 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                />
-                                <select
-                                  aria-label="Hemisfer Lintang"
-                                  value={dmsLatDir}
-                                  onChange={(e) => setDmsLatDir(e.target.value as 'N' | 'S')}
-                                  className="h-10 px-1.5 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                >
-                                  <option value="S">LS</option>
-                                  <option value="N">LU</option>
-                                </select>
-                              </div>
-                            </div>
-                            <div>
-                              <span className="block text-xs font-medium text-[#556775] mb-1">
-                                Bujur (D° M&apos; S&quot;)
-                              </span>
-                              <div className="grid grid-cols-4 gap-1.5">
-                                <input
-                                  type="number"
-                                  aria-label="Derajat Bujur"
-                                  placeholder="D"
-                                  value={dmsLonD}
-                                  onChange={(e) => setDmsLonD(e.target.value)}
-                                  className="h-10 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                />
-                                <input
-                                  type="number"
-                                  aria-label="Menit Bujur"
-                                  placeholder="M"
-                                  value={dmsLonM}
-                                  onChange={(e) => setDmsLonM(e.target.value)}
-                                  className="h-10 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                />
-                                <input
-                                  type="number"
-                                  step="any"
-                                  aria-label="Detik Bujur"
-                                  placeholder="S"
-                                  value={dmsLonS}
-                                  onChange={(e) => setDmsLonS(e.target.value)}
-                                  className="h-10 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                />
-                                <select
-                                  aria-label="Hemisfer Bujur"
-                                  value={dmsLonDir}
-                                  onChange={(e) => setDmsLonDir(e.target.value as 'E' | 'W')}
-                                  className="h-10 px-1.5 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                >
-                                  <option value="E">BT</option>
-                                  <option value="W">BB</option>
-                                </select>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* UTM */}
-                        {activeTab === 'UTM' && (
-                          <div className="space-y-2.5">
-                            <div className="grid grid-cols-2 gap-3">
-                              <div>
-                                <label htmlFor="inUtmZone" className="block text-xs font-medium text-[#556775] mb-1">
-                                  Zona UTM
-                                </label>
-                                <select
-                                  id="inUtmZone"
-                                  value={utmZone}
-                                  onChange={(e) => setUtmZone(parseInt(e.target.value, 10) || 49)}
-                                  className="w-full h-10 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                >
-                                  <option value={46}>46 (90°–96°)</option>
-                                  <option value={47}>47 (96°–102°)</option>
-                                  <option value={48}>48 (102°–108°)</option>
-                                  <option value={49}>49 (108°–114°)</option>
-                                  <option value={50}>50 (114°–120°)</option>
-                                  <option value={51}>51 (120°–126°)</option>
-                                  <option value={52}>52 (126°–132°)</option>
-                                  <option value={53}>53 (132°–138°)</option>
-                                  <option value={54}>54 (138°–144°)</option>
-                                </select>
-                              </div>
-                              <div>
-                                <label htmlFor="inUtmHemi" className="block text-xs font-medium text-[#556775] mb-1">
-                                  Hemisfer
-                                </label>
-                                <select
-                                  id="inUtmHemi"
-                                  value={utmHemi}
-                                  onChange={(e) => setUtmHemi(e.target.value as 'N' | 'S')}
-                                  className="w-full h-10 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                >
-                                  <option value="S">Selatan (S)</option>
-                                  <option value="N">Utara (N)</option>
-                                </select>
-                              </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-3">
-                              <div>
-                                <label htmlFor="inUtmE" className="block text-xs font-medium text-[#556775] mb-1">
-                                  Easting (m)
-                                </label>
-                                <input
-                                  id="inUtmE"
-                                  type="text"
-                                  value={utmX}
-                                  onPaste={handleFirstInputPaste}
-                                  onChange={(e) => setUtmX(e.target.value.replace(',', '.'))}
-                                  className="w-full h-10 px-2.5 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                />
-                              </div>
-                              <div>
-                                <label htmlFor="inUtmN" className="block text-xs font-medium text-[#556775] mb-1">
-                                  Northing (m)
-                                </label>
-                                <input
-                                  id="inUtmN"
-                                  type="text"
-                                  value={utmY}
-                                  onChange={(e) => setUtmY(e.target.value.replace(',', '.'))}
-                                  className="w-full h-10 px-2.5 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* TM-3° */}
-                        {activeTab === 'TM3' && (
-                          <div className="space-y-2.5">
-                            <div>
-                              <div className="flex items-center justify-between mb-1">
-                                <label htmlFor="inTm3Zone" className="block text-xs font-medium text-[#556775]">
-                                  Zona TM-3°
-                                </label>
-                                <span className="font-mono text-[11px] text-[#168C86] font-medium">
-                                  {tm3ZoneMode === 'AUTO' ? 'Otomatis dari bujur' : 'Dikunci manual'}
-                                </span>
-                              </div>
-                              <select
-                                id="inTm3Zone"
-                                value={tm3Zone}
-                                onChange={(e) => {
-                                  setTm3Zone(e.target.value);
-                                  setTm3ZoneMode('MANUAL');
-                                }}
-                                className="w-full h-10 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                              >
-                                <option value="46.2">46.2 (CM 94.5° BT)</option>
-                                <option value="47.1">47.1 (CM 97.5° BT)</option>
-                                <option value="47.2">47.2 (CM 100.5° BT)</option>
-                                <option value="48.1">48.1 (CM 103.5° BT)</option>
-                                <option value="48.2">48.2 (CM 106.5° BT)</option>
-                                <option value="49.1">49.1 (CM 109.5° BT)</option>
-                                <option value="49.2">49.2 (CM 112.5° BT)</option>
-                                <option value="50.1">50.1 (CM 115.5° BT)</option>
-                                <option value="50.2">50.2 (CM 118.5° BT)</option>
-                                <option value="51.1">51.1 (CM 121.5° BT)</option>
-                                <option value="51.2">51.2 (CM 124.5° BT)</option>
-                                <option value="52.1">52.1 (CM 127.5° BT)</option>
-                                <option value="52.2">52.2 (CM 130.5° BT)</option>
-                                <option value="53.1">53.1 (CM 133.5° BT)</option>
-                                <option value="53.2">53.2 (CM 136.5° BT)</option>
-                                <option value="54.1">54.1 (CM 139.5° BT)</option>
-                              </select>
-                            </div>
-                            <div className="grid grid-cols-2 gap-3">
-                              <div>
-                                <label htmlFor="inTm3X" className="block text-xs font-medium text-[#556775] mb-1">
-                                  X / Easting (m)
-                                </label>
-                                <input
-                                  id="inTm3X"
-                                  type="text"
-                                  value={tm3X}
-                                  onPaste={handleFirstInputPaste}
-                                  onChange={(e) => setTm3X(e.target.value.replace(',', '.'))}
-                                  className="w-full h-10 px-2.5 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                />
-                              </div>
-                              <div>
-                                <label htmlFor="inTm3Y" className="block text-xs font-medium text-[#556775] mb-1">
-                                  Y / Northing (m)
-                                </label>
-                                <input
-                                  id="inTm3Y"
-                                  type="text"
-                                  value={tm3Y}
-                                  onChange={(e) => setTm3Y(e.target.value.replace(',', '.'))}
-                                  className="w-full h-10 px-2.5 rounded-[4px] border border-slate-300 bg-white font-mono text-sm text-[#142B3B]"
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="flex items-center gap-2 pt-0.5">
-                          <button
-                            type="submit"
-                            className="flex-1 h-10 px-4 rounded-[4px] bg-[#245B78] hover:bg-[#142B3B] text-white font-sans text-xs font-semibold tracking-wide uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                          >
-                            <Crosshair className="w-3.5 h-3.5" />
-                            <span>Hitung</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleSaveCurrentPointToHistory}
-                            className="h-10 px-3.5 rounded-[4px] border border-slate-300 bg-white hover:bg-[#F2F5F7] hover:border-[#CBD6DE] hover:text-[#245B78] text-[#142B3B] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
-                            title="Simpan titik aktif ke riwayat"
-                          >
-                            <BookmarkPlus className="w-4 h-4" />
-                            <span>Simpan</span>
-                          </button>
-                        </div>
-                      </form>
-                    )}
-                  </div>
-
-                  {/* In 2-column desktop mode, 03 / Riwayat Titik sits directly in the left column below 01 / Input */}
-                  {isConverterTwoColumnDesktop && (
-                    <div className="py-4">
-                      <div className="px-5 mb-2 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775]">
-                            03 / Riwayat Titik
-                          </span>
-                          <span className="font-mono text-xs font-semibold text-[#245B78]">
-                            {history.length}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={handleClearAllHistory}
-                          disabled={history.length === 0}
-                          className="text-xs font-semibold text-red-700 hover:text-red-800 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                        >
-                          Hapus Semua
-                        </button>
-                      </div>
-                      <CoordinateHistory
-                        historyList={history}
-                        onSelectHistory={handleRestoreHistory}
-                        onViewOnMap={handleViewHistoryItemOnMap}
-                        onDeleteHistory={handleDeleteHistoryItem}
-                        onClearAll={handleClearAllHistory}
-                        embedded={true}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* RIGHT COLUMN IN 2-COL MODE (OR MIDDLE IN 1-COL MODE): 02 / HASIL TRANSFORMASI / HASIL BATCH */}
-                <div
-                  className={
-                    isConverterTwoColumnDesktop
-                      ? isBatchTab
-                        ? showBatchMap
-                          ? 'lg:col-span-7 divide-y divide-[#DDE4EA] min-w-0'
-                          : 'lg:col-span-8 divide-y divide-[#DDE4EA] min-w-0'
-                        : 'lg:col-span-6 divide-y divide-[#DDE4EA] min-w-0'
-                      : 'divide-y divide-[#DDE4EA] min-w-0'
-                  }
-                >
-                  {activeTab === 'BATCH' ? (
-                    <div className="py-4 flex flex-col min-w-0">
-                      <div className="px-5 pb-3 border-b border-[#DDE4EA] flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775] whitespace-nowrap">
-                          02 / Hasil Batch ({batchList.length})
-                        </span>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <button
-                            type="button"
-                            aria-pressed={showBatchMap}
-                            onClick={() => setShowBatchMap((prev) => !prev)}
-                            className={`hidden lg:inline-flex h-9 px-2.5 rounded-[4px] border text-xs font-semibold transition-colors items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
-                              showBatchMap
-                                ? 'border-[#245B78] bg-[#245B78] text-white hover:bg-[#142B3B]'
-                                : 'border-slate-300 bg-white text-[#245B78] hover:bg-[#F2F5F7] hover:text-[#142B3B]'
-                            }`}
-                            title={showBatchMap ? 'Sembunyikan peta hasil batch' : 'Tampilkan seluruh titik batch di peta'}
-                          >
-                            <MapPin className="w-3.5 h-3.5 shrink-0" />
-                            <span>{showBatchMap ? 'Tutup Peta' : 'Tampilkan Peta'}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleViewActiveOnMap()}
-                            disabled={batchList.length === 0}
-                            className="lg:hidden h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white text-xs font-semibold text-[#245B78] hover:bg-[#F2F5F7] disabled:text-slate-400 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
-                          >
-                            <MapPin className="w-3.5 h-3.5 shrink-0" />
-                            <span>Lihat di Peta</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleCopyBatchToExcel}
-                            disabled={batchList.length === 0}
-                            className="h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white text-xs font-semibold text-[#245B78] hover:bg-[#F2F5F7] disabled:text-slate-400 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
-                          >
-                            {copiedField === 'batch_excel' ? 'Disalin' : 'Excel'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleDownloadCSV}
-                            disabled={batchList.length === 0}
-                            className="h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white text-xs font-semibold text-[#245B78] hover:bg-[#F2F5F7] disabled:text-slate-400 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
-                          >
-                            CSV
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDownloadDXF('TM3')}
-                            disabled={batchList.length === 0}
-                            className="h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white text-xs font-semibold text-[#245B78] hover:bg-[#F2F5F7] disabled:text-slate-400 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
-                          >
-                            DXF
-                          </button>
-                        </div>
-                      </div>
-
-                      {batchList.length === 0 ? (
-                        <div className="px-5 py-6 text-xs text-[#556775]">
-                          Belum ada data batch. Tempel koordinat atau unggah file CSV/TXT di kolom kiri untuk menampilkan tabel hasil konversi.
-                        </div>
-                      ) : (
-                        <div className="w-full overflow-x-auto max-h-[calc(100vh-220px)] overflow-y-auto drawer-scroll">
-                          <table className="w-full min-w-[720px] border-collapse text-left">
-                            <thead className="sticky top-0 z-10 bg-[#F2F5F7] border-b border-[#DDE4EA]">
-                              <tr className="text-[11px] font-sans font-semibold text-[#556775]">
-                                <th scope="col" className="py-2.5 pl-5 pr-3 whitespace-nowrap">
-                                  Nama / Titik
-                                </th>
-                                <th scope="col" className="py-2.5 px-3 whitespace-nowrap">
-                                  Input
-                                </th>
-                                <th scope="col" className="py-2.5 px-3 whitespace-nowrap">
-                                  TM-3° (Zona / X / Y)
-                                </th>
-                                <th scope="col" className="py-2.5 px-3 whitespace-nowrap">
-                                  UTM (Zona / E / N)
-                                </th>
-                                <th scope="col" className="py-2.5 px-3 whitespace-nowrap">
-                                  WGS84 (Lat / Lon)
-                                </th>
-                                <th scope="col" className="py-2.5 pl-2 pr-4 w-12 text-right">
-                                  <span className="sr-only">Aksi</span>
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#DDE4EA] text-xs">
-                              {batchList.map((item) => (
-                                <tr
-                                  key={item.id}
-                                  onClick={() => {
-                                    if (item.isValid && item.lat !== null && item.lon !== null) {
-                                      setActiveMapCoord({ lat: item.lat, lon: item.lon });
-                                      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-                                        setMobileView('MAP');
-                                      }
-                                    }
-                                  }}
-                                  className="hover:bg-[#F2F5F7]/70 cursor-pointer transition-colors align-top"
-                                >
-                                  <td className="py-2.5 pl-5 pr-3 font-sans font-semibold text-[#142B3B] whitespace-nowrap">
-                                    {item.name}
-                                  </td>
-                                  <td className="py-2.5 px-3 font-mono text-[11px] text-[#556775] max-w-[180px] break-words">
-                                    {item.inputRaw}
-                                  </td>
-                                  {item.isValid ? (
-                                    <>
-                                      <td className="py-2.5 px-3 font-mono text-xs text-[#142B3B] tabular-nums whitespace-nowrap">
-                                        <span className="text-[11px] font-semibold text-[#168C86] mr-1.5">
-                                          {item.tm3Zone}
-                                        </span>
-                                        <div>
-                                          <span className="text-[#556775]">X</span> {item.tm3X?.toFixed(4)}
-                                        </div>
-                                        <div>
-                                          <span className="text-[#556775]">Y</span> {item.tm3Y?.toFixed(4)}
-                                        </div>
-                                      </td>
-                                      <td className="py-2.5 px-3 font-mono text-xs text-[#142B3B] tabular-nums whitespace-nowrap">
-                                        <span className="text-[11px] font-semibold text-[#168C86] mr-1.5">
-                                          {item.utmZone}
-                                          {item.utmHemi}
-                                        </span>
-                                        <div>
-                                          <span className="text-[#556775]">E</span> {item.utmX?.toFixed(4)}
-                                        </div>
-                                        <div>
-                                          <span className="text-[#556775]">N</span> {item.utmY?.toFixed(4)}
-                                        </div>
-                                      </td>
-                                      <td className="py-2.5 px-3 font-mono text-xs text-[#142B3B] tabular-nums whitespace-nowrap">
-                                        <div>{item.lat?.toFixed(4)}</div>
-                                        <div>{item.lon?.toFixed(4)}</div>
-                                      </td>
-                                    </>
-                                  ) : (
-                                    <td colSpan={3} className="py-2.5 px-3 text-xs text-red-700 font-medium">
-                                      {item.error}
-                                    </td>
-                                  )}
-                                  <td className="py-1.5 pl-2 pr-4 text-right align-middle">
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setBatchList((prev) => prev.filter((b) => b.id !== item.id));
-                                      }}
-                                      aria-label={`Hapus titik batch ${item.name}`}
-                                      className="w-9 h-9 rounded-[4px] text-[#556775] hover:text-red-700 hover:bg-red-50 inline-flex items-center justify-center shrink-0 cursor-pointer"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="py-4">
-                      <div className="px-5 mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775]">
-                          02 / Hasil Transformasi
-                        </span>
-
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleViewActiveOnMap(results.geo)}
-                            className="lg:hidden h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white hover:bg-[#F2F5F7] text-xs font-semibold text-[#245B78] flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
-                            title="Tampilkan titik hasil konversi di peta"
-                          >
-                            <MapPin className="w-3.5 h-3.5" />
-                            <span>Lihat di Peta</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={handleCopyAllResults}
-                            className="h-9 px-2.5 rounded-[4px] text-xs font-semibold text-[#245B78] hover:text-[#142B3B] flex items-center gap-1 hover:bg-[#F2F5F7] transition-colors cursor-pointer whitespace-nowrap"
-                          >
-                            {copiedField === 'all_results' ? (
-                              <Check className="w-3.5 h-3.5 text-[#168C86]" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                            <span>{copiedField === 'all_results' ? 'Tersalin' : 'Salin Semua'}</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Copy Delimiter Format Selector: CAD (Comma) vs Excel (Tab) */}
-                      <div className="px-5 pb-3 flex items-center justify-between gap-2 border-b border-[#DDE4EA]">
-                        <span className="text-xs text-[#556775]">Format Salin Angka:</span>
-                        <div
-                          className="inline-flex bg-[#F2F5F7] p-0.5 rounded-[4px] border border-[#DDE4EA]"
-                          role="group"
-                          aria-label="Format pemisah salin koordinat"
-                        >
-                          <button
-                            type="button"
-                            aria-pressed={copyFormatMode === 'COMMA'}
-                            onClick={() => setCopyFormatMode('COMMA')}
-                            className={`px-2.5 py-1 rounded-[3px] text-xs font-sans transition-colors cursor-pointer whitespace-nowrap ${
-                              copyFormatMode === 'COMMA'
-                                ? 'bg-white text-[#142B3B] font-semibold shadow-2xs'
-                                : 'text-[#556775] hover:text-[#142B3B] font-medium'
-                            }`}
-                            title="Format X, Y dengan pemisah koma (cocok untuk AutoCAD / CSV)"
-                          >
-                            Koma (CAD)
-                          </button>
-                          <button
-                            type="button"
-                            aria-pressed={copyFormatMode === 'TAB'}
-                            onClick={() => setCopyFormatMode('TAB')}
-                            className={`px-2.5 py-1 rounded-[3px] text-xs font-sans transition-colors cursor-pointer whitespace-nowrap ${
-                              copyFormatMode === 'TAB'
-                                ? 'bg-white text-[#142B3B] font-semibold shadow-2xs'
-                                : 'text-[#556775] hover:text-[#142B3B] font-medium'
-                            }`}
-                            title="Format X [Tab] Y agar langsung terpisah 2 kolom saat ditempel di Excel / Sheets"
-                          >
-                            Tab (Excel)
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Flat Ledger Rows (Un-highlighted TM-3° row without BPN label) */}
-                      <div className="divide-y divide-[#DDE4EA]">
-                        {/* TM-3° Row — 16px semibold, flat without highlight & without BPN */}
-                        <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1">
-                              <span className="text-xs font-semibold text-[#142B3B]">
-                                TM-3°
-                              </span>
-                              <span className="font-mono text-[11px] font-semibold text-[#168C86]">
-                                Zona {results.tm3.zone}
-                              </span>
-                              <span className="text-[11px] text-[#556775]">
-                                · {tm3ZoneMode === 'AUTO' ? 'Otomatis dari bujur' : 'Dikunci manual'}
-                              </span>
-                            </div>
-                            <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-base font-semibold text-[#142B3B] tabular-nums leading-snug">
-                              <span className="whitespace-nowrap">
-                                <span className="text-[#556775] font-medium">X</span> {results.tm3.x.toFixed(4)} m
-                              </span>
-                              <span className="whitespace-nowrap">
-                                <span className="text-[#556775] font-medium">Y</span> {results.tm3.y.toFixed(4)} m
-                              </span>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCopy(
-                                formatCoordinatePairForCopy(
-                                  results.tm3.x.toFixed(4),
-                                  results.tm3.y.toFixed(4)
-                                ),
-                                'tm3_row'
-                              )
-                            }
-                            className="shrink-0 h-10 px-2.5 rounded-[4px] hover:bg-[#F2F5F7] text-[#556775] hover:text-[#245B78] flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
-                            aria-label="Salin koordinat TM-3"
-                            title={
-                              copyFormatMode === 'TAB'
-                                ? 'Salin X [Tab] Y untuk 2 kolom Excel'
-                                : 'Salin X, Y untuk AutoCAD / CSV'
-                            }
-                          >
-                            {copiedField === 'tm3_row' ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-[#168C86]" />
-                                <span className="text-[11px] font-semibold text-[#168C86]">
-                                  {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
-                                </span>
-                              </>
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        </div>
-
-                        {/* UTM Row — 15px medium */}
-                        <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className="text-xs font-semibold text-[#142B3B]">UTM</span>
-                              <span className="font-mono text-[11px] font-semibold text-[#168C86]">
-                                {results.utm.zone}
-                                {results.utm.hemi}
-                              </span>
-                            </div>
-                            <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-[15px] font-medium text-[#142B3B] tabular-nums leading-snug">
-                              <span className="whitespace-nowrap">
-                                <span className="text-[#556775]">E</span> {results.utm.x.toFixed(4)} m
-                              </span>
-                              <span className="whitespace-nowrap">
-                                <span className="text-[#556775]">N</span> {results.utm.y.toFixed(4)} m
-                              </span>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCopy(
-                                formatCoordinatePairForCopy(
-                                  results.utm.x.toFixed(4),
-                                  results.utm.y.toFixed(4)
-                                ),
-                                'utm_row'
-                              )
-                            }
-                            className="shrink-0 h-10 px-2.5 rounded-[4px] hover:bg-[#F2F5F7] text-[#556775] hover:text-[#245B78] flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
-                            aria-label="Salin koordinat UTM"
-                            title={
-                              copyFormatMode === 'TAB'
-                                ? 'Salin E [Tab] N untuk 2 kolom Excel'
-                                : 'Salin E, N untuk AutoCAD / CSV'
-                            }
-                          >
-                            {copiedField === 'utm_row' ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-[#168C86]" />
-                                <span className="text-[11px] font-semibold text-[#168C86]">
-                                  {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
-                                </span>
-                              </>
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        </div>
-
-                        {/* WGS84 Desimal Row — 15px medium, 4 decimals */}
-                        <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
-                          <div className="min-w-0 flex-1">
-                            <span className="block text-xs font-semibold text-[#142B3B] mb-1">
-                              WGS84 Desimal
-                            </span>
-                            <p className="font-mono text-[15px] font-medium text-[#142B3B] tabular-nums leading-snug break-words">
-                              {results.geo.lat.toFixed(4)}, {results.geo.lon.toFixed(4)}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCopy(
-                                formatCoordinatePairForCopy(
-                                  results.geo.lat.toFixed(4),
-                                  results.geo.lon.toFixed(4)
-                                ),
-                                'wgs84_row'
-                              )
-                            }
-                            className="shrink-0 h-10 px-2.5 rounded-[4px] hover:bg-[#F2F5F7] text-[#556775] hover:text-[#245B78] flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
-                            aria-label="Salin koordinat WGS84"
-                          >
-                            {copiedField === 'wgs84_row' ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-[#168C86]" />
-                                <span className="text-[11px] font-semibold text-[#168C86]">
-                                  {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
-                                </span>
-                              </>
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        </div>
-
-                        {/* Geografis DMS Row — 15px medium */}
-                        <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
-                          <div className="min-w-0 flex-1">
-                            <span className="block text-xs font-semibold text-[#142B3B] mb-1">
-                              Geografis DMS
-                            </span>
-                            <p className="font-mono text-[15px] font-medium text-[#142B3B] tabular-nums leading-snug break-words">
-                              {getDmsString(results.geo.lat, true)}, {getDmsString(results.geo.lon, false)}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCopy(
-                                formatCoordinatePairForCopy(
-                                  getDmsString(results.geo.lat, true),
-                                  getDmsString(results.geo.lon, false)
-                                ),
-                                'dms_row'
-                              )
-                            }
-                            className="shrink-0 h-10 px-2.5 rounded-[4px] hover:bg-[#F2F5F7] text-[#556775] hover:text-[#245B78] flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
-                            aria-label="Salin koordinat DMS"
-                          >
-                            {copiedField === 'dms_row' ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-[#168C86]" />
-                                <span className="text-[11px] font-semibold text-[#168C86]">
-                                  {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
-                                </span>
-                              </>
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* In 1-column mode (when map is open on desktop, or on mobile < lg), 03 / Riwayat Titik renders at the bottom */}
-                  <div className={isConverterTwoColumnDesktop ? 'lg:hidden py-4' : 'py-4'}>
-                    <div className="px-5 mb-2 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#556775]">
-                          03 / Riwayat Titik
-                        </span>
-                        <span className="font-mono text-xs font-semibold text-[#245B78]">
-                          {history.length}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleClearAllHistory}
-                        disabled={history.length === 0}
-                        className="text-xs font-semibold text-red-700 hover:text-red-800 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                      >
-                        Hapus Semua
-                      </button>
-                    </div>
-                    <CoordinateHistory
-                      historyList={history}
-                      onSelectHistory={handleRestoreHistory}
-                      onViewOnMap={handleViewHistoryItemOnMap}
-                      onDeleteHistory={handleDeleteHistoryItem}
-                      onClearAll={handleClearAllHistory}
-                      embedded={true}
-                    />
-                  </div>
-                </div>
-              </section>
+                  onCopyBatchToExcel={handleCopyBatchToExcel}
+                  onDownloadCSV={handleDownloadCSV}
+                  onDownloadDXF={handleDownloadDXF}
+                  history={history}
+                  onSelectHistory={handleRestoreHistory}
+                  onViewHistoryItemOnMap={handleViewHistoryItemOnMap}
+                  onDeleteHistoryItem={handleDeleteHistoryItem}
+                  onClearAllHistory={handleClearAllHistory}
+                />
+              ) : (
+                <ConvertPanel
+                  activeTab={activeTab}
+                  tabBar={converterTabBar}
+                  isConverterTwoColumnDesktop={isConverterTwoColumnDesktop}
+                  smartPasteText={smartPasteText}
+                  smartPasteFeedback={smartPasteFeedback}
+                  onSmartPasteChange={(val) => {
+                    setSmartPasteText(val);
+                    applySmartCoordinatePair(val);
+                  }}
+                  onSmartPasteReset={() => {
+                    setSmartPasteText('');
+                    setSmartPasteFeedback(null);
+                  }}
+                  errors={errors}
+                  latInput={latInput}
+                  lonInput={lonInput}
+                  onLatInputChange={setLatInput}
+                  onLonInputChange={setLonInput}
+                  dmsLatD={dmsLatD}
+                  dmsLatM={dmsLatM}
+                  dmsLatS={dmsLatS}
+                  dmsLatDir={dmsLatDir}
+                  dmsLonD={dmsLonD}
+                  dmsLonM={dmsLonM}
+                  dmsLonS={dmsLonS}
+                  dmsLonDir={dmsLonDir}
+                  onDmsLatDChange={setDmsLatD}
+                  onDmsLatMChange={setDmsLatM}
+                  onDmsLatSChange={setDmsLatS}
+                  onDmsLatDirChange={setDmsLatDir}
+                  onDmsLonDChange={setDmsLonD}
+                  onDmsLonMChange={setDmsLonM}
+                  onDmsLonSChange={setDmsLonS}
+                  onDmsLonDirChange={setDmsLonDir}
+                  utmZone={utmZone}
+                  utmHemi={utmHemi}
+                  utmX={utmX}
+                  utmY={utmY}
+                  onUtmZoneChange={setUtmZone}
+                  onUtmHemiChange={setUtmHemi}
+                  onUtmXChange={setUtmX}
+                  onUtmYChange={setUtmY}
+                  tm3Zone={tm3Zone}
+                  tm3ZoneMode={tm3ZoneMode}
+                  tm3X={tm3X}
+                  tm3Y={tm3Y}
+                  onTm3ZoneChange={(val) => {
+                    setTm3Zone(val);
+                    setTm3ZoneMode('MANUAL');
+                  }}
+                  onTm3XChange={setTm3X}
+                  onTm3YChange={setTm3Y}
+                  onFirstInputPaste={handleFirstInputPaste}
+                  onCalculate={handleCalculate}
+                  onSaveCurrentPointToHistory={handleSaveCurrentPointToHistory}
+                  onViewActiveOnMap={handleViewActiveOnMap}
+                  results={results}
+                  copyFormatMode={copyFormatMode}
+                  copiedField={copiedField}
+                  onCopyFormatModeChange={setCopyFormatMode}
+                  onCopyAllResults={handleCopyAllResults}
+                  onCopy={handleCopy}
+                  formatCoordinatePairForCopy={formatCoordinatePairForCopy}
+                  getDmsString={getDmsString}
+                  history={history}
+                  onSelectHistory={handleRestoreHistory}
+                  onViewHistoryItemOnMap={handleViewHistoryItemOnMap}
+                  onDeleteHistoryItem={handleDeleteHistoryItem}
+                  onClearAllHistory={handleClearAllHistory}
+                />
+              )
             ) : (
-              /* ============================================================= */
-              /* MODE 2: HITUNG LUAS BIDANG                                    */
-              /* ============================================================= */
-              <section
-                role="tabpanel"
-                aria-label="Panel Hitung Luas Bidang"
-                className="divide-y divide-[#DDE4EA]"
-              >
-                {/* 01 / PENGUKURAN BIDANG (Flat Strip, Zero Cards) */}
-                <div className="px-5 py-4 space-y-3.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#647786]">
-                      01 / Pengukuran Bidang
-                    </span>
-                    <span
-                      className={`font-mono text-[11px] font-semibold ${
-                        draftVertices.length > 0 ? 'text-[#245B78]' : 'text-[#647786]'
-                      }`}
-                    >
-                      {isDrafting
-                        ? draftVertices.length > 0
-                          ? 'Draft Aktif'
-                          : 'Siap Digitasi'
-                        : 'Mode Pratinjau'}
-                    </span>
-                  </div>
-
-                  {/* Flat Teal-Accented Readout Strip (#F2F5F7 + border-l-[3px] #168C86) */}
-                  <div className="border-l-[3px] border-[#168C86] bg-[#F2F5F7] px-3.5 py-3 space-y-2.5">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <div>
-                        <span className="block font-mono text-[10px] uppercase text-[#647786]">
-                          Luas Bidang
-                        </span>
-                        <span className="font-mono text-xl font-bold text-[#245B78]">
-                          {activeParcelArea.luasSqm.toLocaleString('id-ID', {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}
-                        </span>
-                        <span className="font-mono text-xs text-[#647786] ml-1">m²</span>
-                      </div>
-                      <span className="font-mono text-xs font-semibold text-[#142B3B]">
-                        {activeParcelArea.luasHa.toFixed(4)} Ha
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#CBD6DE]/60">
-                      <div>
-                        <span className="block font-mono text-[10px] uppercase text-[#647786]">
-                          Keliling
-                        </span>
-                        <span className="font-mono text-sm font-semibold text-[#142B3B]">
-                          {activeParcelPerimeter.toLocaleString('id-ID', {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}
-                        </span>
-                        <span className="font-mono text-xs text-[#647786] ml-1">m</span>
-                      </div>
-                      <div>
-                        <span className="block font-mono text-[10px] uppercase text-[#647786]">
-                          Titik Batas
-                        </span>
-                        <span className="font-mono text-sm font-semibold text-[#142B3B]">
-                          {activeParcelCoords.length}
-                        </span>
-                        <span className="font-mono text-xs text-[#647786] ml-1">titik</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Snapping & Dimensions Toggles */}
-                  <div className="flex items-center justify-between gap-3 py-1 text-xs">
-                    <label className="inline-flex items-center gap-2 cursor-pointer text-[#142B3B] font-medium">
-                      <input
-                        type="checkbox"
-                        checked={isSnapEnabled}
-                        onChange={(e) => setIsSnapEnabled(e.target.checked)}
-                        className="rounded-[3px] accent-[#245B78]"
-                      />
-                      <span>Snap Titik</span>
-                    </label>
-                    <label className="inline-flex items-center gap-2 cursor-pointer text-[#142B3B] font-medium">
-                      <input
-                        type="checkbox"
-                        checked={isShowDimensions}
-                        onChange={(e) => setIsShowDimensions(e.target.checked)}
-                        className="rounded-[3px] accent-[#245B78]"
-                      />
-                      <span>Dimensi Sisi</span>
-                    </label>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="inParcelName"
-                      className="block text-xs font-medium text-[#647786] mb-1"
-                    >
-                      Label Bidang (Opsional)
-                    </label>
-                    <input
-                      id="inParcelName"
-                      type="text"
-                      value={draftNama}
-                      onChange={(e) => setDraftNama(e.target.value)}
-                      placeholder="Contoh: Persil 04 — Gowongan"
-                      className="w-full h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white text-sm text-[#142B3B] focus:border-[#245B78]"
-                    />
-                  </div>
-
-                  {/* Digitization Primary Controls */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      aria-pressed={isDrafting}
-                      onClick={() => {
-                        setIsDrafting(!isDrafting);
-                        if (!isDrafting && !draftNama) {
-                          setDraftNama(`Bidang ${polygons.length + 1}`);
-                        }
-                      }}
-                      className={`h-10 px-3 rounded-[4px] font-sans text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
-                        isDrafting
-                          ? 'bg-[#245B78] hover:bg-[#142B3B] text-white'
-                          : 'border border-[#245B78] bg-white hover:bg-[#F2F5F7] text-[#245B78]'
-                      }`}
-                    >
-                      <Plus className="w-4 h-4" />
-                      <span>{isDrafting ? 'Digitasi: Aktif' : '+ Mulai Digitasi'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (draftVertices.length > 0) {
-                          setDraftVertices((prev) => prev.slice(0, -1));
-                        }
-                      }}
-                      disabled={draftVertices.length === 0}
-                      className="h-10 px-3 rounded-[4px] border border-slate-300 bg-white hover:bg-slate-50 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed text-[#142B3B] text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Undo className="w-4 h-4" />
-                      <span>Undo Titik</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (draftVertices.length < 3) return;
-                        const areaResult = calculateArea(draftVertices);
-                        const newPoly: BidangTanah = {
-                          id: `poly-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
-                          nama: draftNama.trim() || `Bidang ${polygons.length + 1}`,
-                          coordinates: draftVertices,
-                          luasSqm: areaResult.luasSqm,
-                          luasHa: areaResult.luasHa,
-                          warna: '#245B78',
-                        };
-                        setPolygons((prev) => [newPoly, ...prev]);
-                        setSelectedPolygonId(newPoly.id);
-                        setDraftVertices([]);
-                        setDraftNama(`Bidang ${polygons.length + 2}`);
-                      }}
-                      disabled={draftVertices.length < 3}
-                      className="h-10 px-3 rounded-[4px] bg-[#142B3B] hover:bg-[#245B78] disabled:bg-[#F2F5F7] disabled:text-[#647786] disabled:border disabled:border-[#DDE4EA] disabled:cursor-not-allowed text-white font-sans text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Check className="w-4 h-4" />
-                      <span>Simpan Bidang</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (draftVertices.length === 0) return;
-                        setDraftVertices([]);
-                      }}
-                      disabled={draftVertices.length === 0}
-                      className="h-10 px-3 rounded-[4px] border border-red-200 bg-white hover:bg-red-50 disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed text-red-700 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                      <span>Batalkan Digitasi</span>
-                    </button>
-                  </div>
-
-                  {/* Manual Coordinate Entry & Import TXT/CSV for Parcel Vertices */}
-                  <div className="pt-3 border-t border-[#DDE4EA] space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#142B3B]">
-                        Tambah Titik Manual / Import
-                      </span>
-                      <div className="flex items-center gap-1.5 text-[11px]">
-                        <button
-                          type="button"
-                          onClick={() => handleDownloadTemplateLuas('csv')}
-                          className="text-[#245B78] hover:underline font-medium cursor-pointer"
-                        >
-                          Template CSV
-                        </button>
-                        <span className="text-slate-300">|</span>
-                        <button
-                          type="button"
-                          onClick={() => handleDownloadTemplateLuas('txt')}
-                          className="text-[#245B78] hover:underline font-medium cursor-pointer"
-                        >
-                          TXT
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Flat Underline Coordinate System Selector for Manual Vertex Entry */}
-                    <div className="grid grid-cols-4 border-b border-[#DDE4EA]">
-                      {[
-                        { id: 'DD', label: 'WGS84' },
-                        { id: 'DMS', label: 'DMS' },
-                        { id: 'UTM', label: 'UTM' },
-                        { id: 'TM3', label: 'TM-3°' },
-                      ].map((sys) => (
-                        <button
-                          key={sys.id}
-                          type="button"
-                          onClick={() =>
-                            setLuasCoordSystem(sys.id as 'DD' | 'DMS' | 'UTM' | 'TM3')
-                          }
-                          className={`pb-1.5 text-xs font-sans transition-colors cursor-pointer ${
-                            luasCoordSystem === sys.id
-                              ? 'font-semibold text-[#245B78] border-b-2 border-[#245B78]'
-                              : 'font-medium text-[#647786] hover:text-[#142B3B] border-b-2 border-transparent'
-                          }`}
-                        >
-                          {sys.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    {luasCoordSystem === 'DD' && (
-                      <div className="grid grid-cols-2 gap-2">
-                        <input
-                          type="text"
-                          aria-label="Lintang Titik Baru"
-                          value={manualLat}
-                          onChange={(e) => setManualLat(e.target.value.replace(',', '.'))}
-                          placeholder="Lat: -7.7829"
-                          className="h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                        />
-                        <input
-                          type="text"
-                          aria-label="Bujur Titik Baru"
-                          value={manualLon}
-                          onChange={(e) => setManualLon(e.target.value.replace(',', '.'))}
-                          placeholder="Lon: 110.3671"
-                          className="h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                        />
-                      </div>
-                    )}
-
-                    {luasCoordSystem === 'DMS' && (
-                      <div className="space-y-2">
-                        <div className="grid grid-cols-4 gap-1.5">
-                          <input
-                            type="number"
-                            placeholder="Lat D"
-                            value={manualDmsLatDeg}
-                            onChange={(e) => setManualDmsLatDeg(e.target.value)}
-                            className="h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                          />
-                          <input
-                            type="number"
-                            placeholder="M"
-                            value={manualDmsLatMin}
-                            onChange={(e) => setManualDmsLatMin(e.target.value)}
-                            className="h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                          />
-                          <input
-                            type="number"
-                            step="any"
-                            placeholder="S"
-                            value={manualDmsLatSec}
-                            onChange={(e) => setManualDmsLatSec(e.target.value)}
-                            className="h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                          />
-                          <select
-                            value={manualDmsLatDir}
-                            onChange={(e) => setManualDmsLatDir(e.target.value as 'LU' | 'LS')}
-                            className="h-8 px-1.5 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                          >
-                            <option value="LS">LS</option>
-                            <option value="LU">LU</option>
-                          </select>
-                        </div>
-                        <div className="grid grid-cols-4 gap-1.5">
-                          <input
-                            type="number"
-                            placeholder="Lon D"
-                            value={manualDmsLonDeg}
-                            onChange={(e) => setManualDmsLonDeg(e.target.value)}
-                            className="h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                          />
-                          <input
-                            type="number"
-                            placeholder="M"
-                            value={manualDmsLonMin}
-                            onChange={(e) => setManualDmsLonMin(e.target.value)}
-                            className="h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                          />
-                          <input
-                            type="number"
-                            step="any"
-                            placeholder="S"
-                            value={manualDmsLonSec}
-                            onChange={(e) => setManualDmsLonSec(e.target.value)}
-                            className="h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                          />
-                          <select
-                            value={manualDmsLonDir}
-                            onChange={(e) => setManualDmsLonDir(e.target.value as 'BT' | 'BB')}
-                            className="h-8 px-1.5 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                          >
-                            <option value="BT">BT</option>
-                            <option value="BB">BB</option>
-                          </select>
-                        </div>
-                      </div>
-                    )}
-
-                    {luasCoordSystem === 'UTM' && (
-                      <div className="grid grid-cols-4 gap-1.5">
-                        <input
-                          type="text"
-                          placeholder="Easting"
-                          value={manualUtmX}
-                          onChange={(e) => setManualUtmX(e.target.value.replace(',', '.'))}
-                          className="col-span-2 h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Northing"
-                          value={manualUtmY}
-                          onChange={(e) => setManualUtmY(e.target.value.replace(',', '.'))}
-                          className="col-span-2 h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                        />
-                        <input
-                          type="number"
-                          placeholder="Zona"
-                          value={manualUtmZone}
-                          onChange={(e) => setManualUtmZone(e.target.value)}
-                          className="col-span-2 h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                        />
-                        <select
-                          value={manualUtmHemi}
-                          onChange={(e) => setManualUtmHemi(e.target.value as 'N' | 'S')}
-                          className="col-span-2 h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                        >
-                          <option value="S">Selatan (S)</option>
-                          <option value="N">Utara (N)</option>
-                        </select>
-                      </div>
-                    )}
-
-                    {luasCoordSystem === 'TM3' && (
-                      <div className="grid grid-cols-3 gap-1.5">
-                        <input
-                          type="text"
-                          placeholder="X (Easting)"
-                          value={manualTm3X}
-                          onChange={(e) => setManualTm3X(e.target.value.replace(',', '.'))}
-                          className="h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Y (Northing)"
-                          value={manualTm3Y}
-                          onChange={(e) => setManualTm3Y(e.target.value.replace(',', '.'))}
-                          className="h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Zona (49.1)"
-                          value={manualTm3Zone}
-                          onChange={(e) => setManualTm3Zone(e.target.value)}
-                          className="h-8 px-2 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
-                        />
-                      </div>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={handleTambahTitikManual}
-                        className="h-9 px-3 rounded-[4px] border border-[#245B78] bg-white hover:bg-[#F2F5F7] text-[#245B78] font-sans text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>+ Tambah Titik</span>
-                      </button>
-
-                      <label className="h-9 px-3 rounded-[4px] border border-slate-300 bg-white hover:bg-[#F2F5F7] text-[#142B3B] font-sans text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
-                        <UploadCloud className="w-3.5 h-3.5 text-[#245B78]" />
-                        <span>Import TXT/CSV</span>
-                        <input
-                          type="file"
-                          accept=".txt,.csv"
-                          className="hidden"
-                          onChange={handleImportLuasBatch}
-                        />
-                      </label>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 02 / TITIK BATAS (Flat List) */}
-                <div className="py-4">
-                  <div className="px-5 mb-2 flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#647786]">
-                      02 / Titik Batas
-                    </span>
-                    <span className="font-mono text-xs text-[#647786]">
-                      {activeParcelCoords.length} titik
-                    </span>
-                  </div>
-                  <div className="divide-y divide-[#DDE4EA] max-h-48 overflow-y-auto drawer-scroll">
-                    {activeParcelCoords.length === 0 ? (
-                      <div className="px-5 py-4 text-xs text-[#647786]">
-                        Belum ada titik batas. Klik pada peta, gunakan tombol{' '}
-                        <strong className="font-semibold text-[#142B3B]">+ Tambah Titik</strong>, atau{' '}
-                        <strong className="font-semibold text-[#142B3B]">Import TXT/CSV</strong>.
-                      </div>
-                    ) : (
-                      activeParcelCoords.map((p, idx) => (
-                        <div
-                          key={idx}
-                          className="px-5 py-2 flex items-center justify-between gap-2 hover:bg-[#F2F5F7]/70"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="font-mono text-xs font-semibold text-[#245B78] shrink-0">
-                              P{idx + 1}
-                            </span>
-                            <div className="font-mono text-xs text-[#142B3B] truncate">
-                              {p.lat.toFixed(6)}, {p.lon.toFixed(6)}
-                            </div>
-                          </div>
-                          {isDrafting && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setDraftVertices((prev) => prev.filter((_, i) => i !== idx))
-                              }
-                              className="w-8 h-8 rounded-[4px] text-[#647786] hover:text-red-700 hover:bg-red-50 flex items-center justify-center shrink-0 cursor-pointer"
-                              aria-label={`Hapus titik batas P${idx + 1}`}
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                {/* 03 / BIDANG TERSIMPAN (Flat List) */}
-                <div className="py-4">
-                  <div className="px-5 mb-2 flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#647786]">
-                      03 / Bidang Tersimpan
-                    </span>
-                    <span className="font-mono text-xs font-semibold text-[#245B78]">
-                      {polygons.length}
-                    </span>
-                  </div>
-                  <div className="divide-y divide-[#DDE4EA] max-h-56 overflow-y-auto drawer-scroll">
-                    {polygons.length === 0 ? (
-                      <div className="px-5 py-4 text-xs text-[#647786] leading-relaxed">
-                        Belum ada bidang tersimpan. Klik peta atau gunakan{' '}
-                        <strong className="font-semibold text-[#142B3B]">+ Tambah Titik</strong> /{' '}
-                        <strong className="font-semibold text-[#142B3B]">Import TXT/CSV</strong>{' '}
-                        minimal 3 titik, lalu tekan{' '}
-                        <strong className="font-semibold text-[#142B3B]">Simpan Bidang</strong>.
-                      </div>
-                    ) : (
-                      polygons.map((parcel) => (
-                        <div
-                          key={parcel.id}
-                          className={`px-5 py-2.5 flex items-center justify-between gap-2 transition-colors ${
-                            selectedPolygonId === parcel.id
-                              ? 'bg-[#F2F5F7] border-l-[3px] border-[#245B78]'
-                              : 'hover:bg-slate-50'
-                          }`}
-                        >
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold text-[#142B3B] truncate">
-                              {parcel.nama}
-                            </p>
-                            <p className="font-mono text-[11px] text-[#647786]">
-                              {parcel.luasSqm.toLocaleString('id-ID', {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              })}{' '}
-                              m² ({parcel.luasHa.toFixed(4)} Ha) · {parcel.coordinates.length} titik
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-0.5 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedPolygonId(parcel.id);
-                                setDraftVertices(parcel.coordinates);
-                                setDraftNama(parcel.nama);
-                                if (parcel.coordinates.length > 0) {
-                                  let latSum = 0;
-                                  let lonSum = 0;
-                                  parcel.coordinates.forEach((c) => {
-                                    latSum += c.lat;
-                                    lonSum += c.lon;
-                                  });
-                                  setActiveMapCoord({
-                                    lat: latSum / parcel.coordinates.length,
-                                    lon: lonSum / parcel.coordinates.length,
-                                  });
-                                }
-                              }}
-                              className="w-9 h-9 rounded-[4px] text-[#245B78] hover:bg-[#F2F5F7] flex items-center justify-center cursor-pointer"
-                              aria-label={`Muat bidang ${parcel.nama} ke peta`}
-                              title="Tampilkan di peta"
-                            >
-                              <Eye className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => exportPolygonToPDF(parcel)}
-                              className="w-9 h-9 rounded-[4px] text-[#168C86] hover:bg-[#EBF6F5] flex items-center justify-center cursor-pointer"
-                              aria-label={`Ekspor laporan PDF bidang ${parcel.nama}`}
-                              title="Export Laporan PDF"
-                            >
-                              <FileDown className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setPolygons((prev) => prev.filter((p) => p.id !== parcel.id));
-                                if (selectedPolygonId === parcel.id) {
-                                  setSelectedPolygonId(null);
-                                }
-                              }}
-                              className="w-9 h-9 rounded-[4px] text-[#647786] hover:text-red-700 hover:bg-red-50 flex items-center justify-center cursor-pointer"
-                              aria-label={`Hapus bidang ${parcel.nama}`}
-                              title="Hapus bidang"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </section>
+              <AreaPanel
+                activeParcelCoords={activeParcelCoords}
+                activeParcelArea={activeParcelArea}
+                activeParcelPerimeter={activeParcelPerimeter}
+                draftVertices={draftVertices}
+                draftNama={draftNama}
+                isDrafting={isDrafting}
+                isSnapEnabled={isSnapEnabled}
+                isShowDimensions={isShowDimensions}
+                onDraftNamaChange={setDraftNama}
+                onSnapEnabledChange={setIsSnapEnabled}
+                onShowDimensionsChange={setIsShowDimensions}
+                onToggleDrafting={() => {
+                  setIsDrafting(!isDrafting);
+                  if (!isDrafting && !draftNama) {
+                    setDraftNama(`Bidang ${polygons.length + 1}`);
+                  }
+                }}
+                onUndoVertex={() => {
+                  if (draftVertices.length > 0) {
+                    setDraftVertices((prev) => prev.slice(0, -1));
+                  }
+                }}
+                onSaveParcel={() => {
+                  if (draftVertices.length < 3) return;
+                  const areaResult = calculateArea(draftVertices);
+                  const newPoly: BidangTanah = {
+                    id: `poly-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+                    nama: draftNama.trim() || `Bidang ${polygons.length + 1}`,
+                    coordinates: draftVertices,
+                    luasSqm: areaResult.luasSqm,
+                    luasHa: areaResult.luasHa,
+                    warna: '#245B78',
+                  };
+                  setPolygons((prev) => [newPoly, ...prev]);
+                  setSelectedPolygonId(newPoly.id);
+                  setDraftVertices([]);
+                  setDraftNama(`Bidang ${polygons.length + 2}`);
+                }}
+                onCancelDrafting={() => {
+                  if (draftVertices.length === 0) return;
+                  setDraftVertices([]);
+                }}
+                onRemoveDraftVertex={(idx) =>
+                  setDraftVertices((prev) => prev.filter((_, i) => i !== idx))
+                }
+                luasCoordSystem={luasCoordSystem}
+                onLuasCoordSystemChange={setLuasCoordSystem}
+                manualLat={manualLat}
+                manualLon={manualLon}
+                onManualLatChange={setManualLat}
+                onManualLonChange={setManualLon}
+                manualDmsLatDeg={manualDmsLatDeg}
+                manualDmsLatMin={manualDmsLatMin}
+                manualDmsLatSec={manualDmsLatSec}
+                manualDmsLatDir={manualDmsLatDir}
+                onManualDmsLatDegChange={setManualDmsLatDeg}
+                onManualDmsLatMinChange={setManualDmsLatMin}
+                onManualDmsLatSecChange={setManualDmsLatSec}
+                onManualDmsLatDirChange={setManualDmsLatDir}
+                manualDmsLonDeg={manualDmsLonDeg}
+                manualDmsLonMin={manualDmsLonMin}
+                manualDmsLonSec={manualDmsLonSec}
+                manualDmsLonDir={manualDmsLonDir}
+                onManualDmsLonDegChange={setManualDmsLonDeg}
+                onManualDmsLonMinChange={setManualDmsLonMin}
+                onManualDmsLonSecChange={setManualDmsLonSec}
+                onManualDmsLonDirChange={setManualDmsLonDir}
+                manualUtmX={manualUtmX}
+                manualUtmY={manualUtmY}
+                manualUtmZone={manualUtmZone}
+                manualUtmHemi={manualUtmHemi}
+                onManualUtmXChange={setManualUtmX}
+                onManualUtmYChange={setManualUtmY}
+                onManualUtmZoneChange={setManualUtmZone}
+                onManualUtmHemiChange={setManualUtmHemi}
+                manualTm3X={manualTm3X}
+                manualTm3Y={manualTm3Y}
+                manualTm3Zone={manualTm3Zone}
+                onManualTm3XChange={setManualTm3X}
+                onManualTm3YChange={setManualTm3Y}
+                onManualTm3ZoneChange={setManualTm3Zone}
+                onTambahTitikManual={handleTambahTitikManual}
+                onDownloadTemplateLuas={handleDownloadTemplateLuas}
+                onImportLuasBatch={handleImportLuasBatch}
+                polygons={polygons}
+                selectedPolygonId={selectedPolygonId}
+                onLoadParcel={(parcel) => {
+                  setSelectedPolygonId(parcel.id);
+                  setDraftVertices(parcel.coordinates);
+                  setDraftNama(parcel.nama);
+                  if (parcel.coordinates.length > 0) {
+                    let latSum = 0;
+                    let lonSum = 0;
+                    parcel.coordinates.forEach((c) => {
+                      latSum += c.lat;
+                      lonSum += c.lon;
+                    });
+                    setActiveMapCoord({
+                      lat: latSum / parcel.coordinates.length,
+                      lon: lonSum / parcel.coordinates.length,
+                    });
+                  }
+                }}
+                onExportParcelPDF={exportPolygonToPDF}
+                onDeleteParcel={(id) => {
+                  setPolygons((prev) => prev.filter((p) => p.id !== id));
+                  if (selectedPolygonId === id) {
+                    setSelectedPolygonId(null);
+                  }
+                }}
+              />
             )}
           </div>
 
@@ -3606,16 +2320,27 @@ export default function App() {
                 <div className="pt-3 border-t border-[#DDE4EA] flex flex-col gap-2">
                   <button
                     type="button"
+                    disabled={isExportingPdf}
                     onClick={handleConfirmExportPDF}
-                    className="w-full h-10 px-4 rounded-[4px] bg-[#245B78] hover:bg-[#142B3B] text-white font-sans text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full h-10 px-4 rounded-[4px] bg-[#245B78] hover:bg-[#142B3B] disabled:bg-[#556775] disabled:cursor-not-allowed text-white font-sans text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
-                    <FileDown className="w-4 h-4" />
-                    <span>Unduh Laporan PDF</span>
+                    {isExportingPdf ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        <span>Membuat PDF...</span>
+                      </>
+                    ) : (
+                      <>
+                        <FileDown className="w-4 h-4" />
+                        <span>Unduh Laporan PDF</span>
+                      </>
+                    )}
                   </button>
                   <button
                     type="button"
+                    disabled={isExportingPdf}
                     onClick={() => setExportPdfSettings((prev) => ({ ...prev, isOpen: false }))}
-                    className="w-full h-9 px-4 rounded-[4px] border border-slate-300 bg-white hover:bg-[#F2F5F7] text-[#142B3B] font-sans text-xs font-semibold transition-colors cursor-pointer"
+                    className="w-full h-9 px-4 rounded-[4px] border border-slate-300 bg-white hover:bg-[#F2F5F7] disabled:text-slate-400 disabled:cursor-not-allowed text-[#142B3B] font-sans text-xs font-semibold transition-colors cursor-pointer"
                   >
                     Batal
                   </button>
@@ -3646,6 +2371,41 @@ export default function App() {
         isOpen={showSupportModal}
         onClose={() => setShowSupportModal(false)}
       />
+
+      {/* 6. NON-BLOCKING TOAST NOTIFICATION (SurveyMap Pro flat Swiss-grid style) */}
+      {toast && (
+        <div
+          key={toast.id}
+          role={toast.type === 'error' ? 'alert' : 'status'}
+          aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
+          className={`fixed bottom-[72px] lg:bottom-5 right-4 z-[60] max-w-sm w-[calc(100vw-2rem)] sm:w-auto rounded-[6px] border px-3.5 py-2.5 shadow-sm flex items-start gap-2.5 font-sans text-xs transition-opacity ${
+            toast.type === 'success'
+              ? 'bg-white border-[#168C86] text-[#142B3B]'
+              : toast.type === 'warning'
+              ? 'bg-amber-50 border-amber-400 text-[#142B3B]'
+              : 'bg-[#FEF2F2] border-[#B91C1C] text-[#7F1D1D]'
+          }`}
+        >
+          {toast.type === 'success' && (
+            <CheckCircle2 className="w-4 h-4 text-[#168C86] shrink-0 mt-0.5" />
+          )}
+          {toast.type === 'warning' && (
+            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+          )}
+          {toast.type === 'error' && (
+            <AlertCircle className="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5" />
+          )}
+          <span className="flex-1 leading-snug font-medium">{toast.message}</span>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Tutup notifikasi"
+            className="w-6 h-6 -my-0.5 -mr-1 rounded-[4px] hover:bg-black/5 flex items-center justify-center shrink-0 text-[#556775] hover:text-[#142B3B] cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

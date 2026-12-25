@@ -11,8 +11,6 @@ export interface SurveyLocationItem {
   luasHa?: number;
   utmZone?: string;
   tm3Zone?: string;
-  rating?: number;
-  visits?: number;
   tags: string[];
   isFavorite?: boolean;
   dateAdded?: string;
@@ -31,8 +29,6 @@ export const PRESET_SURVEY_LOCATIONS: SurveyLocationItem[] = [
     description: 'Pusat layanan pemetaan geospasial dan sertifikasi tanah wilayah Bantul.',
     utmZone: '49S',
     tm3Zone: '49.1',
-    rating: 4.8,
-    visits: 128,
     tags: ['TM-3 Subzona 49.1', 'UTM 49S', 'Pusat Survei', 'Presisi Tinggi'],
     isFavorite: true,
     dateAdded: '2026-03-15',
@@ -48,8 +44,6 @@ export const PRESET_SURVEY_LOCATIONS: SurveyLocationItem[] = [
     description: 'Monumen sumbu filosofis Yogyakarta sekaligus titik kontrol pengukuran kadastral DIY.',
     utmZone: '49S',
     tm3Zone: '49.1',
-    rating: 4.9,
-    visits: 342,
     tags: ['Sumbu Filosofis', 'TM-3 49.1', 'Orde 1', 'Benchmark Utama'],
     isFavorite: true,
     dateAdded: '2026-02-10',
@@ -65,8 +59,6 @@ export const PRESET_SURVEY_LOCATIONS: SurveyLocationItem[] = [
     description: 'Titik nol geodesi ibu kota dan referensi jaring kontrol geodesi nasional.',
     utmZone: '48S',
     tm3Zone: '48.2',
-    rating: 4.9,
-    visits: 512,
     tags: ['Datum Nasional', 'TM-3 48.2', 'UTM 48S', 'JKG Nasional'],
     isFavorite: false,
     dateAdded: '2026-01-20',

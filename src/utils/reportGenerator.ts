@@ -8,6 +8,14 @@ export interface PDFExportSettings {
   coordinateSystem: string;
 }
 
+const escapeHtml = (raw: string): string =>
+  String(raw)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
   try {
     const res = await fetch(url, { mode: 'cors' });
@@ -152,12 +160,15 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
     val.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const formatMeters = (val: number) =>
     val.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const formatSqm = (val: number) => Math.floor(val).toLocaleString('id-ID');
+  const formatSqm = (val: number) => Math.round(val).toLocaleString('id-ID');
+
+  const safePolygonName = escapeHtml(polygon.nama);
+  const safePolygonNameUpper = escapeHtml(polygon.nama.toUpperCase());
 
   const dateStr = new Date()
     .toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
     .toUpperCase();
-  const reportId = polygon.id.substring(0, 8).toUpperCase();
+  const reportId = escapeHtml(polygon.id.substring(0, 8).toUpperCase());
   const utmZoneLabel = pts.length > 0 ? `${pts[0].utm.zone}${pts[0].utm.hemi}` : '-';
   const tm3ZoneLabel = pts.length > 0 ? pts[0].tm3.zone : '-';
 
@@ -337,30 +348,44 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
   const polyFill = isSatellite ? '#38BDF8' : cTeal;
 
   const swText = isWgs84
-    ? `${minX.toFixed(5)}° / ${minY.toFixed(5)}°`
+    ? `${minX.toFixed(4)}° / ${minY.toFixed(4)}°`
     : `${minX.toFixed(1)} mE / ${minY.toFixed(1)} mN`;
   const neText = isWgs84
-    ? `${maxX.toFixed(5)}° / ${maxY.toFixed(5)}°`
+    ? `${maxX.toFixed(4)}° / ${maxY.toFixed(4)}°`
     : `${maxX.toFixed(1)} mE / ${maxY.toFixed(1)} mN`;
 
   const swLegendText = isWgs84
-    ? `${minY.toFixed(5)}°, ${minX.toFixed(5)}°`
+    ? `${minY.toFixed(4)}°, ${minX.toFixed(4)}°`
     : `${minX.toFixed(1)} mE, ${minY.toFixed(1)} mN`;
   const neLegendText = isWgs84
-    ? `${maxY.toFixed(5)}°, ${maxX.toFixed(5)}°`
+    ? `${maxY.toFixed(4)}°, ${maxX.toFixed(4)}°`
     : `${maxX.toFixed(1)} mE, ${maxY.toFixed(1)} mN`;
 
   const markerRadius = Math.max(5.5, Math.min(9.5, 200 / Math.max(pts.length, 1)));
   const markerFontSize = Math.max(5, Math.min(8.5, markerRadius * 0.95));
 
-  // Separate Disclaimer onto Page 3 if coordinate table has many vertices so nothing overflows
-  const splitDisclaimerPage = pts.length > 12;
-  const totalPages = splitDisclaimerPage ? 3 : 2;
+  // Automatic pagination for coordinate table (~20 rows per page for single-CRS, 16 for taller multi-CRS rows)
+  const isMultiCrs = !isWgs84 && !isUtm && !isTm3;
+  const rowsPerPage = isMultiCrs ? 16 : 20;
+  const disclaimerFitLimit = isMultiCrs ? 8 : 12;
+
+  const tableChunks: Array<{ start: number; end: number }> = [];
+  if (pts.length === 0) {
+    tableChunks.push({ start: 0, end: 0 });
+  } else {
+    for (let i = 0; i < pts.length; i += rowsPerPage) {
+      tableChunks.push({ start: i, end: Math.min(i + rowsPerPage, pts.length) });
+    }
+  }
+  const lastChunk = tableChunks[tableChunks.length - 1];
+  const lastChunkRowCount = lastChunk.end - lastChunk.start;
+  const splitDisclaimerPage = lastChunkRowCount > disclaimerFitLimit;
+  const totalPages = 1 + tableChunks.length + (splitDisclaimerPage ? 1 : 0);
 
   const buildRunningHeader = () => `
     <div class="running-header">
       <div class="rh-left">SURVEYMAP PRO &middot; LAPORAN PERHITUNGAN BIDANG</div>
-      <div class="rh-right">ID: <span class="mono">${reportId}</span> &nbsp;&middot;&nbsp; ${polygon.nama.toUpperCase()}</div>
+      <div class="rh-right">ID: <span class="mono">${reportId}</span> &nbsp;&middot;&nbsp; ${safePolygonNameUpper}</div>
     </div>
   `;
 
@@ -416,9 +441,11 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
     `;
   };
 
-  const buildTableRows = () =>
+  const buildTableRows = (startIdx: number, endIdx: number) =>
     pts
-      .map((p, i) => {
+      .slice(startIdx, endIdx)
+      .map((p, offset) => {
+        const i = startIdx + offset;
         const edge = edges[i];
         const edgeLabel = `${edge.fromIdx}&ndash;${edge.toIdx}: ${formatMeters(edge.dist)}`;
         if (isWgs84) {
@@ -941,7 +968,7 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
         <header class="p1-header">
           <div>
             <div class="p1-kicker">SurveyMap Pro &middot; Laporan Pengukuran Bidang Digital</div>
-            <h1 class="p1-title">${polygon.nama}</h1>
+            <h1 class="p1-title">${safePolygonName}</h1>
           </div>
           <div class="p1-meta">
             <div>ID Laporan: <strong class="mono">${reportId}</strong></div>
@@ -1057,7 +1084,14 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
       ${buildRunningFooter(1)}
     </div>
 
-    <!-- ==================== HALAMAN 2 ==================== -->
+    <!-- ==================== HALAMAN 2..N (Daftar Koordinat Paginasi Otomatis) ==================== -->
+    ${tableChunks
+      .map((chunk, chunkIdx) => {
+        const pageNum = chunkIdx + 2;
+        const isFirstChunk = chunkIdx === 0;
+        const isLastChunk = chunkIdx === tableChunks.length - 1;
+        const titleSuffix = isFirstChunk ? '' : ' (Lanjutan)';
+        return `
     <div class="report-page">
       ${buildRunningHeader()}
 
@@ -1066,7 +1100,7 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
           <div class="sec-head">
             <div class="sec-title">
               <span class="sec-idx mono">02</span>
-              <h2>Daftar Koordinat Titik</h2>
+              <h2>Daftar Koordinat Titik${titleSuffix}</h2>
             </div>
             <div class="sec-meta mono">${projectionShort} &middot; ${tableUnitLabel}</div>
           </div>
@@ -1077,32 +1111,41 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
                 ${buildTableHeader()}
               </thead>
               <tbody>
-                ${buildTableRows()}
+                ${buildTableRows(chunk.start, chunk.end)}
               </tbody>
             </table>
+            ${
+              isLastChunk
+                ? `
             <div class="table-summary-row">
-              <div class="tsr-left">Ringkasan Geometri ${polygon.nama} (${pts.length} Titik)</div>
+              <div class="tsr-left">Ringkasan Geometri ${safePolygonName} (${pts.length} Titik)</div>
               <div class="tsr-right mono">${formatHa(polygon.luasHa)} Ha<span class="tsr-sep">&nbsp;</span>Keliling: ${formatMeters(perimeter)} m</div>
             </div>
+            `
+                : ''
+            }
           </div>
         </section>
 
-        ${!splitDisclaimerPage ? disclaimerSectionHtml : ''}
+        ${isLastChunk && !splitDisclaimerPage ? disclaimerSectionHtml : ''}
       </div>
 
-      ${buildRunningFooter(2)}
+      ${buildRunningFooter(pageNum)}
     </div>
+        `;
+      })
+      .join('')}
 
     ${
       splitDisclaimerPage
         ? `
-    <!-- ==================== HALAMAN 3 (Disclaimer untuk poligon banyak titik) ==================== -->
+    <!-- ==================== HALAMAN TERAKHIR (Disclaimer) ==================== -->
     <div class="report-page">
       ${buildRunningHeader()}
       <div class="page-inner">
         ${disclaimerSectionHtml}
       </div>
-      ${buildRunningFooter(3)}
+      ${buildRunningFooter(totalPages)}
     </div>
     `
         : ''
@@ -1168,9 +1211,8 @@ export const generateAndDownloadPDF = async (polygon: BidangTanah, settings: PDF
 
     pdf.save(`Laporan_Bidang_${polygon.nama.replace(/\s+/g, '_')}.pdf`);
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
     console.error('PDF generation error', err);
-    alert(`Terjadi kesalahan saat membuat PDF: ${message}`);
+    throw err instanceof Error ? err : new Error(String(err));
   } finally {
     document.body.removeChild(iframe);
   }
