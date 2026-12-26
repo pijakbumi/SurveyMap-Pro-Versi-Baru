@@ -1,35 +1,71 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-    <!-- SEO Meta Tags -->
+
+    <!-- Verifikasi & Canonical -->
     <meta name="google-site-verification" content="google4d33b886026eb263" />
-    <meta name="description" content="Aplikasi web gratis untuk konversi koordinat online (Geografis, UTM, TM-3°) dan hitung luas bidang tanah di atas peta interaktif. Praktis, akurat, dan cepat." />
-    <meta name="keywords" content="konversi koordinat online, hitung luas tanah online, TM3, WGS84, UTM, kalkulator koordinat, pemetaan, GIS" />
-    <meta name="author" content="GIS Software Architect" />
+    <link rel="canonical" href="https://surveymappro.web.id/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#142B3B" />
+
+    <!-- SEO Meta Tags -->
+    <title>SurveyMap Pro — Konversi Koordinat WGS84, UTM, TM-3° BPN &amp; Hitung Luas Bidang</title>
+    <meta name="description" content="Alat web gratis untuk konversi koordinat online (WGS84, DMS, UTM, TM-3° BPN), konversi batch ke CSV/DXF, dan hitung luas bidang tanah dengan ekspor laporan PDF." />
+    <meta name="author" content="Pijak Bumi" />
     <meta name="robots" content="index, follow" />
-    
-    <!-- Open Graph / Facebook -->
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Konversi Koordinat Online & Hitung Luas Tanah - Survey Map Pro" />
-    <meta property="og:description" content="Aplikasi web gratis untuk konversi koordinat online (Geografis, UTM, TM-3°) dan hitung luas bidang tanah di atas peta interaktif." />
-    
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:title" content="Konversi Koordinat Online & Hitung Luas Tanah - Survey Map Pro" />
-    <meta property="twitter:description" content="Aplikasi web gratis untuk konversi koordinat online (Geografis, UTM, TM-3°) dan hitung luas bidang tanah di atas peta interaktif." />
-    
-    <title>Konversi Koordinat Online & Hitung Luas Tanah - Survey Map Pro</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="SurveyMap Pro" />
+    <meta property="og:url" content="https://surveymappro.web.id/" />
+    <meta property="og:title" content="SurveyMap Pro — Konversi Koordinat TM-3° BPN, UTM, WGS84 &amp; Hitung Luas" />
+    <meta property="og:description" content="Konversi koordinat tunggal dan batch (WGS84, DMS, UTM, TM-3° BPN) ke CSV/DXF serta hitung luas bidang tanah dengan laporan PDF. Berjalan lokal di browser." />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SurveyMap Pro — Konversi Koordinat TM-3° BPN, UTM, WGS84 &amp; Hitung Luas" />
+    <meta name="twitter:description" content="Konversi koordinat tunggal dan batch (WGS84, DMS, UTM, TM-3° BPN) ke CSV/DXF serta hitung luas bidang tanah dengan laporan PDF." />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "SurveyMap Pro",
+        "url": "https://surveymappro.web.id/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "All",
+        "inLanguage": "id",
+        "description": "Aplikasi web gratis untuk konversi koordinat WGS84, DMS, UTM, dan TM-3° BPN (DGN95), konversi batch ke CSV/DXF, serta hitung luas bidang tanah dengan ekspor laporan PDF.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "IDR"
+        },
+        "creator": {
+          "@type": "Organization",
+          "name": "Pijak Bumi"
+        }
+      }
+    </script>
+
+    <!-- Fonts & Leaflet -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   </head>
   <body class="bg-white text-[#142B3B] font-sans antialiased">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:720px;margin:40px auto;padding:0 16px;font-family:sans-serif;color:#142B3B;">
+        <h1>SurveyMap Pro — Konversi Koordinat &amp; Hitung Luas Bidang</h1>
+        <p>Aplikasi web untuk konversi koordinat WGS84 Desimal, Geografis DMS, UTM, dan TM-3° BPN (DGN95), konversi batch ke CSV/DXF, serta perhitungan luas bidang tanah dengan ekspor laporan PDF. Aktifkan JavaScript di browser Anda untuk menggunakan aplikasi.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
