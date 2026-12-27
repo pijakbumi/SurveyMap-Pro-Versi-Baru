@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BidangTanah, GeographicCoord } from '../types';
 import {
   Check,
+  ChevronDown,
   Eye,
   FileDown,
   Plus,
@@ -148,6 +149,8 @@ export default function AreaPanel({
   onExportParcelPDF,
   onDeleteParcel,
 }: AreaPanelProps) {
+  const [isManualImportOpen, setIsManualImportOpen] = useState<boolean>(false);
+
   return (
     <section
       role="tabpanel"
@@ -217,28 +220,6 @@ export default function AreaPanel({
           </div>
         </div>
 
-        {/* Snapping & Dimensions Toggles */}
-        <div className="flex items-center justify-between gap-3 py-1 text-xs">
-          <label className="inline-flex items-center gap-2 cursor-pointer text-[#142B3B] font-medium">
-            <input
-              type="checkbox"
-              checked={isSnapEnabled}
-              onChange={(e) => onSnapEnabledChange(e.target.checked)}
-              className="rounded-[3px] accent-[#245B78]"
-            />
-            <span>Snap Titik</span>
-          </label>
-          <label className="inline-flex items-center gap-2 cursor-pointer text-[#142B3B] font-medium">
-            <input
-              type="checkbox"
-              checked={isShowDimensions}
-              onChange={(e) => onShowDimensionsChange(e.target.checked)}
-              className="rounded-[3px] accent-[#245B78]"
-            />
-            <span>Dimensi Sisi</span>
-          </label>
-        </div>
-
         <div>
           <label
             htmlFor="inParcelName"
@@ -269,7 +250,7 @@ export default function AreaPanel({
             }`}
           >
             <Plus className="w-4 h-4" />
-            <span>{isDrafting ? 'Digitasi: Aktif' : '+ Mulai Digitasi'}</span>
+            <span>{isDrafting ? 'Digitasi: Aktif' : 'Mulai Digitasi'}</span>
           </button>
 
           <button
@@ -303,30 +284,64 @@ export default function AreaPanel({
           </button>
         </div>
 
-        {/* Manual Coordinate Entry & Import TXT/CSV for Parcel Vertices */}
-        <div className="pt-3 border-t border-[#DDE4EA] space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#142B3B]">
-              Tambah Titik Manual / Import
-            </span>
-            <div className="flex items-center gap-1.5 text-[11px]">
-              <button
-                type="button"
-                onClick={() => onDownloadTemplateLuas('csv')}
-                className="text-[#245B78] hover:underline font-medium cursor-pointer"
-              >
-                Template CSV
-              </button>
-              <span className="text-slate-300">|</span>
-              <button
-                type="button"
-                onClick={() => onDownloadTemplateLuas('txt')}
-                className="text-[#245B78] hover:underline font-medium cursor-pointer"
-              >
-                TXT
-              </button>
-            </div>
-          </div>
+        {/* Compact Snapping & Dimensions Toggles (single row below digitization controls) */}
+        <div className="flex items-center justify-between gap-3 py-1 border-t border-[#DDE4EA]/70 pt-2.5 text-xs">
+          <label className="inline-flex items-center gap-2 cursor-pointer text-[#142B3B] font-medium">
+            <input
+              type="checkbox"
+              checked={isSnapEnabled}
+              onChange={(e) => onSnapEnabledChange(e.target.checked)}
+              className="rounded-[3px] accent-[#245B78]"
+            />
+            <span>Snap Titik</span>
+          </label>
+          <label className="inline-flex items-center gap-2 cursor-pointer text-[#142B3B] font-medium">
+            <input
+              type="checkbox"
+              checked={isShowDimensions}
+              onChange={(e) => onShowDimensionsChange(e.target.checked)}
+              className="rounded-[3px] accent-[#245B78]"
+            />
+            <span>Dimensi Sisi</span>
+          </label>
+        </div>
+
+        {/* Collapsible Manual Coordinate Entry & Import TXT/CSV for Parcel Vertices */}
+        <div className="pt-2 border-t border-[#DDE4EA]">
+          <button
+            type="button"
+            aria-expanded={isManualImportOpen}
+            aria-controls="areaManualImportSection"
+            onClick={() => setIsManualImportOpen((prev) => !prev)}
+            className="w-full py-1.5 flex items-center justify-between gap-2 text-left text-xs font-semibold text-[#142B3B] hover:text-[#245B78] transition-colors cursor-pointer"
+          >
+            <span>Tambah Titik Manual / Impor CSV/TXT</span>
+            <ChevronDown
+              className={`w-4 h-4 text-[#647786] shrink-0 transition-transform duration-150 ${
+                isManualImportOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          {isManualImportOpen && (
+            <div id="areaManualImportSection" className="pt-2.5 space-y-2.5">
+              <div className="flex items-center justify-end gap-1.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => onDownloadTemplateLuas('csv')}
+                  className="text-[#245B78] hover:underline font-medium cursor-pointer"
+                >
+                  Template CSV
+                </button>
+                <span className="text-slate-300">|</span>
+                <button
+                  type="button"
+                  onClick={() => onDownloadTemplateLuas('txt')}
+                  className="text-[#245B78] hover:underline font-medium cursor-pointer"
+                >
+                  TXT
+                </button>
+              </div>
 
           {/* Flat Underline Coordinate System Selector for Manual Vertex Entry */}
           <div className="grid grid-cols-4 border-b border-[#DDE4EA]">
@@ -524,6 +539,8 @@ export default function AreaPanel({
               />
             </label>
           </div>
+          </div>
+          )}
         </div>
       </div>
 

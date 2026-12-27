@@ -115,6 +115,9 @@ export default function App() {
     setIsInspectorOpen(true);
     if (tab === 'HITUNG_LUAS') {
       setActiveTab('BIDANG');
+      if (draftVertices.length === 0) {
+        setIsDrafting(false);
+      }
     } else {
       if (activeTab === 'BIDANG') {
         setActiveTab('GEO');
@@ -122,8 +125,8 @@ export default function App() {
     }
   };
 
-  const [profileName, setProfileName] = useState<string>('ARFIKA ANANG');
-  const [officeName, setOfficeName] = useState<string>('KANTOR PERTANAHAN');
+  const [profileName, setProfileName] = useState<string>('');
+  const [officeName, setOfficeName] = useState<string>('');
   const [simulatedAccuracy, setSimulatedAccuracy] = useState<number>(7.1);
   const [isGpsFix, setIsGpsFix] = useState<boolean>(true);
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
