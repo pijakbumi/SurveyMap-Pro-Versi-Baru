@@ -525,7 +525,7 @@ export default function AreaPanel({
               className="h-9 px-3 rounded-[4px] border border-[#245B78] bg-white hover:bg-[#F2F5F7] text-[#245B78] font-sans text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>+ Tambah Titik</span>
+              <span>Tambah Titik</span>
             </button>
 
             <label className="h-9 px-3 rounded-[4px] border border-slate-300 bg-white hover:bg-[#F2F5F7] text-[#142B3B] font-sans text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">

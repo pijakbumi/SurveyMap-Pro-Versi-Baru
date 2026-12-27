@@ -1681,7 +1681,7 @@ export default function MapComponent({
       </div>
 
       {/* Single Unified Bottom-Left Live Coordinate Bar */}
-      <div className="hidden sm:block absolute bottom-3 left-3 z-20 bg-white/95 border border-slate-300 rounded-[4px] px-3 py-1.5 shadow-sm pointer-events-none">
+      <div className="hidden sm:block absolute bottom-10 left-3 z-20 bg-white/95 border border-slate-300 rounded-[4px] px-3 py-1.5 shadow-sm pointer-events-none">
         <div className="flex items-center gap-2.5 font-mono text-[11px] text-[#142B3B]">
           <span>
             {cursorInfo.lat.toFixed(4)}, {cursorInfo.lon.toFixed(4)}

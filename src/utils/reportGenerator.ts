@@ -940,6 +940,11 @@ export const generateReportHTML = async (polygon: BidangTanah, settings: PDFExpo
       padding-top: 8px;
       padding-bottom: 24px;
     }
+    body.pdf-export-mode .legend-line-swatch,
+    body.pdf-export-mode .legend-dot-swatch {
+      position: relative;
+      top: 3px;
+    }
     .tsr-left {
       font-size: 12.5px;
       font-weight: 700;

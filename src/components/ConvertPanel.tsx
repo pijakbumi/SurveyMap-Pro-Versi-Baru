@@ -239,7 +239,7 @@ export default function ConvertPanel({
                     ? 'Tempel pasangan E, N (misal: 426365.12, 9128345.82)'
                     : activeTab === 'TM3'
                     ? 'Tempel pasangan X, Y (misal: 241285.50 1428510.40)'
-                    : 'Tempel pasangan Lat, Lon (misal: -7.782921, 110.367085)'
+                    : 'Contoh: -7.782921, 110.367085'
                 }
                 className="flex-1 h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white font-mono text-xs text-[#142B3B]"
               />
