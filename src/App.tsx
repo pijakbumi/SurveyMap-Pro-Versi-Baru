@@ -476,14 +476,12 @@ export default function App() {
     return () => window.removeEventListener('deviceorientation', handleOrientation);
   }, []);
 
-  // Sync Hitung Luas App Tab automatically to activeTab='BIDANG' for direct digitization
+  // Sync Hitung Luas App Tab to activeTab='BIDANG' while keeping digitization off by default
   useEffect(() => {
     if (currentAppTab === 'HITUNG_LUAS') {
       setActiveTab('BIDANG');
-      if (!isDrafting) {
-        setIsDrafting(true);
-        setDraftVertices([]);
-        setDraftNama(`Bidang ${polygons.length + 1}`);
+      if (draftVertices.length === 0) {
+        setIsDrafting(false);
       }
     }
   }, [currentAppTab]);

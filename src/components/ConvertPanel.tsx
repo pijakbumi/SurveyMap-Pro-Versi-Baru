@@ -665,187 +665,273 @@ export default function ConvertPanel({
             </div>
           </div>
 
-          {/* Flat Ledger Rows (Un-highlighted TM-3° row without BPN label) */}
-          <div className="divide-y divide-[#DDE4EA]">
-            {/* TM-3° Row — 16px semibold, flat without highlight & without BPN */}
-            <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1">
-                  <span className="text-xs font-semibold text-[#142B3B]">
-                    TM-3°
-                  </span>
-                  <span className="font-mono text-[11px] font-semibold text-[#168C86]">
-                    Zona {results.tm3.zone}
-                  </span>
-                  <span className="text-[11px] text-[#556775]">
-                    · {tm3ZoneMode === 'AUTO' ? 'Otomatis dari bujur' : 'Dikunci manual'}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-base font-semibold text-[#142B3B] tabular-nums leading-snug">
-                  <span className="whitespace-nowrap">
-                    <span className="text-[#556775] font-medium">X</span> {results.tm3.x.toFixed(4)} m
-                  </span>
-                  <span className="whitespace-nowrap">
-                    <span className="text-[#556775] font-medium">Y</span> {results.tm3.y.toFixed(4)} m
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  onCopy(
-                    formatCoordinatePairForCopy(
-                      results.tm3.x.toFixed(4),
-                      results.tm3.y.toFixed(4)
-                    ),
-                    'tm3_row'
-                  )
-                }
-                className="shrink-0 h-10 px-2.5 rounded-[4px] hover:bg-[#F2F5F7] text-[#556775] hover:text-[#245B78] flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
-                aria-label="Salin koordinat TM-3"
-                title={
-                  copyFormatMode === 'TAB'
-                    ? 'Salin X [Tab] Y untuk 2 kolom Excel'
-                    : 'Salin X, Y untuk AutoCAD / CSV'
-                }
-              >
-                {copiedField === 'tm3_row' ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-[#168C86]" />
-                    <span className="text-[11px] font-semibold text-[#168C86]">
-                      {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
-                    </span>
-                  </>
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-              </button>
-            </div>
-
-            {/* UTM Row — 15px medium */}
-            <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-semibold text-[#142B3B]">UTM</span>
-                  <span className="font-mono text-[11px] font-semibold text-[#168C86]">
-                    {results.utm.zone}
-                    {results.utm.hemi}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-[15px] font-medium text-[#142B3B] tabular-nums leading-snug">
-                  <span className="whitespace-nowrap">
-                    <span className="text-[#556775]">E</span> {results.utm.x.toFixed(4)} m
-                  </span>
-                  <span className="whitespace-nowrap">
-                    <span className="text-[#556775]">N</span> {results.utm.y.toFixed(4)} m
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  onCopy(
-                    formatCoordinatePairForCopy(
+          {/* Compact Active Input Summary Row */}
+          {(() => {
+            const dmsLat = getDmsString(results.geo.lat, true);
+            const dmsLon = getDmsString(results.geo.lon, false);
+            const activeSummary =
+              activeTab === 'UTM'
+                ? {
+                    label: `Input UTM ${results.utm.zone}${results.utm.hemi}:`,
+                    content: `${results.utm.x.toFixed(4)}, ${results.utm.y.toFixed(4)}`,
+                    copyValue: formatCoordinatePairForCopy(
                       results.utm.x.toFixed(4),
                       results.utm.y.toFixed(4)
                     ),
-                    'utm_row'
-                  )
-                }
-                className="shrink-0 h-10 px-2.5 rounded-[4px] hover:bg-[#F2F5F7] text-[#556775] hover:text-[#245B78] flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
-                aria-label="Salin koordinat UTM"
-                title={
-                  copyFormatMode === 'TAB'
-                    ? 'Salin E [Tab] N untuk 2 kolom Excel'
-                    : 'Salin E, N untuk AutoCAD / CSV'
-                }
-              >
-                {copiedField === 'utm_row' ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-[#168C86]" />
-                    <span className="text-[11px] font-semibold text-[#168C86]">
-                      {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
-                    </span>
-                  </>
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-              </button>
-            </div>
-
-            {/* WGS84 Desimal Row — 15px medium, 4 decimals */}
-            <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
-              <div className="min-w-0 flex-1">
-                <span className="block text-xs font-semibold text-[#142B3B] mb-1">
-                  WGS84 Desimal
-                </span>
-                <p className="font-mono text-[15px] font-medium text-[#142B3B] tabular-nums leading-snug break-words">
-                  {results.geo.lat.toFixed(4)}, {results.geo.lon.toFixed(4)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  onCopy(
-                    formatCoordinatePairForCopy(
+                  }
+                : activeTab === 'TM3'
+                ? {
+                    label: `Input TM-3° ${results.tm3.zone}:`,
+                    content: `${results.tm3.x.toFixed(4)}, ${results.tm3.y.toFixed(4)}`,
+                    copyValue: formatCoordinatePairForCopy(
+                      results.tm3.x.toFixed(4),
+                      results.tm3.y.toFixed(4)
+                    ),
+                  }
+                : activeTab === 'DMS'
+                ? {
+                    label: 'Input DMS:',
+                    content: (
+                      <>
+                        <span className="inline-block whitespace-nowrap">{dmsLat},</span>{' '}
+                        <span className="inline-block whitespace-nowrap">{dmsLon}</span>
+                      </>
+                    ),
+                    copyValue: formatCoordinatePairForCopy(dmsLat, dmsLon),
+                  }
+                : {
+                    label: 'Input WGS84:',
+                    content: `${results.geo.lat.toFixed(4)}, ${results.geo.lon.toFixed(4)}`,
+                    copyValue: formatCoordinatePairForCopy(
                       results.geo.lat.toFixed(4),
                       results.geo.lon.toFixed(4)
                     ),
-                    'wgs84_row'
-                  )
-                }
-                className="shrink-0 h-10 px-2.5 rounded-[4px] hover:bg-[#F2F5F7] text-[#556775] hover:text-[#245B78] flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
-                aria-label="Salin koordinat WGS84"
-              >
-                {copiedField === 'wgs84_row' ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-[#168C86]" />
-                    <span className="text-[11px] font-semibold text-[#168C86]">
-                      {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
+                  };
+
+            return (
+              <div className="px-5 py-2 bg-[#F2F5F7] border-b border-[#DDE4EA] flex items-center justify-between gap-2">
+                <p className="min-w-0 font-mono text-xs text-[#556775] tabular-nums leading-snug">
+                  <span className="font-semibold text-[#142B3B] mr-1.5">
+                    {activeSummary.label}
+                  </span>
+                  <span className="text-[#142B3B]">{activeSummary.content}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onCopy(activeSummary.copyValue, 'active_input_row')}
+                  className="shrink-0 h-7 px-2 rounded-[4px] hover:bg-white text-[#556775] hover:text-[#245B78] flex items-center gap-1 text-[11px] font-medium transition-colors cursor-pointer"
+                  aria-label="Salin nilai input aktif"
+                  title="Salin nilai koordinat input aktif"
+                >
+                  {copiedField === 'active_input_row' ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#168C86]" />
+                      <span className="font-semibold text-[#168C86]">
+                        {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
+                      </span>
+                    </>
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+            );
+          })()}
+
+          {/* Flat Ledger Rows (Un-highlighted TM-3° row without BPN label; hides activeTab system) */}
+          <div className="divide-y divide-[#DDE4EA]">
+            {/* TM-3° Row — 16px semibold, flat without highlight & without BPN */}
+            {activeTab !== 'TM3' && (
+              <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1">
+                    <span className="text-xs font-semibold text-[#142B3B]">
+                      TM-3°
                     </span>
-                  </>
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-              </button>
-            </div>
+                    <span className="font-mono text-[11px] font-semibold text-[#168C86]">
+                      Zona {results.tm3.zone}
+                    </span>
+                    <span className="text-[11px] text-[#556775]">
+                      · {tm3ZoneMode === 'AUTO' ? 'Otomatis dari bujur' : 'Dikunci manual'}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-base font-semibold text-[#142B3B] tabular-nums leading-snug">
+                    <span className="whitespace-nowrap">
+                      <span className="text-[#556775] font-medium">X</span> {results.tm3.x.toFixed(4)} m
+                    </span>
+                    <span className="whitespace-nowrap">
+                      <span className="text-[#556775] font-medium">Y</span> {results.tm3.y.toFixed(4)} m
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onCopy(
+                      formatCoordinatePairForCopy(
+                        results.tm3.x.toFixed(4),
+                        results.tm3.y.toFixed(4)
+                      ),
+                      'tm3_row'
+                    )
+                  }
+                  className="shrink-0 h-10 px-2.5 rounded-[4px] hover:bg-[#F2F5F7] text-[#556775] hover:text-[#245B78] flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
+                  aria-label="Salin koordinat TM-3"
+                  title={
+                    copyFormatMode === 'TAB'
+                      ? 'Salin X [Tab] Y untuk 2 kolom Excel'
+                      : 'Salin X, Y untuk AutoCAD / CSV'
+                  }
+                >
+                  {copiedField === 'tm3_row' ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#168C86]" />
+                      <span className="text-[11px] font-semibold text-[#168C86]">
+                        {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
+                      </span>
+                    </>
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+            )}
+
+            {/* UTM Row — 15px medium */}
+            {activeTab !== 'UTM' && (
+              <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs font-semibold text-[#142B3B]">UTM</span>
+                    <span className="font-mono text-[11px] font-semibold text-[#168C86]">
+                      {results.utm.zone}
+                      {results.utm.hemi}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-[15px] font-medium text-[#142B3B] tabular-nums leading-snug">
+                    <span className="whitespace-nowrap">
+                      <span className="text-[#556775]">E</span> {results.utm.x.toFixed(4)} m
+                    </span>
+                    <span className="whitespace-nowrap">
+                      <span className="text-[#556775]">N</span> {results.utm.y.toFixed(4)} m
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onCopy(
+                      formatCoordinatePairForCopy(
+                        results.utm.x.toFixed(4),
+                        results.utm.y.toFixed(4)
+                      ),
+                      'utm_row'
+                    )
+                  }
+                  className="shrink-0 h-10 px-2.5 rounded-[4px] hover:bg-[#F2F5F7] text-[#556775] hover:text-[#245B78] flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
+                  aria-label="Salin koordinat UTM"
+                  title={
+                    copyFormatMode === 'TAB'
+                      ? 'Salin E [Tab] N untuk 2 kolom Excel'
+                      : 'Salin E, N untuk AutoCAD / CSV'
+                  }
+                >
+                  {copiedField === 'utm_row' ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#168C86]" />
+                      <span className="text-[11px] font-semibold text-[#168C86]">
+                        {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
+                      </span>
+                    </>
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+            )}
+
+            {/* WGS84 Desimal Row — 15px medium, 4 decimals */}
+            {activeTab !== 'GEO' && (
+              <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
+                <div className="min-w-0 flex-1">
+                  <span className="block text-xs font-semibold text-[#142B3B] mb-1">
+                    WGS84 Desimal
+                  </span>
+                  <p className="font-mono text-[15px] font-medium text-[#142B3B] tabular-nums leading-snug break-words">
+                    {results.geo.lat.toFixed(4)}, {results.geo.lon.toFixed(4)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onCopy(
+                      formatCoordinatePairForCopy(
+                        results.geo.lat.toFixed(4),
+                        results.geo.lon.toFixed(4)
+                      ),
+                      'wgs84_row'
+                    )
+                  }
+                  className="shrink-0 h-10 px-2.5 rounded-[4px] hover:bg-[#F2F5F7] text-[#556775] hover:text-[#245B78] flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
+                  aria-label="Salin koordinat WGS84"
+                >
+                  {copiedField === 'wgs84_row' ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#168C86]" />
+                      <span className="text-[11px] font-semibold text-[#168C86]">
+                        {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
+                      </span>
+                    </>
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+            )}
 
             {/* Geografis DMS Row — 15px medium */}
-            <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
-              <div className="min-w-0 flex-1">
-                <span className="block text-xs font-semibold text-[#142B3B] mb-1">
-                  Geografis DMS
-                </span>
-                <p className="font-mono text-[15px] font-medium text-[#142B3B] tabular-nums leading-snug break-words">
-                  {getDmsString(results.geo.lat, true)}, {getDmsString(results.geo.lon, false)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  onCopy(
-                    formatCoordinatePairForCopy(
-                      getDmsString(results.geo.lat, true),
-                      getDmsString(results.geo.lon, false)
-                    ),
-                    'dms_row'
-                  )
-                }
-                className="shrink-0 h-10 px-2.5 rounded-[4px] hover:bg-[#F2F5F7] text-[#556775] hover:text-[#245B78] flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
-                aria-label="Salin koordinat DMS"
-              >
-                {copiedField === 'dms_row' ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-[#168C86]" />
-                    <span className="text-[11px] font-semibold text-[#168C86]">
-                      {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
+            {activeTab !== 'DMS' && (
+              <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
+                <div className="min-w-0 flex-1">
+                  <span className="block text-xs font-semibold text-[#142B3B] mb-1">
+                    Geografis DMS
+                  </span>
+                  <p className="font-mono text-[15px] font-medium text-[#142B3B] tabular-nums leading-snug">
+                    <span className="inline-block whitespace-nowrap">
+                      {getDmsString(results.geo.lat, true)},
+                    </span>{' '}
+                    <span className="inline-block whitespace-nowrap">
+                      {getDmsString(results.geo.lon, false)}
                     </span>
-                  </>
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-              </button>
-            </div>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onCopy(
+                      formatCoordinatePairForCopy(
+                        getDmsString(results.geo.lat, true),
+                        getDmsString(results.geo.lon, false)
+                      ),
+                      'dms_row'
+                    )
+                  }
+                  className="shrink-0 h-10 px-2.5 rounded-[4px] hover:bg-[#F2F5F7] text-[#556775] hover:text-[#245B78] flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
+                  aria-label="Salin koordinat DMS"
+                >
+                  {copiedField === 'dms_row' ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#168C86]" />
+                      <span className="text-[11px] font-semibold text-[#168C86]">
+                        {copyFormatMode === 'TAB' ? 'Excel' : 'CAD'}
+                      </span>
+                    </>
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
