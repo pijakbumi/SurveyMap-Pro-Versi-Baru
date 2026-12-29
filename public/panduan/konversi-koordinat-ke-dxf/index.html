@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konversi Koordinat CSV/Excel ke DXF AutoCAD | SurveyMap Pro</title>
+  <meta name="description" content="Format input dan langkah mengubah daftar koordinat WGS84, UTM, atau TM-3° menjadi file DXF siap buka di AutoCAD dan QGIS." />
+  <link rel="canonical" href="https://surveymappro.web.id/panduan/konversi-koordinat-ke-dxf/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#142B3B" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="SurveyMap Pro" />
+  <meta property="og:title" content="Konversi Koordinat CSV/Excel ke DXF AutoCAD | SurveyMap Pro" />
+  <meta property="og:description" content="Format input dan langkah mengubah daftar koordinat WGS84, UTM, atau TM-3° menjadi file DXF siap buka di AutoCAD dan QGIS." />
+  <meta property="og:url" content="https://surveymappro.web.id/panduan/konversi-koordinat-ke-dxf/" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Konversi Koordinat CSV/Excel ke DXF AutoCAD | SurveyMap Pro" />
+  <meta name="twitter:description" content="Format input dan 5 langkah ekspor daftar koordinat WGS84, UTM, atau TM-3° ke file DXF siap buka di AutoCAD dan QGIS." />
+
+  <!-- JSON-LD Article -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Konversi Koordinat CSV/Excel ke DXF AutoCAD",
+    "description": "Format input dan langkah mengubah daftar koordinat WGS84, UTM, atau TM-3° menjadi file DXF siap buka di AutoCAD dan QGIS.",
+    "inLanguage": "id",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://surveymappro.web.id/panduan/konversi-koordinat-ke-dxf/"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "SurveyMap Pro",
+      "url": "https://surveymappro.web.id/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "SurveyMap Pro",
+      "url": "https://surveymappro.web.id/"
+    },
+    "datePublished": "2026-12-29",
+    "dateModified": "2026-12-29"
+  }
+  </script>
+
+  <!-- Fonts: IBM Plex Sans & IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F2F5F7;
+      --text: #142B3B;
+      --muted: #556775;
+      --border: #DDE4EA;
+      --navy: #245B78;
+      --teal: #168C86;
+      --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--navy);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+      color: var(--navy);
+    }
+
+    .brand span {
+      color: var(--teal);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .guide-nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .guide-nav a {
+      color: var(--muted);
+      font-weight: 500;
+      padding: 2px 0;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+
+    .guide-nav a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .guide-nav a.active {
+      color: var(--navy);
+      font-weight: 600;
+      border-bottom-color: var(--teal);
+    }
+
+    .btn-app {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      padding: 0 14px;
+      background: var(--text);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-app:hover {
+      background: var(--navy);
+      text-decoration: none;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 20px 56px;
+    }
+
+    .breadcrumb {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .breadcrumb a {
+      color: var(--muted);
+    }
+
+    .breadcrumb a:hover {
+      color: var(--navy);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .lead {
+      margin: 0 0 28px;
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 72ch;
+    }
+
+    h2 {
+      margin: 34px 0 12px;
+      font-size: 19px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--text);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    /* Format Code Blocks */
+    .format-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .format-panel {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 14px 16px;
+    }
+
+    .format-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .format-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .format-pattern {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--teal);
+    }
+
+    .format-panel.utm-panel .format-pattern {
+      color: var(--navy);
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    .format-note {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Step List */
+    .step-list {
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .step-list li {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .step-list li:last-child {
+      border-bottom: 0;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .step-body strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .step-body p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 5px;
+      color: var(--text);
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg);
+      border: 1px solid #CBD6DE;
+      border-bottom-width: 2px;
+      border-radius: 3px;
+      padding: 1px 6px;
+      color: var(--text);
+    }
+
+    /* AutoCAD Note */
+    .note-box {
+      border-left: 3px solid var(--navy);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 16px 18px;
+      margin-top: 14px;
+    }
+
+    .note-box ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .note-box li {
+      margin-bottom: 6px;
+    }
+
+    .note-box li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* CTA Bar */
+    .cta-bar {
+      margin-top: 34px;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cta-text strong {
+      display: block;
+      font-size: 15px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .cta-text span {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .cta-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 16px;
+      background: var(--text);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy);
+      text-decoration: none;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 14px;
+      background: var(--bg);
+      color: var(--navy);
+      border: 1px solid var(--navy);
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: #EBF1F5;
+      text-decoration: none;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 18px 20px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--navy);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 23px;
+      }
+
+      .format-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .header-inner {
+        padding: 10px 16px;
+      }
+
+      .container {
+        padding: 24px 16px 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">SurveyMap <span>Pro</span></a>
+      <div class="header-right">
+        <nav class="guide-nav" aria-label="Navigasi panduan">
+          <a href="/panduan/zona-utm-tm3/">Zona UTM &amp; TM-3°</a>
+          <a href="/panduan/perbedaan-wgs84-utm-tm3/">WGS84 vs UTM vs TM-3°</a>
+          <a href="/panduan/konversi-koordinat-ke-dxf/" class="active" aria-current="page">Konversi ke DXF</a>
+        </nav>
+        <a class="btn-app" href="/">Buka Aplikasi</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="/">SurveyMap Pro</a> / Panduan / Konversi Koordinat CSV/Excel ke DXF
+    </div>
+
+    <h1>Konversi Koordinat CSV/Excel ke DXF AutoCAD</h1>
+    <p class="lead">
+      Panduan format input dan lima langkah mengubah daftar titik koordinat WGS84, UTM, atau TM-3° menjadi file <span class="mono">.dxf</span> yang siap dibuka di AutoCAD maupun QGIS.
+    </p>
+
+    <!-- Format Input -->
+    <h2>Format Input Koordinat</h2>
+    <p>
+      Siapkan data dengan aturan <strong>satu titik per baris</strong> dan kolom dipisahkan koma (<span class="mono">,</span>). Gunakan titik (<span class="mono">.</span>) sebagai pemisah desimal serta tanda minus (<span class="mono">-</span>) untuk Lintang Selatan.
+    </p>
+
+    <div class="format-grid">
+      <div class="format-panel">
+        <div class="format-header">
+          <span class="format-title">WGS84 Desimal (DD)</span>
+          <span class="format-pattern">Nama,Lintang,Bujur</span>
+        </div>
+        <pre class="code-block">Titik_1,-7.782921,110.367085
+Titik_2,-7.783150,110.367420
+Titik_3,-7.782710,110.367610</pre>
+        <p class="format-note">
+          Urutan mengikuti format Google Maps: Lintang (<span class="mono">Lat</span>) lalu Bujur (<span class="mono">Lon</span>).
+        </p>
+      </div>
+
+      <div class="format-panel utm-panel">
+        <div class="format-header">
+          <span class="format-title">UTM / TM-3° BPN</span>
+          <span class="format-pattern">Nama,X,Y</span>
+        </div>
+        <pre class="code-block"># Contoh TM-3° Zona 49.1
+Titik_1,295634.1579,639344.2492
+
+# Contoh UTM Zona 49S
+Titik_1,430215.5081,9139648.2460</pre>
+        <p class="format-note">
+          Urutan sumbu kartesian: Easting / <span class="mono">X</span> terlebih dahulu, lalu Northing / <span class="mono">Y</span>.
+        </p>
+      </div>
+    </div>
+
+    <!-- 5 Steps -->
+    <h2>5 Langkah Ekspor ke DXF di SurveyMap Pro</h2>
+    <ol class="step-list">
+      <li>
+        <span class="step-num">1</span>
+        <div class="step-body">
+          <strong>Buka SurveyMap Pro dan pilih tab <code class="inline">Batch</code></strong>
+          <p>Akses <a href="https://surveymappro.web.id/">surveymappro.web.id</a> pada peramban, lalu pindah ke tab <code class="inline">Batch</code> di menu mode konversi.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <div class="step-body">
+          <strong>Pilih sistem proyeksi input</strong>
+          <p>Tentukan format data sumber yang akan dimasukkan (<strong>WGS84 Desimal</strong>, <strong>UTM</strong> beserta zona/hemisfer, atau <strong>TM-3°</strong> beserta sub-zona).</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <div class="step-body">
+          <strong>Tempel koordinat atau unggah berkas <code class="inline">.csv</code> / <code class="inline">.txt</code></strong>
+          <p>Salin baris titik langsung dari Excel/Notepad ke kotak input, atau unggah file <code class="inline">.csv</code> / <code class="inline">.txt</code>. Anda juga dapat mengunduh <code class="inline">Template CSV</code> yang tersedia sebagai acuan kolom.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">4</span>
+        <div class="step-body">
+          <strong>Klik <code class="inline">Proses Batch</code> dan periksa hasilnya</strong>
+          <p>Tinjau tabel hasil konversi lima kolom. Jika perlu memverifikasi posisi atau mendeteksi titik yang melompat jauh, aktifkan tombol <code class="inline">Tampilkan Peta</code> untuk melihat sebaran titik.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">5</span>
+        <div class="step-body">
+          <strong>Klik <code class="inline">DXF</code> untuk mengunduh</strong>
+          <p>Simpan file <code class="inline">.dxf</code> ke perangkat. File dapat langsung dibuka di AutoCAD, Civil 3D, maupun diimpor sebagai layer vektor di QGIS.</p>
+        </div>
+      </li>
+    </ol>
+
+    <!-- AutoCAD Note -->
+    <h2>Catatan Saat Membuka File DXF di AutoCAD</h2>
+    <div class="note-box">
+      <p style="margin: 0; font-size: 14px; font-weight: 600; color: #142B3B;">
+        Layar AutoCAD tampak kosong setelah file dibuka? Lakukan dua hal berikut:
+      </p>
+      <ul>
+        <li>
+          Ketik perintah <code class="inline">UNITS</code>, lalu pastikan <em>Insertion scale</em> diatur ke <strong>Meters</strong> agar skala gambar sesuai dengan satuan proyeksi UTM / TM-3°.
+        </li>
+        <li>
+          Tekan <kbd>Z</kbd> → <kbd>Enter</kbd> → <kbd>E</kbd> → <kbd>Enter</kbd> (<em>Zoom Extents</em>) untuk mengarahkan tampilan layar langsung ke posisi koordinat titik yang jauh dari titik asal <span class="mono">(0, 0)</span>.
+        </li>
+      </ul>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-bar">
+      <div class="cta-text">
+        <strong>Siap memproses daftar koordinat menjadi DXF?</strong>
+        <span>Seluruh proses pembacaan CSV/Excel dan pembuatan file DXF berjalan lokal di perangkat Anda.</span>
+      </div>
+      <div class="cta-actions">
+        <a class="btn-primary" href="/">Buka Konverter Batch ke DXF</a>
+        <a class="btn-secondary" href="/panduan/zona-utm-tm3/">Zona UTM &amp; TM-3°</a>
+        <a class="btn-secondary" href="/panduan/perbedaan-wgs84-utm-tm3/">WGS84 vs UTM vs TM-3°</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>SurveyMap Pro — Panduan Ekspor DXF AutoCAD &amp; QGIS</span>
+      <div class="footer-links">
+        <a href="/">Aplikasi Utama</a>
+        <a href="/panduan/zona-utm-tm3/">Zona UTM &amp; TM-3°</a>
+        <a href="/panduan/perbedaan-wgs84-utm-tm3/">WGS84 vs UTM vs TM-3°</a>
+        <a href="/panduan/konversi-koordinat-ke-dxf/">Konversi ke DXF</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
