@@ -376,7 +376,7 @@
       margin-top: 1px;
     }
 
-    .check-body strong {
+    .check-title {
       display: block;
       font-size: 14px;
       color: var(--text);
@@ -644,7 +644,7 @@
       <li>
         <span class="check-num">1</span>
         <div class="check-body">
-          <strong>Cek kisaran nilai X agar UTM dan TM-3° tidak tercampur</strong>
+          <strong class="check-title">Cek kisaran nilai X agar UTM dan TM-3° tidak tercampur</strong>
           <p>
             Di sekitar area normal suatu zona, nilai Easting/X <strong>UTM</strong> biasanya berada pada kisaran <span class="mono">400.000–600.000 m</span> (berpusat di <span class="mono">500.000 m</span>), sedangkan nilai X <strong>TM-3°</strong> berada pada kisaran <span class="mono">100.000–350.000 m</span> (berpusat di <span class="mono">200.000 m</span>). Jika dua dataset terpisah ratusan kilometer di CAD, periksa kembali apakah keduanya benar memakai sistem yang sama.
           </p>
@@ -653,7 +653,7 @@
       <li>
         <span class="check-num">2</span>
         <div class="check-body">
-          <strong>Pastikan urutan Google Maps (Y, X) vs AutoCAD (X, Y)</strong>
+          <strong class="check-title">Pastikan urutan Google Maps (Y, X) vs AutoCAD (X, Y)</strong>
           <p>
             Google Maps menampilkan koordinat dalam urutan <strong>Lintang, Bujur</strong> (setara <strong>Y, X</strong>), sedangkan AutoCAD dan format CSV teknis mengharapkan urutan <strong>X, Y</strong> (Easting dulu, baru Northing). Membalik keduanya akan memutar dan memindahkan objek ke lokasi yang salah.
           </p>
@@ -663,7 +663,7 @@
       <li>
         <span class="check-num">3</span>
         <div class="check-body">
-          <strong>Wajib tanda minus (<span class="mono">-</span>) untuk Lintang Selatan</strong>
+          <strong class="check-title">Wajib tanda minus (<span class="mono">-</span>) untuk Lintang Selatan</strong>
           <p>
             Sebagian besar wilayah Indonesia (Jawa, Bali, NTB, NTT, sebagian Sumatra, Kalimantan, Sulawesi, Maluku, dan Papua) berada di selatan Khatulistiwa. Menghilangkan tanda minus pada format desimal memindahkan titik ke belahan bumi utara (contoh: dari Yogyakarta ke wilayah utara Khatulistiwa).
           </p>
