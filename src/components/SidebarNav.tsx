@@ -1,5 +1,5 @@
 import React from 'react';
-import { Crosshair, Pentagon, PanelLeft, Info } from 'lucide-react';
+import { Crosshair, Pentagon, PanelLeft, Info, BookOpen } from 'lucide-react';
 import { GeographicCoord } from '../types';
 
 interface SidebarNavProps {
@@ -90,6 +90,16 @@ export default function SidebarNav({
             </span>
           </button>
         )}
+
+        <a
+          href="/panduan/zona-utm-tm3/"
+          aria-label="Panduan dan peta zona UTM serta TM-3 Indonesia"
+          title="Panduan Zona UTM & TM-3°"
+          className="w-full min-h-[44px] py-2.5 rounded-[4px] text-[#556775] hover:text-[#245B78] hover:bg-[#F2F5F7] flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer"
+        >
+          <BookOpen className="w-4 h-4" />
+          <span className="text-[11px] font-sans font-medium">Panduan</span>
+        </a>
 
         {onOpenSupport && (
           <button

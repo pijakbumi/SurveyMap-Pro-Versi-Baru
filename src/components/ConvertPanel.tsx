@@ -755,7 +755,7 @@ export default function ConvertPanel({
                       · {tm3ZoneMode === 'AUTO' ? 'Otomatis dari bujur' : 'Dikunci manual'}
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-base font-semibold text-[#142B3B] tabular-nums leading-snug">
+                  <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-[15px] font-semibold text-[#142B3B] tabular-nums leading-snug">
                     <span className="whitespace-nowrap">
                       <span className="text-[#556775] font-medium">X</span> {results.tm3.x.toFixed(4)} m
                     </span>
@@ -808,7 +808,7 @@ export default function ConvertPanel({
                       {results.utm.hemi}
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-[15px] font-medium text-[#142B3B] tabular-nums leading-snug">
+                  <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-[15px] font-semibold text-[#142B3B] tabular-nums leading-snug">
                     <span className="whitespace-nowrap">
                       <span className="text-[#556775]">E</span> {results.utm.x.toFixed(4)} m
                     </span>
@@ -857,7 +857,7 @@ export default function ConvertPanel({
                   <span className="block text-xs font-semibold text-[#142B3B] mb-1">
                     WGS84 Desimal
                   </span>
-                  <p className="font-mono text-[15px] font-medium text-[#142B3B] tabular-nums leading-snug break-words">
+                  <p className="font-mono text-[15px] font-semibold text-[#142B3B] tabular-nums leading-snug break-words">
                     {results.geo.lat.toFixed(4)}, {results.geo.lon.toFixed(4)}
                   </p>
                 </div>
@@ -896,7 +896,7 @@ export default function ConvertPanel({
                   <span className="block text-xs font-semibold text-[#142B3B] mb-1">
                     Geografis DMS
                   </span>
-                  <p className="font-mono text-[15px] font-medium text-[#142B3B] tabular-nums leading-snug">
+                  <p className="font-mono text-[15px] font-semibold text-[#142B3B] tabular-nums leading-snug">
                     <span className="inline-block whitespace-nowrap">
                       {getDmsString(results.geo.lat, true)},
                     </span>{' '}

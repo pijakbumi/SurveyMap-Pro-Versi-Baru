@@ -1,4 +1,4 @@
-import { Instagram, Mail } from 'lucide-react';
+import { BookOpen, Instagram, Mail } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -27,6 +27,13 @@ export default function Footer() {
           >
             <Mail className="w-3.5 h-3.5" />
             <span>Email</span>
+          </a>
+          <a
+            href="/panduan/zona-utm-tm3/"
+            className="inline-flex items-center gap-1 py-1.5 px-1.5 rounded-[4px] text-[#556775] hover:text-[#245B78] hover:bg-[#F2F5F7] transition-colors"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Panduan</span>
           </a>
         </div>
         <span className="font-mono text-[11px] text-[#556775]">© 2026</span>
