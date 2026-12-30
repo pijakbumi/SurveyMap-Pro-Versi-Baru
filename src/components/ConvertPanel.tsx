@@ -85,7 +85,7 @@ export interface ConvertPanelProps {
   onViewActiveOnMap: (coord?: GeographicCoord) => void;
 
   // Results & copy state
-  results: ConversionResults;
+  results: ConversionResults | null;
   copyFormatMode: 'COMMA' | 'TAB';
   copiedField: string | null;
   onCopyFormatModeChange: (mode: 'COMMA' | 'TAB') => void;
@@ -544,8 +544,9 @@ export default function ConvertPanel({
               </button>
               <button
                 type="button"
+                disabled={!results}
                 onClick={onSaveCurrentPointToHistory}
-                className="h-10 px-3.5 rounded-[4px] border border-slate-300 bg-white hover:bg-[#F2F5F7] hover:border-[#CBD6DE] hover:text-[#245B78] text-[#142B3B] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="h-10 px-3.5 rounded-[4px] border border-slate-300 bg-white hover:bg-[#F2F5F7] hover:border-[#CBD6DE] hover:text-[#245B78] disabled:text-slate-400 disabled:hover:bg-white disabled:hover:border-slate-300 disabled:cursor-not-allowed text-[#142B3B] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                 title="Simpan titik aktif ke riwayat"
               >
                 <BookmarkPlus className="w-4 h-4" />
@@ -602,32 +603,40 @@ export default function ConvertPanel({
               Hasil Konversi
             </span>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => onViewActiveOnMap(results.geo)}
-                className="lg:hidden h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white hover:bg-[#F2F5F7] text-xs font-semibold text-[#245B78] flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
-                title="Tampilkan titik hasil konversi di peta"
-              >
-                <MapPin className="w-3.5 h-3.5" />
-                <span>Lihat di Peta</span>
-              </button>
+            {results && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onViewActiveOnMap(results.geo)}
+                  className="lg:hidden h-9 px-2.5 rounded-[4px] border border-slate-300 bg-white hover:bg-[#F2F5F7] text-xs font-semibold text-[#245B78] flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                  title="Tampilkan titik hasil konversi di peta"
+                >
+                  <MapPin className="w-3.5 h-3.5" />
+                  <span>Lihat di Peta</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={onCopyAllResults}
-                className="h-9 px-2.5 rounded-[4px] text-xs font-semibold text-[#245B78] hover:text-[#142B3B] flex items-center gap-1 hover:bg-[#F2F5F7] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                {copiedField === 'all_results' ? (
-                  <Check className="w-3.5 h-3.5 text-[#168C86]" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                <span>{copiedField === 'all_results' ? 'Tersalin' : 'Salin Semua'}</span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={onCopyAllResults}
+                  className="h-9 px-2.5 rounded-[4px] text-xs font-semibold text-[#245B78] hover:text-[#142B3B] flex items-center gap-1 hover:bg-[#F2F5F7] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {copiedField === 'all_results' ? (
+                    <Check className="w-3.5 h-3.5 text-[#168C86]" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  <span>{copiedField === 'all_results' ? 'Tersalin' : 'Salin Semua'}</span>
+                </button>
+              </div>
+            )}
           </div>
 
+          {!results ? (
+            <div className="px-5 py-6 border-t border-[#DDE4EA] text-xs text-[#556775] leading-relaxed">
+              Masukkan koordinat, klik peta, atau tekan Lokasi Saya untuk melihat hasil konversi.
+            </div>
+          ) : (
+            <>
           {/* Copy Delimiter Format Selector: CAD (Comma) vs Excel (Tab) */}
           <div className="px-5 pb-3 flex items-center justify-between gap-2 border-b border-[#DDE4EA]">
             <span className="text-xs text-[#556775]">Format Salin Angka:</span>
@@ -933,6 +942,8 @@ export default function ConvertPanel({
               </div>
             )}
           </div>
+            </>
+          )}
         </div>
 
         {/* In 1-column mode (when map is open on desktop, or on mobile < lg), 03 / Riwayat Titik renders at the bottom */}

@@ -154,37 +154,37 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<CoordinateType>('GEO');
 
   // 1. Geografis DD Inputs
-  const [latInput, setLatInput] = useState<string>('-7.8855');
-  const [lonInput, setLonInput] = useState<string>('110.3322');
+  const [latInput, setLatInput] = useState<string>('');
+  const [lonInput, setLonInput] = useState<string>('');
 
   // 2. Geografis DMS Inputs (LU/LS and BT/BB)
-  const [dmsLatD, setDmsLatD] = useState<string>('7');
-  const [dmsLatM, setDmsLatM] = useState<string>('53');
-  const [dmsLatS, setDmsLatS] = useState<string>('7.78');
+  const [dmsLatD, setDmsLatD] = useState<string>('');
+  const [dmsLatM, setDmsLatM] = useState<string>('');
+  const [dmsLatS, setDmsLatS] = useState<string>('');
   const [dmsLatDir, setDmsLatDir] = useState<'N' | 'S'>('S');
 
-  const [dmsLonD, setDmsLonD] = useState<string>('110');
-  const [dmsLonM, setDmsLonM] = useState<string>('19');
-  const [dmsLonS, setDmsLonS] = useState<string>('55.89');
+  const [dmsLonD, setDmsLonD] = useState<string>('');
+  const [dmsLonM, setDmsLonM] = useState<string>('');
+  const [dmsLonS, setDmsLonS] = useState<string>('');
   const [dmsLonDir, setDmsLonDir] = useState<'E' | 'W'>('E');
 
   // 3. UTM Inputs
-  const [utmX, setUtmX] = useState<string>('426365.1200');
-  const [utmY, setUtmY] = useState<string>('9128345.8200');
+  const [utmX, setUtmX] = useState<string>('');
+  const [utmY, setUtmY] = useState<string>('');
   const [utmZone, setUtmZone] = useState<number>(49);
   const [utmHemi, setUtmHemi] = useState<'N' | 'S'>('S');
 
   // 4. TM-3 Inputs
-  const [tm3X, setTm3X] = useState<string>('241285.5000');
-  const [tm3Y, setTm3Y] = useState<string>('1428510.4000');
+  const [tm3X, setTm3X] = useState<string>('');
+  const [tm3Y, setTm3Y] = useState<string>('');
   const [tm3Zone, setTm3Zone] = useState<string>('49.1');
 
-  // Converted outputs (Initial state set to Bantul coordinates)
+  // Converted outputs (null until GPS fix or user input)
   const [results, setResults] = useState<{
     geo: GeographicCoord;
     utm: UtmCoord;
     tm3: Tm3Coord;
-  }>(() => convertFromGeo(-7.885494, 110.332192));
+  } | null>(null);
 
   const [exportPdfSettings, setExportPdfSettings] = useState<{
     isOpen: boolean;
@@ -248,10 +248,8 @@ export default function App() {
     return () => { active = false; };
   }, [exportPdfSettings.isOpen, exportPdfSettings.basemap, exportPdfSettings.coordinateSystem, exportPdfSettings.polygon]);
 
-  const [activeMapCoord, _setActiveMapCoord] = useState<GeographicCoord | null>({
-    lat: -7.885494,
-    lon: 110.332192,
-  });
+  const hasUserInteractedRef = useRef<boolean>(false);
+  const [activeMapCoord, _setActiveMapCoord] = useState<GeographicCoord | null>(null);
 
   const setActiveMapCoord = (coord: GeographicCoord | null | ((prev: GeographicCoord | null) => GeographicCoord | null)) => {
     if (typeof coord === 'function') {
@@ -441,6 +439,7 @@ export default function App() {
     }
 
     if (lat !== null && lon !== null) {
+      hasUserInteractedRef.current = true;
       const coord = { lat, lon };
       setDraftVertices(prev => [...prev, coord]);
       
@@ -964,7 +963,76 @@ export default function App() {
         try { localStorage.removeItem('gis_bpn_parcels'); } catch {}
       }
     }
-    syncDmsInputs(-7.885494, 110.332192);
+  }, []);
+
+  // Silent initial GPS lookup on mount (fallback quietly to Indonesia view if denied/unavailable)
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      return;
+    }
+
+    let isMounted = true;
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (!isMounted || hasUserInteractedRef.current) return;
+          const { latitude, longitude, accuracy } = pos.coords;
+          if (
+            typeof latitude !== 'number' ||
+            typeof longitude !== 'number' ||
+            isNaN(latitude) ||
+            isNaN(longitude) ||
+            !isFinite(latitude) ||
+            !isFinite(longitude) ||
+            latitude < -90 ||
+            latitude > 90 ||
+            longitude < -180 ||
+            longitude > 180
+          ) {
+            return;
+          }
+
+          try {
+            const out = convertFromGeo(latitude, longitude);
+            const acc =
+              typeof accuracy === 'number' && !isNaN(accuracy) && isFinite(accuracy)
+                ? accuracy
+                : 10;
+            setActiveMapCoord(out.geo);
+            setUserGpsLocation({
+              lat: latitude,
+              lon: longitude,
+              accuracy: acc,
+              timestamp: Date.now(),
+            });
+            setLatInput(latitude.toFixed(4));
+            setLonInput(longitude.toFixed(4));
+            setResults(out);
+            syncDmsInputs(latitude, longitude);
+            setUtmX(out.utm.x.toFixed(4));
+            setUtmY(out.utm.y.toFixed(4));
+            setUtmZone(out.utm.zone);
+            setUtmHemi(out.utm.hemi);
+            setTm3X(out.tm3.x.toFixed(4));
+            setTm3Y(out.tm3.y.toFixed(4));
+            setTm3Zone(out.tm3.zone);
+            setTm3ZoneMode('AUTO');
+          } catch {
+            // Silent fallback to initial Indonesia map view
+          }
+        },
+        () => {
+          // Silent fallback: no alert, toast, or error state when permission is denied or times out
+        },
+        { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
+      );
+    } catch {
+      // Silent fallback
+    }
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Sync helper for DMS states
@@ -1022,6 +1090,7 @@ export default function App() {
 
   // Primary calculation trigger
   const handleCalculate = () => {
+    hasUserInteractedRef.current = true;
     const newErrors: ValidationError[] = [];
     setErrors([]);
 
@@ -1259,6 +1328,7 @@ export default function App() {
 
 
   const handleMapClick = (lat: number, lon: number) => {
+    hasUserInteractedRef.current = true;
     const out = convertFromGeo(lat, lon);
 
     if (isDrafting && currentAppTab === 'HITUNG_LUAS') {
@@ -1350,6 +1420,7 @@ export default function App() {
       console.warn('Cannot restore history item with invalid coordinates');
       return;
     }
+    hasUserInteractedRef.current = true;
     setResults({
       geo: item.geo,
       utm: item.utm,
@@ -1473,6 +1544,7 @@ export default function App() {
           .map(p => ({ lat: p.lat as number, lon: p.lon as number }));
           
         if (newVertices.length > 0) {
+          hasUserInteractedRef.current = true;
           setDraftVertices(prev => [...prev, ...newVertices]);
           const last = newVertices[newVertices.length - 1];
           const out = convertFromGeo(last.lat, last.lon);
@@ -1570,6 +1642,7 @@ export default function App() {
         const lat = first;
         const lon = second;
         if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return false;
+        hasUserInteractedRef.current = true;
         setLatInput(lat.toString());
         setLonInput(lon.toString());
         syncDmsInputs(lat, lon);
@@ -1588,9 +1661,10 @@ export default function App() {
         setTimeout(() => setSmartPasteFeedback(null), 3000);
         return true;
       } else if (activeTab === 'UTM') {
+        const out = convertFromUtm(first, second, utmZone, utmHemi);
+        hasUserInteractedRef.current = true;
         setUtmX(first.toString());
         setUtmY(second.toString());
-        const out = convertFromUtm(first, second, utmZone, utmHemi);
         setResults(out);
         setActiveMapCoord(out.geo);
         setLatInput(out.geo.lat.toFixed(4));
@@ -1604,9 +1678,10 @@ export default function App() {
         setTimeout(() => setSmartPasteFeedback(null), 3000);
         return true;
       } else if (activeTab === 'TM3') {
+        const out = convertFromTm3(first, second, tm3Zone);
+        hasUserInteractedRef.current = true;
         setTm3X(first.toString());
         setTm3Y(second.toString());
-        const out = convertFromTm3(first, second, tm3Zone);
         setResults(out);
         setActiveMapCoord(out.geo);
         setLatInput(out.geo.lat.toFixed(4));
@@ -1666,6 +1741,7 @@ export default function App() {
   };
 
   const handleDetectUserLocation = () => {
+    hasUserInteractedRef.current = true;
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setErrors([
         {
@@ -1763,6 +1839,7 @@ export default function App() {
   };
 
   const handleCopyAllResults = () => {
+    if (!results) return;
     const sep = copyFormatMode === 'TAB' ? '\t' : ', ';
     const text = [
       `WGS84\t${results.geo.lat.toFixed(4)}${sep}${results.geo.lon.toFixed(4)}`,
@@ -1774,6 +1851,7 @@ export default function App() {
   };
 
   const handleSaveCurrentPointToHistory = () => {
+    if (!results) return;
     saveHistory({
       id: Date.now().toString(),
       timestamp: new Date().toISOString(),
@@ -1990,8 +2068,14 @@ export default function App() {
                   errors={errors}
                   latInput={latInput}
                   lonInput={lonInput}
-                  onLatInputChange={setLatInput}
-                  onLonInputChange={setLonInput}
+                  onLatInputChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setLatInput(val);
+                  }}
+                  onLonInputChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setLonInput(val);
+                  }}
                   dmsLatD={dmsLatD}
                   dmsLatM={dmsLatM}
                   dmsLatS={dmsLatS}
@@ -2000,32 +2084,75 @@ export default function App() {
                   dmsLonM={dmsLonM}
                   dmsLonS={dmsLonS}
                   dmsLonDir={dmsLonDir}
-                  onDmsLatDChange={setDmsLatD}
-                  onDmsLatMChange={setDmsLatM}
-                  onDmsLatSChange={setDmsLatS}
-                  onDmsLatDirChange={setDmsLatDir}
-                  onDmsLonDChange={setDmsLonD}
-                  onDmsLonMChange={setDmsLonM}
-                  onDmsLonSChange={setDmsLonS}
-                  onDmsLonDirChange={setDmsLonDir}
+                  onDmsLatDChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setDmsLatD(val);
+                  }}
+                  onDmsLatMChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setDmsLatM(val);
+                  }}
+                  onDmsLatSChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setDmsLatS(val);
+                  }}
+                  onDmsLatDirChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setDmsLatDir(val);
+                  }}
+                  onDmsLonDChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setDmsLonD(val);
+                  }}
+                  onDmsLonMChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setDmsLonM(val);
+                  }}
+                  onDmsLonSChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setDmsLonS(val);
+                  }}
+                  onDmsLonDirChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setDmsLonDir(val);
+                  }}
                   utmZone={utmZone}
                   utmHemi={utmHemi}
                   utmX={utmX}
                   utmY={utmY}
-                  onUtmZoneChange={setUtmZone}
-                  onUtmHemiChange={setUtmHemi}
-                  onUtmXChange={setUtmX}
-                  onUtmYChange={setUtmY}
+                  onUtmZoneChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setUtmZone(val);
+                  }}
+                  onUtmHemiChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setUtmHemi(val);
+                  }}
+                  onUtmXChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setUtmX(val);
+                  }}
+                  onUtmYChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setUtmY(val);
+                  }}
                   tm3Zone={tm3Zone}
                   tm3ZoneMode={tm3ZoneMode}
                   tm3X={tm3X}
                   tm3Y={tm3Y}
                   onTm3ZoneChange={(val) => {
+                    hasUserInteractedRef.current = true;
                     setTm3Zone(val);
                     setTm3ZoneMode('MANUAL');
                   }}
-                  onTm3XChange={setTm3X}
-                  onTm3YChange={setTm3Y}
+                  onTm3XChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setTm3X(val);
+                  }}
+                  onTm3YChange={(val) => {
+                    hasUserInteractedRef.current = true;
+                    setTm3Y(val);
+                  }}
                   onFirstInputPaste={handleFirstInputPaste}
                   onCalculate={handleCalculate}
                   onSaveCurrentPointToHistory={handleSaveCurrentPointToHistory}
