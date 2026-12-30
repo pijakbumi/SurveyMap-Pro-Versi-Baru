@@ -632,7 +632,7 @@
             Koordinat geografis WGS84 dinyatakan dalam derajat lintang dan bujur di permukaan lengkung bumi, bukan dalam satuan panjang yang seragam. Panjang <span class="mono">1°</span> bujur berubah mengikuti posisi lintang, sehingga menghitung luas langsung dari angka derajat akan menghasilkan nilai yang salah secara matematis.
           </p>
           <p class="section-text">
-            Agar perhitungan luas dan keliling sah secara geometris, setiap titik batas wajib diproyeksikan terlebih dahulu ke bidang datar bersatuan meter—menggunakan <strong>TM-3° BPN</strong> (<span class="mono">k0 = 0.9999</span>) atau <strong>UTM</strong> (<span class="mono">k0 = 0.9996</span>). Setelah berada pada koordinat bidang <span class="mono">(X, Y)</span> meter, luas dihitung dengan metode poligon koordinat (rumus <strong>Shoelace / Gauss</strong>).
+            Agar perhitungan luas dan keliling sah secara geometris, setiap titik batas wajib diproyeksikan terlebih dahulu ke bidang datar bersatuan meter—menggunakan <strong>TM-3° BPN</strong> (<span class="mono">k0 = 0,9999</span>) atau <strong>UTM</strong> (<span class="mono">k0 = 0,9996</span>). Setelah berada pada koordinat bidang <span class="mono">(X, Y)</span> meter, luas dihitung dengan metode poligon koordinat (rumus <strong>Shoelace / Gauss</strong>).
           </p>
 
           <div class="formula-box">
@@ -642,7 +642,7 @@ K = Σ √( (Xᵢ₊₁ − Xᵢ)² + (Yᵢ₊₁ − Yᵢ)² )
 
 dengan titik penutup: (Xₙ₊₁, Yₙ₊₁) = (X₁, Y₁)</pre>
             <p class="formula-note">
-              <strong>Satuan hasil:</strong> <span class="mono">L</span> dalam <span class="mono">m²</span> (dibagi <span class="mono">10.000</span> untuk hektare / <span class="mono">Ha</span>), dan keliling <span class="mono">K</span> dalam meter. SurveyMap Pro otomatis memproyeksikan titik batas ke bidang TM-3° saat menghitung luas dan keliling bidang.
+              <strong>Satuan hasil:</strong> <span class="mono">L</span> dalam <span class="mono">m²</span> (dibagi <span class="mono">10.000</span> untuk hektare / <span class="mono">ha</span>), dan keliling <span class="mono">K</span> dalam meter. SurveyMap Pro otomatis memproyeksikan titik batas ke bidang TM-3° saat menghitung luas dan keliling bidang.
             </p>
           </div>
 
@@ -651,15 +651,15 @@ dengan titik penutup: (Xₙ₊₁, Yₙ₊₁) = (X₁, Y₁)</pre>
               <thead>
                 <tr>
                   <th>Parameter Distorsi Skala</th>
-                  <th>TM-3° BPN (k0 = 0.9999)</th>
-                  <th>UTM (k0 = 0.9996)</th>
+                  <th>TM-3° BPN (k0 = 0,9999)</th>
+                  <th>UTM (k0 = 0,9996)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td class="param-col">Lebar zona proyeksi</td>
-                  <td class="tm3-col">3° (±1,5° dari MC)</td>
-                  <td class="utm-col">6° (±3° dari MC)</td>
+                  <td class="tm3-col">3° (±1,5° dari meridian sentral)</td>
+                  <td class="utm-col">6° (±3° dari meridian sentral)</td>
                 </tr>
                 <tr>
                   <td class="param-col">Distorsi linier di meridian sentral</td>
@@ -668,8 +668,8 @@ dengan titik penutup: (Xₙ₊₁, Yₙ₊₁) = (X₁, Y₁)</pre>
                 </tr>
                 <tr>
                   <td class="param-col">Distorsi luas di meridian sentral</td>
-                  <td class="tm3-col">-0,02% (-2,0 m² / Ha)</td>
-                  <td class="utm-col">-0,08% (-8,0 m² / Ha)</td>
+                  <td class="tm3-col">-0,02% (-2,0 m² / ha)</td>
+                  <td class="utm-col">-0,08% (-8,0 m² / ha)</td>
                 </tr>
                 <tr>
                   <td class="param-col">Faktor skala maks. di tepi zona*</td>
@@ -678,14 +678,14 @@ dengan titik penutup: (Xₙ₊₁, Yₙ₊₁) = (X₁, Y₁)</pre>
                 </tr>
                 <tr>
                   <td class="param-col">Distorsi luas maks. di tepi zona*</td>
-                  <td class="tm3-col">≈ +0,049% (+4,9 m² / Ha)</td>
-                  <td class="utm-col">≈ +0,194% (+19,4 m² / Ha)</td>
+                  <td class="tm3-col">≈ +0,049% (+4,9 m² / ha)</td>
+                  <td class="utm-col">≈ +0,194% (+19,4 m² / ha)</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p class="table-caption">
-            *Pendekatan pada garis ekuator di batas terluar zona. Pada bidang skala besar (puluhan hektare atau koridor panjang), selisih luas akibat pemilihan proyeksi TM-3° dibanding UTM mulai terlihat jelas—misalnya pada lahan <span class="mono">100 Ha</span> dekat tepi zona, distorsi bidang pada UTM dapat mencapai sekitar <span class="mono">+1.940 m²</span> dibanding <span class="mono">+490 m²</span> pada TM-3°.
+            *Pendekatan pada garis ekuator di batas terluar zona. Pada bidang skala besar (puluhan hektare atau koridor panjang), selisih luas akibat pemilihan proyeksi TM-3° dibanding UTM mulai terlihat jelas—misalnya pada lahan <span class="mono">100 ha</span> dekat tepi zona, distorsi bidang pada UTM dapat mencapai sekitar <span class="mono">+1.940 m²</span> dibanding <span class="mono">+490 m²</span> pada TM-3°.
           </p>
         </section>
       </div>
@@ -699,7 +699,7 @@ dengan titik penutup: (Xₙ₊₁, Yₙ₊₁) = (X₁, Y₁)</pre>
               <span class="step-num">1</span>
               <div class="step-body">
                 <strong class="step-title">Buka tab <code class="inline">Luas</code> di SurveyMap Pro</strong>
-                <p>Akses <a href="https://surveymappro.web.id/">surveymappro.web.id</a> pada peramban, lalu pilih menu <strong>Hitung Luas</strong> di bilah navigasi untuk masuk ke mode perhitungan poligon.</p>
+                <p>Akses <a href="https://surveymappro.web.id/">surveymappro.web.id</a> pada peramban, lalu pilih menu <strong>Luas</strong> (atau <strong>Hitung Luas</strong> pada tampilan ponsel) di bilah navigasi untuk masuk ke mode perhitungan poligon.</p>
               </div>
             </li>
             <li>
@@ -713,14 +713,14 @@ dengan titik penutup: (Xₙ₊₁, Yₙ₊₁) = (X₁, Y₁)</pre>
               <span class="step-num">3</span>
               <div class="step-body">
                 <strong class="step-title">Periksa keliling dan luas bidang</strong>
-                <p>Setelah minimal tiga titik batas terbentuk, periksa ringkasan keliling dalam satuan <strong>meter</strong> serta luas dalam <strong>m²</strong> dan <strong>hektare (Ha)</strong>. Pastikan label sisi dan bentuk poligon pada peta sesuai dengan batas fisik di lapangan.</p>
+                <p>Setelah minimal tiga titik batas terbentuk, periksa ringkasan keliling dalam satuan <strong>meter</strong> serta luas dalam <strong>m²</strong> dan <strong>hektare (ha)</strong>. Pastikan label sisi dan bentuk poligon pada peta sesuai dengan batas fisik di lapangan.</p>
               </div>
             </li>
             <li>
               <span class="step-num">4</span>
               <div class="step-body">
                 <strong class="step-title">Ekspor laporan PDF A4 atau file DXF untuk CAD</strong>
-                <p>Klik <code class="inline">Simpan Bidang</code> lalu pilih ikon ekspor untuk mengunduh <strong>laporan PDF A4</strong> berisi sketsa peta, tabel koordinat, dan ringkasan luas. Untuk kebutuhan gambar kerja CAD, olah daftar titik batas melalui tab <code class="inline">Batch</code> lalu unduh file <code class="inline">.dxf</code> siap buka di AutoCAD atau QGIS.</p>
+                <p>Klik <code class="inline">Simpan Bidang</code> lalu pilih ikon ekspor untuk mengunduh <strong>laporan PDF A4</strong> berisi sketsa peta, tabel koordinat, dan ringkasan luas. Untuk kebutuhan gambar kerja CAD, olah daftar titik batas melalui tab <code class="inline">Batch</code> lalu unduh file <code class="inline">.dxf</code> siap dibuka di AutoCAD atau QGIS.</p>
               </div>
             </li>
           </ol>
@@ -735,7 +735,7 @@ dengan titik penutup: (Xₙ₊₁, Yₙ₊₁) = (X₁, Y₁)</pre>
             </li>
             <li>
               <strong class="check-title">Periksa konsistensi zona proyeksi</strong>
-              <p>Apabila lokasi bidang berada di dekat batas zona <span class="mono">3°</span> (TM-3°) atau <span class="mono">6°</span> (UTM), pastikan seluruh titik batas pada satu bidang menggunakan kode zona yang seragam. Mencampur titik dari dua zona berbeda akan menggeser posisi batas hingga puluhan atau ratusan kilometer.</p>
+              <p>Apabila lokasi bidang berada di dekat batas zona <span class="mono">3°</span> (TM-3°) atau <span class="mono">6°</span> (UTM), pastikan seluruh titik batas pada satu bidang menggunakan kode zona yang seragam. Mencampur angka koordinat X, Y dari dua zona berbeda dalam satu perhitungan akan menggeser posisi batas hingga ratusan kilometer (sekitar 334 km pada TM-3° atau 668 km pada UTM).</p>
             </li>
             <li>
               <strong class="check-title">Perhatikan datum dan satuan input</strong>

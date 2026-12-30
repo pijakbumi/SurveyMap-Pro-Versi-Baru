@@ -713,6 +713,34 @@
       text-decoration: none;
     }
 
+    /* Compact Single-Row Action Bar */
+    .action-bar {
+      margin-top: 24px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .action-links a {
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
     /* Footer */
     .site-footer {
       width: 100%;
@@ -1056,6 +1084,16 @@
           <a class="btn-cta" href="/">Buka Konverter TM-3°</a>
         </div>
       </aside>
+    </div>
+
+    <!-- Bar Aksi Bawah Kompak & Tautan Silang -->
+    <div class="action-bar">
+      <a class="btn-cta" href="/">Buka Konverter TM-3°</a>
+      <div class="action-links">
+        <a href="/panduan/perbedaan-wgs84-utm-tm3/">WGS84 vs UTM vs TM-3°</a>
+        <a href="/panduan/konversi-koordinat-ke-dxf/">Konversi ke DXF</a>
+        <a href="/panduan/hitung-luas-bidang-tanah/">Hitung Luas</a>
+      </div>
     </div>
   </main>
 

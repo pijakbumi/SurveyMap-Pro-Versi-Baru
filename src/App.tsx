@@ -976,6 +976,7 @@ export default function App() {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           if (!isMounted || hasUserInteractedRef.current) return;
+          if (typeof pos.coords.accuracy === 'number' && pos.coords.accuracy > 5000) return;
           const { latitude, longitude, accuracy } = pos.coords;
           if (
             typeof latitude !== 'number' ||
@@ -1005,8 +1006,8 @@ export default function App() {
               accuracy: acc,
               timestamp: Date.now(),
             });
-            setLatInput(latitude.toFixed(4));
-            setLonInput(longitude.toFixed(4));
+            setLatInput(latitude.toFixed(6));
+            setLonInput(longitude.toFixed(6));
             setResults(out);
             syncDmsInputs(latitude, longitude);
             setUtmX(out.utm.x.toFixed(4));
@@ -1164,8 +1165,8 @@ export default function App() {
         setResults(out);
         setActiveMapCoord(out.geo);
 
-        setLatInput(latDec.toFixed(4));
-        setLonInput(lonDec.toFixed(4));
+        setLatInput(latDec.toFixed(6));
+        setLonInput(lonDec.toFixed(6));
 
         setUtmX(out.utm.x.toFixed(4));
         setUtmY(out.utm.y.toFixed(4));
@@ -1211,8 +1212,8 @@ export default function App() {
         setActiveMapCoord(out.geo);
         syncDmsInputs(out.geo.lat, out.geo.lon);
 
-        setLatInput(out.geo.lat.toFixed(4));
-        setLonInput(out.geo.lon.toFixed(4));
+        setLatInput(out.geo.lat.toFixed(6));
+        setLonInput(out.geo.lon.toFixed(6));
 
         setTm3X(out.tm3.x.toFixed(4));
         setTm3Y(out.tm3.y.toFixed(4));
@@ -1255,8 +1256,8 @@ export default function App() {
         setActiveMapCoord(out.geo);
         syncDmsInputs(out.geo.lat, out.geo.lon);
 
-        setLatInput(out.geo.lat.toFixed(4));
-        setLonInput(out.geo.lon.toFixed(4));
+        setLatInput(out.geo.lat.toFixed(6));
+        setLonInput(out.geo.lon.toFixed(6));
 
         setUtmX(out.utm.x.toFixed(4));
         setUtmY(out.utm.y.toFixed(4));
@@ -1365,8 +1366,8 @@ export default function App() {
     setResults(out);
     setActiveMapCoord(out.geo);
 
-    setLatInput(lat.toFixed(4));
-    setLonInput(lon.toFixed(4));
+    setLatInput(lat.toFixed(6));
+    setLonInput(lon.toFixed(6));
 
     syncDmsInputs(lat, lon);
 
@@ -1429,8 +1430,8 @@ export default function App() {
     setActiveMapCoord({ ...item.geo });
     setTimeout(() => { document.getElementById('gis-map-canvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100);
 
-    setLatInput(item.geo.lat.toFixed(4));
-    setLonInput(item.geo.lon.toFixed(4));
+    setLatInput(item.geo.lat.toFixed(6));
+    setLonInput(item.geo.lon.toFixed(6));
 
     syncDmsInputs(item.geo.lat, item.geo.lon);
 
@@ -1585,8 +1586,8 @@ export default function App() {
     const out = convertFromGeo(lat, lon);
     setResults(out);
     setActiveMapCoord(out.geo);
-    setLatInput(lat.toFixed(4));
-    setLonInput(lon.toFixed(4));
+    setLatInput(lat.toFixed(6));
+    setLonInput(lon.toFixed(6));
     syncDmsInputs(lat, lon);
     setUtmX(out.utm.x.toFixed(4));
     setUtmY(out.utm.y.toFixed(4));
@@ -1667,8 +1668,8 @@ export default function App() {
         setUtmY(second.toString());
         setResults(out);
         setActiveMapCoord(out.geo);
-        setLatInput(out.geo.lat.toFixed(4));
-        setLonInput(out.geo.lon.toFixed(4));
+        setLatInput(out.geo.lat.toFixed(6));
+        setLonInput(out.geo.lon.toFixed(6));
         syncDmsInputs(out.geo.lat, out.geo.lon);
         setTm3X(out.tm3.x.toFixed(4));
         setTm3Y(out.tm3.y.toFixed(4));
@@ -1684,8 +1685,8 @@ export default function App() {
         setTm3Y(second.toString());
         setResults(out);
         setActiveMapCoord(out.geo);
-        setLatInput(out.geo.lat.toFixed(4));
-        setLonInput(out.geo.lon.toFixed(4));
+        setLatInput(out.geo.lat.toFixed(6));
+        setLonInput(out.geo.lon.toFixed(6));
         syncDmsInputs(out.geo.lat, out.geo.lon);
         setUtmX(out.utm.x.toFixed(4));
         setUtmY(out.utm.y.toFixed(4));
@@ -1842,7 +1843,7 @@ export default function App() {
     if (!results) return;
     const sep = copyFormatMode === 'TAB' ? '\t' : ', ';
     const text = [
-      `WGS84\t${results.geo.lat.toFixed(4)}${sep}${results.geo.lon.toFixed(4)}`,
+      `WGS84\t${results.geo.lat.toFixed(6)}${sep}${results.geo.lon.toFixed(6)}`,
       `DMS\t${getDmsString(results.geo.lat, true)}${sep}${getDmsString(results.geo.lon, false)}`,
       `UTM (${results.utm.zone}${results.utm.hemi})\t${results.utm.x.toFixed(4)}${sep}${results.utm.y.toFixed(4)}`,
       `TM-3° (${results.tm3.zone})\t${results.tm3.x.toFixed(4)}${sep}${results.tm3.y.toFixed(4)}`

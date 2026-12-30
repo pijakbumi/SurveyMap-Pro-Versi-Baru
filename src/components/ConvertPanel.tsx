@@ -710,10 +710,10 @@ export default function ConvertPanel({
                   }
                 : {
                     label: 'Input WGS84:',
-                    content: `${results.geo.lat.toFixed(4)}, ${results.geo.lon.toFixed(4)}`,
+                    content: `${results.geo.lat.toFixed(6)}, ${results.geo.lon.toFixed(6)}`,
                     copyValue: formatCoordinatePairForCopy(
-                      results.geo.lat.toFixed(4),
-                      results.geo.lon.toFixed(4)
+                      results.geo.lat.toFixed(6),
+                      results.geo.lon.toFixed(6)
                     ),
                   };
 
@@ -859,7 +859,7 @@ export default function ConvertPanel({
               </div>
             )}
 
-            {/* WGS84 Desimal Row — 15px medium, 4 decimals */}
+            {/* WGS84 Desimal Row — 15px medium, 6 decimals */}
             {activeTab !== 'GEO' && (
               <div className="px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
                 <div className="min-w-0 flex-1">
@@ -867,7 +867,7 @@ export default function ConvertPanel({
                     WGS84 Desimal
                   </span>
                   <p className="font-mono text-[15px] font-semibold text-[#142B3B] tabular-nums leading-snug break-words">
-                    {results.geo.lat.toFixed(4)}, {results.geo.lon.toFixed(4)}
+                    {results.geo.lat.toFixed(6)}, {results.geo.lon.toFixed(6)}
                   </p>
                 </div>
                 <button
@@ -875,8 +875,8 @@ export default function ConvertPanel({
                   onClick={() =>
                     onCopy(
                       formatCoordinatePairForCopy(
-                        results.geo.lat.toFixed(4),
-                        results.geo.lon.toFixed(4)
+                        results.geo.lat.toFixed(6),
+                        results.geo.lon.toFixed(6)
                       ),
                       'wgs84_row'
                     )
