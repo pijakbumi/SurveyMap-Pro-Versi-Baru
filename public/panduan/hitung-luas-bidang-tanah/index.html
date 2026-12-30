@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cara Menghitung Luas Bidang Tanah dari Koordinat dan Peta | SurveyMap Pro</title>
+  <meta name="description" content="Panduan menghitung luas bidang tanah dari koordinat WGS84, UTM, dan TM-3° menggunakan metode Shoelace, perbandingan distorsi skala, langkah ekspor laporan PDF A4, dan checklist ketelitian lapangan." />
+  <link rel="canonical" href="https://surveymappro.web.id/panduan/hitung-luas-bidang-tanah/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#142B3B" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="SurveyMap Pro" />
+  <meta property="og:title" content="Cara Menghitung Luas Bidang Tanah dari Koordinat dan Peta | SurveyMap Pro" />
+  <meta property="og:description" content="Panduan praktis menghitung luas bidang tanah dengan proyeksi TM-3° dan UTM (rumus Shoelace), perbandingan distorsi skala, serta ekspor laporan PDF A4 di SurveyMap Pro." />
+  <meta property="og:url" content="https://surveymappro.web.id/panduan/hitung-luas-bidang-tanah/" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Cara Menghitung Luas Bidang Tanah dari Koordinat dan Peta | SurveyMap Pro" />
+  <meta name="twitter:description" content="Mengapa luas tidak dihitung langsung dari derajat WGS84, perbandingan distorsi TM-3° vs UTM, langkah di SurveyMap Pro, dan checklist ketelitian lapangan." />
+
+  <!-- JSON-LD Article -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Cara Menghitung Luas Bidang Tanah dari Koordinat dan Peta",
+    "description": "Panduan menghitung luas bidang tanah dari koordinat WGS84, UTM, dan TM-3° menggunakan metode Shoelace, perbandingan distorsi skala, langkah ekspor laporan PDF A4, dan checklist ketelitian lapangan.",
+    "inLanguage": "id",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://surveymappro.web.id/panduan/hitung-luas-bidang-tanah/"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "SurveyMap Pro",
+      "url": "https://surveymappro.web.id/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "SurveyMap Pro",
+      "url": "https://surveymappro.web.id/"
+    },
+    "datePublished": "2026-12-29",
+    "dateModified": "2026-12-29"
+  }
+  </script>
+
+  <!-- Fonts: IBM Plex Sans & IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F2F5F7;
+      --text: #142B3B;
+      --muted: #556775;
+      --border: #DDE4EA;
+      --navy: #245B78;
+      --teal: #168C86;
+      --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--navy);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header (Full-Width Flat Hairline Bar) */
+    .site-header {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .header-inner {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+      color: var(--navy);
+    }
+
+    .brand span {
+      color: var(--teal);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .guide-nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .guide-nav a {
+      color: var(--muted);
+      font-weight: 500;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+
+    .guide-nav a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .guide-nav a.active {
+      color: var(--navy);
+      font-weight: 600;
+      border-bottom-color: var(--teal);
+    }
+
+    .btn-app {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 12px;
+      background: var(--text);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-app:hover {
+      background: var(--navy);
+      text-decoration: none;
+    }
+
+    /* Main Container (1280px Swiss Grid) */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+    }
+
+    .page-head {
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--text);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-text {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .section-text strong {
+      display: inline;
+      color: var(--text);
+    }
+
+    /* 2-Column Main Grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .col-left,
+    .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    /* Formula Block */
+    .formula-box {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .formula-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    pre.formula-code {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    .formula-note {
+      margin: 8px 0 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .formula-note strong {
+      display: inline;
+      color: var(--text);
+    }
+
+    /* Distortion Comparison Table */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 480px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 9px 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody td.param-col {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tbody td.tm3-col {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--teal);
+      font-weight: 500;
+    }
+
+    tbody td.utm-col {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--navy);
+      font-weight: 500;
+    }
+
+    .table-caption {
+      margin: 8px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    /* Step List */
+    .step-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+    }
+
+    .step-list li {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .step-list li:last-child {
+      border-bottom: 0;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .step-title {
+      display: block;
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .step-body p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .step-body p strong {
+      display: inline;
+      color: var(--text);
+    }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--text);
+    }
+
+    /* Field Accuracy Checklist */
+    .check-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+    }
+
+    .check-list li {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .check-list li:last-child {
+      border-bottom: 0;
+    }
+
+    .check-title {
+      display: block;
+      font-size: 13.5px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .check-list p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .check-list p strong {
+      display: inline;
+      color: var(--text);
+    }
+
+    .disclaimer-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--navy);
+      border-radius: 4px;
+      background: var(--surface);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .disclaimer-box strong {
+      display: inline;
+    }
+
+    /* Compact Single-Row Action Bar */
+    .action-bar {
+      margin-top: 24px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .action-links a {
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      padding: 0 14px;
+      background: var(--text);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy);
+      text-decoration: none;
+    }
+
+    /* Footer */
+    .site-footer {
+      width: 100%;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 24px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--navy);
+    }
+
+    /* Responsive */
+    @media (max-width: 1023px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header-inner {
+        padding: 10px 16px;
+      }
+
+      .container {
+        padding: 16px 16px 28px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+
+      .site-footer {
+        padding: 14px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">SurveyMap <span>Pro</span></a>
+      <div class="header-right">
+        <nav class="guide-nav" aria-label="Navigasi panduan">
+          <a href="/panduan/zona-utm-tm3/">Zona UTM &amp; TM-3°</a>
+          <a href="/panduan/perbedaan-wgs84-utm-tm3/">WGS84 vs UTM vs TM-3°</a>
+          <a href="/panduan/konversi-koordinat-ke-dxf/">Konversi ke DXF</a>
+          <a href="/panduan/hitung-luas-bidang-tanah/" class="active" aria-current="page">Hitung Luas</a>
+        </nav>
+        <a class="btn-app" href="/">Buka Aplikasi</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <h1>Cara Menghitung Luas Bidang Tanah dari Koordinat dan Peta</h1>
+      <p class="lead">
+        Panduan menghitung luas dan keliling poligon bidang pada proyeksi datar <span style="white-space: nowrap;">TM-3°</span> atau UTM serta menyiapkan ringkasan laporan A4 di SurveyMap Pro.
+      </p>
+    </div>
+
+    <div class="content-grid">
+      <!-- Kolom Kiri: Teori Proyeksi, Rumus Shoelace, dan Tabel Distorsi Skala -->
+      <div class="col-left">
+        <section>
+          <h2>1. Mengapa Luas Tidak Dihitung Langsung dari Derajat WGS84</h2>
+          <p class="section-text">
+            Koordinat geografis WGS84 dinyatakan dalam derajat lintang dan bujur di permukaan lengkung bumi, bukan dalam satuan panjang yang seragam. Panjang <span class="mono">1°</span> bujur berubah mengikuti posisi lintang, sehingga menghitung luas langsung dari angka derajat akan menghasilkan nilai yang salah secara matematis.
+          </p>
+          <p class="section-text">
+            Agar perhitungan luas dan keliling sah secara geometris, setiap titik batas wajib diproyeksikan terlebih dahulu ke bidang datar bersatuan meter—menggunakan <strong>TM-3° BPN</strong> (<span class="mono">k0 = 0.9999</span>) atau <strong>UTM</strong> (<span class="mono">k0 = 0.9996</span>). Setelah berada pada koordinat bidang <span class="mono">(X, Y)</span> meter, luas dihitung dengan metode poligon koordinat (rumus <strong>Shoelace / Gauss</strong>).
+          </p>
+
+          <div class="formula-box">
+            <div class="formula-label">Rumus Shoelace / Gauss pada koordinat terproyeksi (meter)</div>
+            <pre class="formula-code">L = 0,5 × | Σ (Xᵢ × Yᵢ₊₁ − Xᵢ₊₁ × Yᵢ) |
+K = Σ √( (Xᵢ₊₁ − Xᵢ)² + (Yᵢ₊₁ − Yᵢ)² )
+
+dengan titik penutup: (Xₙ₊₁, Yₙ₊₁) = (X₁, Y₁)</pre>
+            <p class="formula-note">
+              <strong>Satuan hasil:</strong> <span class="mono">L</span> dalam <span class="mono">m²</span> (dibagi <span class="mono">10.000</span> untuk hektare / <span class="mono">Ha</span>), dan keliling <span class="mono">K</span> dalam meter. SurveyMap Pro otomatis memproyeksikan titik batas ke bidang TM-3° saat menghitung luas dan keliling bidang.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Parameter Distorsi Skala</th>
+                  <th>TM-3° BPN (k0 = 0.9999)</th>
+                  <th>UTM (k0 = 0.9996)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="param-col">Lebar zona proyeksi</td>
+                  <td class="tm3-col">3° (±1,5° dari MC)</td>
+                  <td class="utm-col">6° (±3° dari MC)</td>
+                </tr>
+                <tr>
+                  <td class="param-col">Distorsi linier di meridian sentral</td>
+                  <td class="tm3-col">-0,01% (-10 cm / km)</td>
+                  <td class="utm-col">-0,04% (-40 cm / km)</td>
+                </tr>
+                <tr>
+                  <td class="param-col">Distorsi luas di meridian sentral</td>
+                  <td class="tm3-col">-0,02% (-2,0 m² / Ha)</td>
+                  <td class="utm-col">-0,08% (-8,0 m² / Ha)</td>
+                </tr>
+                <tr>
+                  <td class="param-col">Faktor skala maks. di tepi zona*</td>
+                  <td class="tm3-col">≈ 1,00024 (+24 cm / km)</td>
+                  <td class="utm-col">≈ 1,00097 (+97 cm / km)</td>
+                </tr>
+                <tr>
+                  <td class="param-col">Distorsi luas maks. di tepi zona*</td>
+                  <td class="tm3-col">≈ +0,049% (+4,9 m² / Ha)</td>
+                  <td class="utm-col">≈ +0,194% (+19,4 m² / Ha)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-caption">
+            *Pendekatan pada garis ekuator di batas terluar zona. Pada bidang skala besar (puluhan hektare atau koridor panjang), selisih luas akibat pemilihan proyeksi TM-3° dibanding UTM mulai terlihat jelas—misalnya pada lahan <span class="mono">100 Ha</span> dekat tepi zona, distorsi bidang pada UTM dapat mencapai sekitar <span class="mono">+1.940 m²</span> dibanding <span class="mono">+490 m²</span> pada TM-3°.
+          </p>
+        </section>
+      </div>
+
+      <!-- Kolom Kanan: Langkah di SurveyMap Pro + Checklist Ketelitian Lapangan -->
+      <div class="col-right">
+        <section>
+          <h2>2. Langkah Menghitung Luas Bidang di SurveyMap Pro</h2>
+          <ol class="step-list">
+            <li>
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <strong class="step-title">Buka tab <code class="inline">Luas</code> di SurveyMap Pro</strong>
+                <p>Akses <a href="https://surveymappro.web.id/">surveymappro.web.id</a> pada peramban, lalu pilih menu <strong>Hitung Luas</strong> di bilah navigasi untuk masuk ke mode perhitungan poligon.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <strong class="step-title">Masukkan titik batas bidang tanah</strong>
+                <p>Aktifkan mode digitasi untuk mengklik sudut batas langsung di atas peta satelit, atau buka panel input manual untuk memasukkan koordinat (<strong>WGS84</strong>, <strong>DMS</strong>, <strong>TM-3°</strong>, atau <strong>UTM</strong>) maupun mengunggah file melalui tombol <code class="inline">Impor CSV/TXT</code>.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <strong class="step-title">Periksa keliling dan luas bidang</strong>
+                <p>Setelah minimal tiga titik batas terbentuk, periksa ringkasan keliling dalam satuan <strong>meter</strong> serta luas dalam <strong>m²</strong> dan <strong>hektare (Ha)</strong>. Pastikan label sisi dan bentuk poligon pada peta sesuai dengan batas fisik di lapangan.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">4</span>
+              <div class="step-body">
+                <strong class="step-title">Ekspor laporan PDF A4 atau file DXF untuk CAD</strong>
+                <p>Klik <code class="inline">Simpan Bidang</code> lalu pilih ikon ekspor untuk mengunduh <strong>laporan PDF A4</strong> berisi sketsa peta, tabel koordinat, dan ringkasan luas. Untuk kebutuhan gambar kerja CAD, olah daftar titik batas melalui tab <code class="inline">Batch</code> lalu unduh file <code class="inline">.dxf</code> siap buka di AutoCAD atau QGIS.</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section>
+          <h2>3. Checklist Ketelitian di Lapangan</h2>
+          <ul class="check-list">
+            <li>
+              <strong class="check-title">Urutan titik batas harus searah</strong>
+              <p>Susun titik batas secara berurutan mengelilingi bidang (searah jarum jam atau berlawanan arah jarum jam). Urutan yang meloncat menyilang menyebabkan poligon saling silang (<em>self-intersecting</em>) sehingga rumus Shoelace menghasilkan luas yang lebih kecil dari sebenarnya.</p>
+            </li>
+            <li>
+              <strong class="check-title">Periksa konsistensi zona proyeksi</strong>
+              <p>Apabila lokasi bidang berada di dekat batas zona <span class="mono">3°</span> (TM-3°) atau <span class="mono">6°</span> (UTM), pastikan seluruh titik batas pada satu bidang menggunakan kode zona yang seragam. Mencampur titik dari dua zona berbeda akan menggeser posisi batas hingga puluhan atau ratusan kilometer.</p>
+            </li>
+            <li>
+              <strong class="check-title">Perhatikan datum dan satuan input</strong>
+              <p>Gunakan titik (<span class="mono">.</span>) sebagai pemisah desimal, periksa urutan <span class="mono">X, Y</span> pada data UTM/TM-3° serta tanda negatif (<span class="mono">-</span>) untuk Lintang Selatan pada input WGS84 sebelum menyimpan bidang.</p>
+            </li>
+          </ul>
+          <div class="disclaimer-box">
+            <strong>Catatan hukum &amp; teknis:</strong> Hasil perhitungan luas dari digitasi citra satelit maupun GPS ponsel bersifat <strong>indikatif untuk perencanaan awal</strong> (estimasi kebutuhan lahan, sketsa kerja, atau pra-survei). Nilai tersebut <strong>bukan pengganti pengukuran kadastral resmi</strong> seperti Peta Bidang Tanah (PBT) atau Surat Ukur yang diterbitkan oleh BPN.
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bar Aksi Bawah Kompak & Tautan Silang -->
+    <div class="action-bar">
+      <a class="btn-primary" href="/">Kembali ke Kalkulator Utama</a>
+      <div class="action-links">
+        <a href="/panduan/zona-utm-tm3/">Zona UTM &amp; TM-3°</a>
+        <a href="/panduan/perbedaan-wgs84-utm-tm3/">WGS84 vs UTM vs TM-3°</a>
+        <a href="/panduan/konversi-koordinat-ke-dxf/">Konversi ke DXF</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>SurveyMap Pro — Panduan Hitung Luas Bidang Tanah</span>
+      <div class="footer-links">
+        <a href="/">Aplikasi Utama</a>
+        <a href="/panduan/zona-utm-tm3/">Zona UTM &amp; TM-3°</a>
+        <a href="/panduan/perbedaan-wgs84-utm-tm3/">WGS84 vs UTM vs TM-3°</a>
+        <a href="/panduan/konversi-koordinat-ke-dxf/">Konversi ke DXF</a>
+        <a href="/panduan/hitung-luas-bidang-tanah/">Hitung Luas</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
