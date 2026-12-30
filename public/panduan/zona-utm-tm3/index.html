@@ -107,8 +107,9 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Header */
+    /* Header (Full-Width Flat Hairline Bar) */
     .site-header {
+      width: 100%;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
       position: sticky;
@@ -117,9 +118,9 @@
     }
 
     .header-inner {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 12px 20px;
+      width: 100%;
+      min-height: 52px;
+      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -162,7 +163,7 @@
     .guide-nav a {
       color: var(--muted);
       font-weight: 500;
-      padding: 2px 0;
+      padding: 4px 0;
       border-bottom: 2px solid transparent;
       white-space: nowrap;
     }
@@ -182,11 +183,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 34px;
-      padding: 0 14px;
+      height: 32px;
+      padding: 0 12px;
       background: var(--text);
       color: #FFFFFF;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       border-radius: 4px;
       white-space: nowrap;
@@ -197,30 +198,23 @@
       text-decoration: none;
     }
 
-    /* Main Container */
+    /* Main Container (1280px Swiss Grid) */
     .container {
-      max-width: 1040px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 36px 20px 56px;
+      padding: 20px 24px 36px;
     }
 
-    .breadcrumb {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .breadcrumb a {
-      color: var(--muted);
-    }
-
-    .breadcrumb a:hover {
-      color: var(--navy);
+    .page-head {
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     h1 {
-      margin: 0 0 10px;
-      font-size: 28px;
+      margin: 0;
+      font-size: 22px;
       line-height: 1.25;
       font-weight: 700;
       letter-spacing: -0.02em;
@@ -228,15 +222,15 @@
     }
 
     .lead {
-      margin: 0 0 24px;
-      font-size: 15px;
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
       color: var(--muted);
-      max-width: 72ch;
     }
 
     h2 {
-      margin: 36px 0 12px;
-      font-size: 19px;
+      margin: 0 0 8px;
+      font-size: 15px;
       line-height: 1.3;
       font-weight: 700;
       color: var(--text);
@@ -244,17 +238,24 @@
       border-bottom: 1px solid var(--border);
     }
 
-    p {
-      margin: 0 0 14px;
+    .section-desc {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
     }
 
-    /* Map Section */
+    p {
+      margin: 0 0 12px;
+    }
+
+    /* Map Section (Full Container Width, Zero Shadow) */
     .map-block {
       border: 1px solid var(--border);
       border-radius: 4px;
       background: var(--bg);
       overflow: hidden;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .map-toolbar {
@@ -263,7 +264,7 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 10px 14px;
+      padding: 8px 12px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
@@ -283,9 +284,9 @@
       background: transparent;
       color: var(--muted);
       font-family: var(--font-sans);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 5px 11px;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -341,7 +342,7 @@
 
     #zone-map {
       width: 100%;
-      height: 440px;
+      height: 410px;
       background: var(--surface);
       z-index: 1;
     }
@@ -352,7 +353,7 @@
       font-size: 11px;
       font-weight: 600;
       color: var(--teal);
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(22, 140, 134, 0.4);
       border-radius: 2px;
       padding: 1px 4px;
@@ -366,7 +367,7 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--navy);
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid rgba(36, 91, 120, 0.4);
       border-radius: 2px;
       padding: 1px 5px;
@@ -390,7 +391,7 @@
     .click-info {
       border-top: 1px solid var(--border);
       background: var(--surface);
-      padding: 12px 14px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -408,7 +409,7 @@
     .info-item {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
     }
 
     .info-label {
@@ -434,113 +435,79 @@
     }
 
     .info-hint {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
     }
 
     .info-link {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--navy);
       white-space: nowrap;
       border: 1px solid var(--navy);
       background: var(--bg);
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 4px;
     }
 
     .info-link:hover {
-      background: var(--surface);
+      background: #EBF1F5;
       text-decoration: none;
     }
 
-    /* Parameter Comparison Grid */
-    .param-grid {
+    /* Two-Column Swiss Grid Below Map */
+    .content-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      margin: 16px 0 8px;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
     }
 
-    .param-panel {
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--navy);
-      background: var(--bg);
-      padding: 16px 18px;
+    .main-col {
+      min-width: 0;
     }
 
-    .param-panel.tm3-accent {
-      border-top-color: var(--teal);
-    }
-
-    .param-panel h3 {
-      margin: 0 0 10px;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .param-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      font-size: 13.5px;
-    }
-
-    .param-list li {
+    .side-col {
+      min-width: 0;
+      position: sticky;
+      top: 72px;
       display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 5px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .param-list li:last-child {
-      border-bottom: 0;
-    }
-
-    .param-key {
-      color: var(--muted);
-    }
-
-    .param-val {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-weight: 500;
-      color: var(--text);
-      text-align: right;
+      flex-direction: column;
+      gap: 16px;
     }
 
     /* Zone Table */
     .table-wrap {
       border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
       overflow-x: auto;
-      margin-top: 14px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
-      min-width: 720px;
+      font-size: 13px;
+      min-width: 640px;
     }
 
     thead th {
       background: var(--surface);
       color: var(--text);
       font-weight: 600;
-      font-size: 12.5px;
+      font-size: 12px;
       text-align: left;
-      padding: 10px 12px;
+      padding: 9px 10px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
 
     tbody td {
-      padding: 9px 12px;
+      padding: 8px 10px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
       color: var(--text);
+      line-height: 1.45;
     }
 
     tbody tr:last-child td {
@@ -573,48 +540,127 @@
       white-space: nowrap;
     }
 
-    /* Example & Note */
-    .example-box {
-      border-left: 3px solid var(--teal);
-      background: var(--surface);
-      padding: 14px 18px;
-      margin: 14px 0;
-      font-size: 14px;
+    /* Sidebar Flat Reference Blocks */
+    .side-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .example-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+    .param-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .example-item .lbl {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 2px;
+    .param-panel {
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--navy);
+      border-radius: 4px;
+      background: var(--bg);
+      padding: 12px 14px;
     }
 
-    .example-item .val {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 13px;
-      font-weight: 600;
+    .param-panel.tm3-accent {
+      border-top-color: var(--teal);
+    }
+
+    .param-panel h3 {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      font-weight: 700;
       color: var(--text);
     }
 
-    .note-box {
-      border-left: 3px solid var(--navy);
-      background: var(--bg);
-      border-top: 1px solid var(--border);
-      border-right: 1px solid var(--border);
+    .param-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 12.5px;
+    }
+
+    .param-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      margin: 14px 0 0;
+    }
+
+    .param-list li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .param-key {
+      color: var(--muted);
+    }
+
+    .param-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      color: var(--text);
+      text-align: right;
+    }
+
+    /* Example & Note */
+    .example-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: 4px;
+      background: var(--surface);
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .example-title {
+      margin: 0 0 6px;
       font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .example-list {
+      margin: 10px 0 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .example-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .example-row .lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .example-row .val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .note-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--navy);
+      border-radius: 4px;
+      background: var(--bg);
+      padding: 11px 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
       color: var(--text);
     }
 
@@ -622,17 +668,63 @@
       color: var(--navy);
     }
 
+    /* Compact App CTA Block */
+    .app-cta {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .app-cta-text {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .app-cta-text strong {
+      display: block;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 1px;
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 4px;
+      background: var(--text);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-cta:hover {
+      background: var(--navy);
+      text-decoration: none;
+    }
+
     /* Footer */
     .site-footer {
+      width: 100%;
       border-top: 1px solid var(--border);
       background: var(--surface);
-      padding: 18px 20px;
-      font-size: 12.5px;
+      padding: 14px 24px;
+      font-size: 12px;
       color: var(--muted);
     }
 
     .footer-inner {
-      max-width: 1040px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -656,33 +748,40 @@
     }
 
     /* Responsive */
-    @media (max-width: 768px) {
-      h1 {
-        font-size: 23px;
-      }
-
-      .param-grid {
+    @media (max-width: 1023px) {
+      .content-grid {
         grid-template-columns: 1fr;
+        gap: 24px;
       }
 
-      .example-grid {
-        grid-template-columns: 1fr;
-      }
-
-      #zone-map {
-        height: 340px;
+      .side-col {
+        position: static;
       }
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 768px) {
       .header-inner {
         padding: 10px 16px;
       }
 
       .container {
-        padding: 24px 16px 40px;
+        padding: 16px 16px 28px;
       }
 
+      h1 {
+        font-size: 20px;
+      }
+
+      #zone-map {
+        height: 340px;
+      }
+
+      .site-footer {
+        padding: 14px 16px;
+      }
+    }
+
+    @media (max-width: 540px) {
       .info-metrics {
         gap: 14px;
       }
@@ -705,16 +804,14 @@
   </header>
 
   <main class="container">
-    <div class="breadcrumb">
-      <a href="/">SurveyMap Pro</a> / Panduan / Zona UTM dan TM-3° BPN
+    <div class="page-head">
+      <h1>Peta &amp; Daftar Zona UTM dan TM-3° BPN Indonesia</h1>
+      <p class="lead">
+        Pembagian 16 zona TM-3° BPN (<span class="mono">46.2</span>–<span class="mono">54.1</span>) dan zona UTM (<span class="mono">46</span>–<span class="mono">54</span>) Indonesia. Klik peta untuk melihat zona dan kode EPSG.
+      </p>
     </div>
 
-    <h1>Peta &amp; Daftar Zona UTM dan TM-3° BPN Indonesia</h1>
-    <p class="lead">
-      Referensi pembagian 16 zona proyeksi TM-3° BPN (<span class="mono">46.2</span>–<span class="mono">54.1</span>) dan 9 kolom zona UTM (<span class="mono">46</span>–<span class="mono">54</span>) untuk wilayah Indonesia. Klik titik mana saja pada peta untuk melihat zona dan kode EPSG.
-    </p>
-
-    <!-- Interactive Leaflet Map -->
+    <!-- Interactive Leaflet Map (Full Width 1280px) -->
     <section class="map-block" aria-label="Peta interaktif zona UTM dan TM-3 Indonesia">
       <div class="map-toolbar">
         <div class="toggle-group" role="group" aria-label="Pilih mode grid zona">
@@ -739,213 +836,225 @@
       </div>
     </section>
 
-    <!-- Parameter Comparison -->
-    <h2>Parameter Proyeksi TM-3° dan UTM</h2>
-    <p>
-      Keduanya menggunakan proyeksi Transverse Mercator berbasis elipsoid WGS84. Perbedaan utamanya terletak pada lebar zona, faktor skala di meridian sentral, dan nilai pergeseran koordinat (False Easting / False Northing).
-    </p>
+    <!-- Bottom 2-Column Swiss Grid -->
+    <div class="content-grid">
+      <!-- Left Column: Complete 16 Zone Table -->
+      <section class="main-col" aria-label="Daftar lengkap 16 zona TM-3 dan UTM Indonesia">
+        <h2>Daftar Lengkap 16 Zona TM-3° Indonesia</h2>
+        <p class="section-desc">
+          Setiap kolom zona UTM (<span class="mono">6°</span>) dibagi menjadi dua sub-zona TM-3° (<span class="mono">.1</span> barat, <span class="mono">.2</span> timur) pada rentang <span class="mono">93° BT</span>–<span class="mono">141° BT</span>.
+        </p>
 
-    <div class="param-grid">
-      <div class="param-panel tm3-accent">
-        <h3>TM-3° BPN (DGN95 / WGS84)</h3>
-        <ul class="param-list">
-          <li><span class="param-key">Datum / Elipsoid</span><span class="param-val">DGN95 / WGS84</span></li>
-          <li><span class="param-key">Lebar Zona</span><span class="param-val">3° bujur</span></li>
-          <li><span class="param-key">Faktor Skala (k0)</span><span class="param-val">0,9999</span></li>
-          <li><span class="param-key">False Easting (X)</span><span class="param-val">200.000 m</span></li>
-          <li><span class="param-key">False Northing (Y)</span><span class="param-val">1.500.000 m</span></li>
-          <li><span class="param-key">Cakupan Indonesia</span><span class="param-val">16 zona (46.2–54.1)</span></li>
-        </ul>
-      </div>
-
-      <div class="param-panel">
-        <h3>UTM (Universal Transverse Mercator)</h3>
-        <ul class="param-list">
-          <li><span class="param-key">Datum / Elipsoid</span><span class="param-val">WGS84</span></li>
-          <li><span class="param-key">Lebar Zona</span><span class="param-val">6° bujur</span></li>
-          <li><span class="param-key">Faktor Skala (k0)</span><span class="param-val">0,9996</span></li>
-          <li><span class="param-key">False Easting (E)</span><span class="param-val">500.000 m</span></li>
-          <li><span class="param-key">False Northing (N)</span><span class="param-val">0 m (U) / 10.000.000 m (S)</span></li>
-          <li><span class="param-key">Cakupan Indonesia</span><span class="param-val">Zona 46–54 (N &amp; S)</span></li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- Complete 16 Zone Table -->
-    <h2>Daftar Lengkap 16 Zona TM-3° Indonesia</h2>
-    <p>
-      Setiap kolom zona UTM selebar <span class="mono">6°</span> dibagi menjadi dua sub-zona TM-3°: akhiran <span class="mono">.1</span> untuk paruh barat dan <span class="mono">.2</span> untuk paruh timur. Di Indonesia, zona yang dipakai berada pada rentang <span class="mono">93° BT</span> hingga <span class="mono">141° BT</span>.
-    </p>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Zona TM-3°</th>
-            <th>Zona UTM</th>
-            <th>EPSG</th>
-            <th>Batas Bujur</th>
-            <th>Meridian Sentral</th>
-            <th>Wilayah</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="col-tm3">46.2</td>
-            <td class="col-utm">46</td>
-            <td class="col-mono">EPSG:23830</td>
-            <td class="col-mono">93° BT – 96° BT</td>
-            <td class="col-mono">94,5° BT</td>
-            <td>Aceh barat, Sabang, Simeulue</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">47.1</td>
-            <td class="col-utm">47</td>
-            <td class="col-mono">EPSG:23831</td>
-            <td class="col-mono">96° BT – 99° BT</td>
-            <td class="col-mono">97,5° BT</td>
-            <td>Aceh timur, Sumatra Utara barat, Nias</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">47.2</td>
-            <td class="col-utm">47</td>
-            <td class="col-mono">EPSG:23832</td>
-            <td class="col-mono">99° BT – 102° BT</td>
-            <td class="col-mono">100,5° BT</td>
-            <td>Sumatra Utara timur, Sumatra Barat, Riau, Kepri barat</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">48.1</td>
-            <td class="col-utm">48</td>
-            <td class="col-mono">EPSG:23833</td>
-            <td class="col-mono">102° BT – 105° BT</td>
-            <td class="col-mono">103,5° BT</td>
-            <td>Jambi, Bengkulu, Sumatra Selatan, Lampung barat, Kepri timur</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">48.2</td>
-            <td class="col-utm">48</td>
-            <td class="col-mono">EPSG:23834</td>
-            <td class="col-mono">105° BT – 108° BT</td>
-            <td class="col-mono">106,5° BT</td>
-            <td>Lampung timur, Bangka Belitung, Banten, DKI Jakarta, Jawa Barat barat</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">49.1</td>
-            <td class="col-utm">49</td>
-            <td class="col-mono">EPSG:23835</td>
-            <td class="col-mono">108° BT – 111° BT</td>
-            <td class="col-mono">109,5° BT</td>
-            <td>Jawa Barat timur, Jawa Tengah, DI Yogyakarta, Kalimantan Barat barat</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">49.2</td>
-            <td class="col-utm">49</td>
-            <td class="col-mono">EPSG:23836</td>
-            <td class="col-mono">111° BT – 114° BT</td>
-            <td class="col-mono">112,5° BT</td>
-            <td>Jawa Timur barat, Madura barat, Kalimantan Barat timur, Kalimantan Tengah barat</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">50.1</td>
-            <td class="col-utm">50</td>
-            <td class="col-mono">EPSG:23837</td>
-            <td class="col-mono">114° BT – 117° BT</td>
-            <td class="col-mono">115,5° BT</td>
-            <td>Jawa Timur timur, Bali, Kalimantan Selatan, Kalimantan Tengah timur, Kalimantan Timur barat</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">50.2</td>
-            <td class="col-utm">50</td>
-            <td class="col-mono">EPSG:23838</td>
-            <td class="col-mono">117° BT – 120° BT</td>
-            <td class="col-mono">118,5° BT</td>
-            <td>NTB, Kalimantan Timur timur, Kalimantan Utara, Sulawesi Barat, Sulawesi Selatan barat</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">51.1</td>
-            <td class="col-utm">51</td>
-            <td class="col-mono">EPSG:23839</td>
-            <td class="col-mono">120° BT – 123° BT</td>
-            <td class="col-mono">121,5° BT</td>
-            <td>NTT barat, Sulawesi Selatan timur, Sulawesi Tengah, Sulawesi Tenggara, Gorontalo</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">51.2</td>
-            <td class="col-utm">51</td>
-            <td class="col-mono">EPSG:23840</td>
-            <td class="col-mono">123° BT – 126° BT</td>
-            <td class="col-mono">124,5° BT</td>
-            <td>NTT timur, Sulawesi Utara, Maluku Utara barat</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">52.1</td>
-            <td class="col-utm">52</td>
-            <td class="col-mono">EPSG:23841</td>
-            <td class="col-mono">126° BT – 129° BT</td>
-            <td class="col-mono">127,5° BT</td>
-            <td>Maluku Utara, Maluku barat</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">52.2</td>
-            <td class="col-utm">52</td>
-            <td class="col-mono">EPSG:23842</td>
-            <td class="col-mono">129° BT – 132° BT</td>
-            <td class="col-mono">130,5° BT</td>
-            <td>Maluku tengah/timur, Papua Barat Daya barat</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">53.1</td>
-            <td class="col-utm">53</td>
-            <td class="col-mono">EPSG:23843</td>
-            <td class="col-mono">132° BT – 135° BT</td>
-            <td class="col-mono">133,5° BT</td>
-            <td>Papua Barat, Papua Barat Daya, Maluku tenggara</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">53.2</td>
-            <td class="col-utm">53</td>
-            <td class="col-mono">EPSG:23844</td>
-            <td class="col-mono">135° BT – 138° BT</td>
-            <td class="col-mono">136,5° BT</td>
-            <td>Papua Tengah, Papua barat</td>
-          </tr>
-          <tr>
-            <td class="col-tm3">54.1</td>
-            <td class="col-utm">54</td>
-            <td class="col-mono">EPSG:23845</td>
-            <td class="col-mono">138° BT – 141° BT</td>
-            <td class="col-mono">139,5° BT</td>
-            <td>Papua timur, Papua Pegunungan, Papua Selatan</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Worked Example & Boundary Caution -->
-    <h2>Contoh Titik: Tugu Yogyakarta</h2>
-    <div class="example-box">
-      <p style="margin: 0;">
-        Titik Tugu Yogyakarta berada di bujur <span class="mono">110,367085° BT</span> (rentang <span class="mono">108°–111° BT</span>) dan lintang <span class="mono">-7,782921°</span> (belahan selatan Khatulistiwa).
-      </p>
-      <div class="example-grid">
-        <div class="example-item">
-          <span class="lbl">WGS84 Desimal</span>
-          <span class="val">-7.782921, 110.367085</span>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Zona TM-3°</th>
+                <th>Zona UTM</th>
+                <th>EPSG</th>
+                <th>Batas Bujur</th>
+                <th>Meridian Sentral</th>
+                <th>Wilayah</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-tm3">46.2</td>
+                <td class="col-utm">46</td>
+                <td class="col-mono">EPSG:23830</td>
+                <td class="col-mono">93° BT – 96° BT</td>
+                <td class="col-mono">94,5° BT</td>
+                <td>Aceh barat, Sabang, Simeulue</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">47.1</td>
+                <td class="col-utm">47</td>
+                <td class="col-mono">EPSG:23831</td>
+                <td class="col-mono">96° BT – 99° BT</td>
+                <td class="col-mono">97,5° BT</td>
+                <td>Aceh timur, Sumatra Utara barat, Nias</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">47.2</td>
+                <td class="col-utm">47</td>
+                <td class="col-mono">EPSG:23832</td>
+                <td class="col-mono">99° BT – 102° BT</td>
+                <td class="col-mono">100,5° BT</td>
+                <td>Sumatra Utara timur, Sumatra Barat, Riau, Kepri barat</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">48.1</td>
+                <td class="col-utm">48</td>
+                <td class="col-mono">EPSG:23833</td>
+                <td class="col-mono">102° BT – 105° BT</td>
+                <td class="col-mono">103,5° BT</td>
+                <td>Jambi, Bengkulu, Sumatra Selatan, Lampung barat, Kepri timur</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">48.2</td>
+                <td class="col-utm">48</td>
+                <td class="col-mono">EPSG:23834</td>
+                <td class="col-mono">105° BT – 108° BT</td>
+                <td class="col-mono">106,5° BT</td>
+                <td>Lampung timur, Bangka Belitung, Banten, DKI Jakarta, Jawa Barat barat</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">49.1</td>
+                <td class="col-utm">49</td>
+                <td class="col-mono">EPSG:23835</td>
+                <td class="col-mono">108° BT – 111° BT</td>
+                <td class="col-mono">109,5° BT</td>
+                <td>Jawa Barat timur, Jawa Tengah, DI Yogyakarta, Kalimantan Barat barat</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">49.2</td>
+                <td class="col-utm">49</td>
+                <td class="col-mono">EPSG:23836</td>
+                <td class="col-mono">111° BT – 114° BT</td>
+                <td class="col-mono">112,5° BT</td>
+                <td>Jawa Timur barat, Madura barat, Kalimantan Barat timur, Kalimantan Tengah barat</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">50.1</td>
+                <td class="col-utm">50</td>
+                <td class="col-mono">EPSG:23837</td>
+                <td class="col-mono">114° BT – 117° BT</td>
+                <td class="col-mono">115,5° BT</td>
+                <td>Jawa Timur timur, Bali, Kalimantan Selatan, Kalimantan Tengah timur, Kalimantan Timur barat</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">50.2</td>
+                <td class="col-utm">50</td>
+                <td class="col-mono">EPSG:23838</td>
+                <td class="col-mono">117° BT – 120° BT</td>
+                <td class="col-mono">118,5° BT</td>
+                <td>NTB, Kalimantan Timur timur, Kalimantan Utara, Sulawesi Barat, Sulawesi Selatan barat</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">51.1</td>
+                <td class="col-utm">51</td>
+                <td class="col-mono">EPSG:23839</td>
+                <td class="col-mono">120° BT – 123° BT</td>
+                <td class="col-mono">121,5° BT</td>
+                <td>NTT barat, Sulawesi Selatan timur, Sulawesi Tengah, Sulawesi Tenggara, Gorontalo</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">51.2</td>
+                <td class="col-utm">51</td>
+                <td class="col-mono">EPSG:23840</td>
+                <td class="col-mono">123° BT – 126° BT</td>
+                <td class="col-mono">124,5° BT</td>
+                <td>NTT timur, Sulawesi Utara, Maluku Utara barat</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">52.1</td>
+                <td class="col-utm">52</td>
+                <td class="col-mono">EPSG:23841</td>
+                <td class="col-mono">126° BT – 129° BT</td>
+                <td class="col-mono">127,5° BT</td>
+                <td>Maluku Utara, Maluku barat</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">52.2</td>
+                <td class="col-utm">52</td>
+                <td class="col-mono">EPSG:23842</td>
+                <td class="col-mono">129° BT – 132° BT</td>
+                <td class="col-mono">130,5° BT</td>
+                <td>Maluku tengah/timur, Papua Barat Daya barat</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">53.1</td>
+                <td class="col-utm">53</td>
+                <td class="col-mono">EPSG:23843</td>
+                <td class="col-mono">132° BT – 135° BT</td>
+                <td class="col-mono">133,5° BT</td>
+                <td>Papua Barat, Papua Barat Daya, Maluku tenggara</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">53.2</td>
+                <td class="col-utm">53</td>
+                <td class="col-mono">EPSG:23844</td>
+                <td class="col-mono">135° BT – 138° BT</td>
+                <td class="col-mono">136,5° BT</td>
+                <td>Papua Tengah, Papua barat</td>
+              </tr>
+              <tr>
+                <td class="col-tm3">54.1</td>
+                <td class="col-utm">54</td>
+                <td class="col-mono">EPSG:23845</td>
+                <td class="col-mono">138° BT – 141° BT</td>
+                <td class="col-mono">139,5° BT</td>
+                <td>Papua timur, Papua Pegunungan, Papua Selatan</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div class="example-item">
-          <span class="lbl">Zona UTM / TM-3°</span>
-          <span class="val">49S &nbsp;/&nbsp; 49.1 (EPSG:23835)</span>
-        </div>
-        <div class="example-item">
-          <span class="lbl">Koordinat TM-3° 49.1</span>
-          <span class="val">X = 295634.1579 m<br />Y = 639344.2492 m</span>
-        </div>
-      </div>
-    </div>
+      </section>
 
-    <div class="note-box">
-      <strong>Catatan titik dekat garis batas bujur:</strong> Untuk objek ukur atau bidang tanah yang berada dekat batas antar zona (<span class="mono">96°</span>, <span class="mono">99°</span>, <span class="mono">102°</span>, <span class="mono">105°</span>, <span class="mono">108°</span>, <span class="mono">111°</span>, <span class="mono">114°</span>, <span class="mono">117°</span>, <span class="mono">120°</span>, dst.), pastikan seluruh titik batas diproyeksikan ke satu zona yang sama sesuai acuan peta pendaftaran setempat (misalnya pada penguncian zona manual di aplikasi) agar posisi tidak meloncat lintas zona.
+      <!-- Right Column: Sticky Reference Sidebar -->
+      <aside class="side-col" aria-label="Parameter proyeksi dan contoh titik">
+        <div class="side-section">
+          <h2>Parameter Proyeksi TM-3° &amp; UTM</h2>
+          <div class="param-stack">
+            <div class="param-panel tm3-accent">
+              <h3>TM-3° BPN (DGN95 / WGS84)</h3>
+              <ul class="param-list">
+                <li><span class="param-key">Datum / Elipsoid</span><span class="param-val">DGN95 / WGS84</span></li>
+                <li><span class="param-key">Lebar Zona</span><span class="param-val">3° bujur</span></li>
+                <li><span class="param-key">Faktor Skala (k0)</span><span class="param-val">0,9999</span></li>
+                <li><span class="param-key">False Easting (X)</span><span class="param-val">200.000 m</span></li>
+                <li><span class="param-key">False Northing (Y)</span><span class="param-val">1.500.000 m</span></li>
+                <li><span class="param-key">Cakupan</span><span class="param-val">16 zona (46.2–54.1)</span></li>
+              </ul>
+            </div>
+
+            <div class="param-panel">
+              <h3>UTM (Universal Transverse Mercator)</h3>
+              <ul class="param-list">
+                <li><span class="param-key">Datum / Elipsoid</span><span class="param-val">WGS84</span></li>
+                <li><span class="param-key">Lebar Zona</span><span class="param-val">6° bujur</span></li>
+                <li><span class="param-key">Faktor Skala (k0)</span><span class="param-val">0,9996</span></li>
+                <li><span class="param-key">False Easting (E)</span><span class="param-val">500.000 m</span></li>
+                <li><span class="param-key">False Northing (N)</span><span class="param-val">0 m (U) / 10.000.000 m (S)</span></li>
+                <li><span class="param-key">Cakupan</span><span class="param-val">Zona 46–54 (N &amp; S)</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="example-box">
+          <div class="example-title">Contoh Titik: Tugu Yogyakarta</div>
+          <p style="margin: 0; color: var(--muted);">
+            Bujur <span class="mono">110,367085° BT</span> (<span class="mono">108°–111° BT</span>), lintang <span class="mono">-7,782921°</span> (belahan selatan Khatulistiwa).
+          </p>
+          <div class="example-list">
+            <div class="example-row">
+              <span class="lbl">WGS84 Desimal</span>
+              <span class="val">-7.782921, 110.367085</span>
+            </div>
+            <div class="example-row">
+              <span class="lbl">Zona UTM / TM-3°</span>
+              <span class="val">49S / 49.1 (EPSG:23835)</span>
+            </div>
+            <div class="example-row">
+              <span class="lbl">Koordinat TM-3° 49.1</span>
+              <span class="val">X = 295634.1579 m<br />Y = 639344.2492 m</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>Catatan batas zona:</strong> Untuk bidang tanah dekat garis batas bujur (<span class="mono">96°</span>, <span class="mono">99°</span>, <span class="mono">102°</span>, <span class="mono">105°</span>, <span class="mono">108°</span>, <span class="mono">111°</span>, <span class="mono">114°</span>, <span class="mono">117°</span>, <span class="mono">120°</span>, dst.), kunci seluruh titik batas ke satu zona sesuai peta pendaftaran setempat agar posisi tidak meloncat lintas zona.
+        </div>
+
+        <div class="app-cta">
+          <div class="app-cta-text">
+            <strong>Hitung koordinat langsung</strong>
+            Konversi WGS84, DMS, UTM, dan TM-3° lokal di perangkat.
+          </div>
+          <a class="btn-cta" href="/">Buka Konverter TM-3°</a>
+        </div>
+      </aside>
     </div>
   </main>
 

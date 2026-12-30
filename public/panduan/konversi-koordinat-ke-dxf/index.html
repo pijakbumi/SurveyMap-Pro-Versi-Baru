@@ -99,8 +99,9 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Header */
+    /* Header (Full-Width Flat Hairline Bar) */
     .site-header {
+      width: 100%;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
       position: sticky;
@@ -109,9 +110,9 @@
     }
 
     .header-inner {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 12px 20px;
+      width: 100%;
+      min-height: 52px;
+      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -154,7 +155,7 @@
     .guide-nav a {
       color: var(--muted);
       font-weight: 500;
-      padding: 2px 0;
+      padding: 4px 0;
       border-bottom: 2px solid transparent;
       white-space: nowrap;
     }
@@ -174,11 +175,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 34px;
-      padding: 0 14px;
+      height: 32px;
+      padding: 0 12px;
       background: var(--text);
       color: #FFFFFF;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       border-radius: 4px;
       white-space: nowrap;
@@ -189,30 +190,23 @@
       text-decoration: none;
     }
 
-    /* Main Container */
+    /* Main Container (1280px Swiss Grid) */
     .container {
-      max-width: 1040px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 36px 20px 56px;
+      padding: 20px 24px 36px;
     }
 
-    .breadcrumb {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .breadcrumb a {
-      color: var(--muted);
-    }
-
-    .breadcrumb a:hover {
-      color: var(--navy);
+    .page-head {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     h1 {
-      margin: 0 0 10px;
-      font-size: 28px;
+      margin: 0;
+      font-size: 22px;
       line-height: 1.25;
       font-weight: 700;
       letter-spacing: -0.02em;
@@ -220,15 +214,15 @@
     }
 
     .lead {
-      margin: 0 0 28px;
-      font-size: 15px;
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
       color: var(--muted);
-      max-width: 72ch;
     }
 
     h2 {
-      margin: 34px 0 12px;
-      font-size: 19px;
+      margin: 0 0 10px;
+      font-size: 15px;
       line-height: 1.3;
       font-weight: 700;
       color: var(--text);
@@ -236,22 +230,48 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .section-desc {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
     p {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
+    }
+
+    /* 2-Column Main Grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .col-left {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .col-right {
+      min-width: 0;
     }
 
     /* Format Code Blocks */
-    .format-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 14px;
+    .format-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .format-panel {
       border: 1px solid var(--border);
+      border-radius: 4px;
       background: var(--bg);
-      padding: 14px 16px;
+      padding: 12px 14px;
     }
 
     .format-header {
@@ -264,7 +284,7 @@
     }
 
     .format-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--text);
     }
@@ -282,38 +302,40 @@
 
     pre.code-block {
       margin: 0;
-      padding: 12px 14px;
+      padding: 10px 12px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 3px;
+      border-radius: 4px;
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 12.5px;
-      line-height: 1.65;
+      font-size: 12px;
+      line-height: 1.6;
       color: var(--text);
       overflow-x: auto;
     }
 
     .format-note {
       margin: 8px 0 0;
-      font-size: 12.5px;
+      font-size: 12px;
+      line-height: 1.45;
       color: var(--muted);
     }
 
     /* Step List */
     .step-list {
-      margin: 14px 0 0;
+      margin: 0;
       padding: 0;
       list-style: none;
       border: 1px solid var(--border);
+      border-radius: 4px;
       background: var(--bg);
     }
 
     .step-list li {
-      padding: 14px 18px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       display: grid;
-      grid-template-columns: 30px 1fr;
+      grid-template-columns: 24px 1fr;
       gap: 12px;
       align-items: start;
     }
@@ -324,12 +346,13 @@
 
     .step-num {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--navy);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 3px;
+      border-radius: 4px;
       width: 24px;
       height: 24px;
       display: inline-flex;
@@ -340,55 +363,66 @@
 
     .step-title {
       display: block;
-      font-size: 14px;
+      font-size: 13.5px;
+      line-height: 1.4;
       color: var(--text);
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     .step-body p {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 13px;
+      line-height: 1.55;
       color: var(--muted);
+    }
+
+    .step-body p strong {
+      display: inline;
     }
 
     code.inline {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 12.5px;
+      font-size: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 3px;
+      border-radius: 4px;
       padding: 1px 5px;
       color: var(--text);
     }
 
     kbd {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       background: var(--bg);
-      border: 1px solid #CBD6DE;
-      border-bottom-width: 2px;
-      border-radius: 3px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
       padding: 1px 6px;
       color: var(--text);
     }
 
     /* AutoCAD Note */
     .note-box {
-      border-left: 3px solid var(--navy);
-      border-top: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      padding: 16px 18px;
-      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      padding: 12px 14px;
+    }
+
+    .note-lead {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
     }
 
     .note-box ul {
-      margin: 8px 0 0;
+      margin: 0;
       padding-left: 18px;
-      font-size: 14px;
+      font-size: 13px;
+      line-height: 1.55;
       color: var(--text);
     }
 
@@ -400,48 +434,48 @@
       margin-bottom: 0;
     }
 
-    /* CTA Bar */
-    .cta-bar {
-      margin-top: 34px;
-      padding: 18px 20px;
+    .note-box p strong,
+    .note-box li strong {
+      display: inline;
+    }
+
+    /* Compact Single-Row Action Bar */
+    .action-bar {
+      margin-top: 24px;
+      padding: 12px 16px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--teal);
+      border-radius: 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
-    .cta-text strong {
-      display: block;
-      font-size: 15px;
-      color: var(--text);
-      margin-bottom: 2px;
-    }
-
-    .cta-text span {
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-
-    .cta-actions {
+    .action-links {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 16px;
       flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .action-links a {
+      color: var(--navy);
+      white-space: nowrap;
     }
 
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 38px;
-      padding: 0 16px;
+      height: 34px;
+      padding: 0 14px;
       background: var(--text);
       color: #FFFFFF;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       border-radius: 4px;
       white-space: nowrap;
@@ -452,37 +486,18 @@
       text-decoration: none;
     }
 
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 38px;
-      padding: 0 14px;
-      background: var(--bg);
-      color: var(--navy);
-      border: 1px solid var(--navy);
-      font-size: 13.5px;
-      font-weight: 600;
-      border-radius: 4px;
-      white-space: nowrap;
-    }
-
-    .btn-secondary:hover {
-      background: #EBF1F5;
-      text-decoration: none;
-    }
-
     /* Footer */
     .site-footer {
+      width: 100%;
       border-top: 1px solid var(--border);
       background: var(--surface);
-      padding: 18px 20px;
-      font-size: 12.5px;
+      padding: 14px 24px;
+      font-size: 12px;
       color: var(--muted);
     }
 
     .footer-inner {
-      max-width: 1040px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -506,23 +521,28 @@
     }
 
     /* Responsive */
-    @media (max-width: 768px) {
-      h1 {
-        font-size: 23px;
-      }
-
-      .format-grid {
+    @media (max-width: 1023px) {
+      .content-grid {
         grid-template-columns: 1fr;
+        gap: 24px;
       }
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 768px) {
       .header-inner {
         padding: 10px 16px;
       }
 
       .container {
-        padding: 24px 16px 40px;
+        padding: 16px 16px 28px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+
+      .site-footer {
+        padding: 14px 16px;
       }
     }
   </style>
@@ -543,117 +563,120 @@
   </header>
 
   <main class="container">
-    <div class="breadcrumb">
-      <a href="/">SurveyMap Pro</a> / Panduan / Konversi Koordinat CSV/Excel ke DXF
+    <div class="page-head">
+      <h1>Konversi Koordinat CSV/Excel ke DXF AutoCAD</h1>
+      <p class="lead">
+        Panduan format input dan lima langkah mengubah daftar titik koordinat WGS84, UTM, atau <span style="white-space: nowrap;">TM-3°</span> menjadi file <span class="mono">.dxf</span> yang siap dibuka di AutoCAD maupun QGIS.
+      </p>
     </div>
 
-    <h1>Konversi Koordinat CSV/Excel ke DXF AutoCAD</h1>
-    <p class="lead">
-      Panduan format input dan lima langkah mengubah daftar titik koordinat WGS84, UTM, atau TM-3° menjadi file <span class="mono">.dxf</span> yang siap dibuka di AutoCAD maupun QGIS.
-    </p>
+    <div class="content-grid">
+      <!-- Kolom Kiri: Format Input CSV + Catatan AutoCAD -->
+      <div class="col-left">
+        <section>
+          <h2>Format Input Koordinat</h2>
+          <p class="section-desc">
+            Siapkan data dengan aturan <strong>satu titik per baris</strong> dan kolom dipisahkan koma (<span class="mono">,</span>). Gunakan titik (<span class="mono">.</span>) sebagai pemisah desimal serta tanda minus (<span class="mono">-</span>) untuk Lintang Selatan.
+          </p>
 
-    <!-- Format Input -->
-    <h2>Format Input Koordinat</h2>
-    <p>
-      Siapkan data dengan aturan <strong>satu titik per baris</strong> dan kolom dipisahkan koma (<span class="mono">,</span>). Gunakan titik (<span class="mono">.</span>) sebagai pemisah desimal serta tanda minus (<span class="mono">-</span>) untuk Lintang Selatan.
-    </p>
-
-    <div class="format-grid">
-      <div class="format-panel">
-        <div class="format-header">
-          <span class="format-title">WGS84 Desimal (DD)</span>
-          <span class="format-pattern">Nama,Lintang,Bujur</span>
-        </div>
-        <pre class="code-block">Titik_1,-7.782921,110.367085
+          <div class="format-stack">
+            <div class="format-panel">
+              <div class="format-header">
+                <span class="format-title">WGS84 Desimal (DD)</span>
+                <span class="format-pattern">Nama,Lintang,Bujur</span>
+              </div>
+              <pre class="code-block">Titik_1,-7.782921,110.367085
 Titik_2,-7.783150,110.367420
 Titik_3,-7.782710,110.367610</pre>
-        <p class="format-note">
-          Urutan mengikuti format Google Maps: Lintang (<span class="mono">Lat</span>) lalu Bujur (<span class="mono">Lon</span>).
-        </p>
-      </div>
+              <p class="format-note">
+                Urutan mengikuti format Google Maps: Lintang (<span class="mono">Lat</span>) lalu Bujur (<span class="mono">Lon</span>).
+              </p>
+            </div>
 
-      <div class="format-panel utm-panel">
-        <div class="format-header">
-          <span class="format-title">UTM / TM-3° BPN</span>
-          <span class="format-pattern">Nama,X,Y</span>
-        </div>
-        <pre class="code-block"># Contoh TM-3° Zona 49.1
+            <div class="format-panel utm-panel">
+              <div class="format-header">
+                <span class="format-title">UTM / TM-3° BPN</span>
+                <span class="format-pattern">Nama,X,Y</span>
+              </div>
+              <pre class="code-block"># Contoh TM-3° Zona 49.1
 Titik_1,295634.1579,639344.2492
 
 # Contoh UTM Zona 49S
 Titik_1,430215.5081,9139648.2460</pre>
-        <p class="format-note">
-          Urutan sumbu kartesian: Easting / <span class="mono">X</span> terlebih dahulu, lalu Northing / <span class="mono">Y</span>.
-        </p>
+              <p class="format-note">
+                Urutan sumbu kartesian: Easting / <span class="mono">X</span> terlebih dahulu, lalu Northing / <span class="mono">Y</span>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Catatan Saat Membuka File DXF di AutoCAD</h2>
+          <div class="note-box">
+            <p class="note-lead">
+              Layar AutoCAD tampak kosong setelah file dibuka? Lakukan dua hal berikut:
+            </p>
+            <ul>
+              <li>
+                Ketik perintah <code class="inline">UNITS</code>, lalu pastikan <em>Insertion scale</em> diatur ke <strong>Meters</strong> agar skala gambar sesuai dengan satuan proyeksi UTM / TM-3°.
+              </li>
+              <li>
+                Tekan <kbd>Z</kbd> → <kbd>Enter</kbd> → <kbd>E</kbd> → <kbd>Enter</kbd> (<em>Zoom Extents</em>) untuk mengarahkan tampilan layar langsung ke posisi koordinat titik yang jauh dari titik asal <span class="mono">(0, 0)</span>.
+              </li>
+            </ul>
+          </div>
+        </section>
       </div>
+
+      <!-- Kolom Kanan: 5 Langkah Ekspor -->
+      <section class="col-right">
+        <h2>5 Langkah Ekspor ke DXF di SurveyMap Pro</h2>
+        <ol class="step-list">
+          <li>
+            <span class="step-num">1</span>
+            <div class="step-body">
+              <strong class="step-title">Buka SurveyMap Pro dan pilih tab <code class="inline">Batch</code></strong>
+              <p>Akses <a href="https://surveymappro.web.id/">surveymappro.web.id</a> pada peramban, lalu pindah ke tab <code class="inline">Batch</code> di menu mode konversi.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div class="step-body">
+              <strong class="step-title">Pilih sistem proyeksi input</strong>
+              <p>Tentukan format data sumber yang akan dimasukkan (<strong>WGS84 Desimal</strong>, <strong>UTM</strong> beserta zona/hemisfer, atau <strong>TM-3°</strong> beserta sub-zona).</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div class="step-body">
+              <strong class="step-title">Tempel koordinat atau unggah berkas <code class="inline">.csv</code> / <code class="inline">.txt</code></strong>
+              <p>Salin baris titik langsung dari Excel/Notepad ke kotak input, atau unggah file <code class="inline">.csv</code> / <code class="inline">.txt</code>. Anda juga dapat mengunduh <code class="inline">Template CSV</code> yang tersedia sebagai acuan kolom.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">4</span>
+            <div class="step-body">
+              <strong class="step-title">Klik <code class="inline">Proses Batch</code> dan periksa hasilnya</strong>
+              <p>Tinjau tabel hasil konversi lima kolom. Jika perlu memverifikasi posisi atau mendeteksi titik yang melompat jauh, aktifkan tombol <code class="inline">Tampilkan Peta</code> untuk melihat sebaran titik.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">5</span>
+            <div class="step-body">
+              <strong class="step-title">Klik <code class="inline">DXF</code> untuk mengunduh</strong>
+              <p>Simpan file <code class="inline">.dxf</code> ke perangkat. File dapat langsung dibuka di AutoCAD, Civil 3D, maupun diimpor sebagai layer vektor di QGIS.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
     </div>
 
-    <!-- 5 Steps -->
-    <h2>5 Langkah Ekspor ke DXF di SurveyMap Pro</h2>
-    <ol class="step-list">
-      <li>
-        <span class="step-num">1</span>
-        <div class="step-body">
-          <strong class="step-title">Buka SurveyMap Pro dan pilih tab <code class="inline">Batch</code></strong>
-          <p>Akses <a href="https://surveymappro.web.id/">surveymappro.web.id</a> pada peramban, lalu pindah ke tab <code class="inline">Batch</code> di menu mode konversi.</p>
-        </div>
-      </li>
-      <li>
-        <span class="step-num">2</span>
-        <div class="step-body">
-          <strong class="step-title">Pilih sistem proyeksi input</strong>
-          <p>Tentukan format data sumber yang akan dimasukkan (<strong>WGS84 Desimal</strong>, <strong>UTM</strong> beserta zona/hemisfer, atau <strong>TM-3°</strong> beserta sub-zona).</p>
-        </div>
-      </li>
-      <li>
-        <span class="step-num">3</span>
-        <div class="step-body">
-          <strong class="step-title">Tempel koordinat atau unggah berkas <code class="inline">.csv</code> / <code class="inline">.txt</code></strong>
-          <p>Salin baris titik langsung dari Excel/Notepad ke kotak input, atau unggah file <code class="inline">.csv</code> / <code class="inline">.txt</code>. Anda juga dapat mengunduh <code class="inline">Template CSV</code> yang tersedia sebagai acuan kolom.</p>
-        </div>
-      </li>
-      <li>
-        <span class="step-num">4</span>
-        <div class="step-body">
-          <strong class="step-title">Klik <code class="inline">Proses Batch</code> dan periksa hasilnya</strong>
-          <p>Tinjau tabel hasil konversi lima kolom. Jika perlu memverifikasi posisi atau mendeteksi titik yang melompat jauh, aktifkan tombol <code class="inline">Tampilkan Peta</code> untuk melihat sebaran titik.</p>
-        </div>
-      </li>
-      <li>
-        <span class="step-num">5</span>
-        <div class="step-body">
-          <strong class="step-title">Klik <code class="inline">DXF</code> untuk mengunduh</strong>
-          <p>Simpan file <code class="inline">.dxf</code> ke perangkat. File dapat langsung dibuka di AutoCAD, Civil 3D, maupun diimpor sebagai layer vektor di QGIS.</p>
-        </div>
-      </li>
-    </ol>
-
-    <!-- AutoCAD Note -->
-    <h2>Catatan Saat Membuka File DXF di AutoCAD</h2>
-    <div class="note-box">
-      <p style="margin: 0; font-size: 14px; font-weight: 600; color: #142B3B;">
-        Layar AutoCAD tampak kosong setelah file dibuka? Lakukan dua hal berikut:
-      </p>
-      <ul>
-        <li>
-          Ketik perintah <code class="inline">UNITS</code>, lalu pastikan <em>Insertion scale</em> diatur ke <strong>Meters</strong> agar skala gambar sesuai dengan satuan proyeksi UTM / TM-3°.
-        </li>
-        <li>
-          Tekan <kbd>Z</kbd> → <kbd>Enter</kbd> → <kbd>E</kbd> → <kbd>Enter</kbd> (<em>Zoom Extents</em>) untuk mengarahkan tampilan layar langsung ke posisi koordinat titik yang jauh dari titik asal <span class="mono">(0, 0)</span>.
-        </li>
-      </ul>
-    </div>
-
-    <!-- CTA -->
-    <div class="cta-bar">
-      <div class="cta-text">
-        <strong>Siap memproses daftar koordinat menjadi DXF?</strong>
-        <span>Seluruh proses pembacaan CSV/Excel dan pembuatan file DXF berjalan lokal di perangkat Anda.</span>
-      </div>
-      <div class="cta-actions">
-        <a class="btn-primary" href="/">Buka Konverter Batch ke DXF</a>
-        <a class="btn-secondary" href="/panduan/zona-utm-tm3/">Zona UTM &amp; TM-3°</a>
-        <a class="btn-secondary" href="/panduan/perbedaan-wgs84-utm-tm3/">WGS84 vs UTM vs TM-3°</a>
+    <!-- Bar Aksi Bawah Kompak -->
+    <div class="action-bar">
+      <a class="btn-primary" href="/">Buka Konverter Batch ke DXF</a>
+      <div class="action-links">
+        <a href="/panduan/zona-utm-tm3/">Zona UTM &amp; TM-3°</a>
+        <a href="/panduan/perbedaan-wgs84-utm-tm3/">WGS84 vs UTM vs TM-3°</a>
       </div>
     </div>
   </main>

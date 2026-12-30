@@ -99,8 +99,9 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Header */
+    /* Header (Full-Width Flat Hairline Bar) */
     .site-header {
+      width: 100%;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
       position: sticky;
@@ -109,9 +110,9 @@
     }
 
     .header-inner {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 12px 20px;
+      width: 100%;
+      min-height: 52px;
+      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -154,7 +155,7 @@
     .guide-nav a {
       color: var(--muted);
       font-weight: 500;
-      padding: 2px 0;
+      padding: 4px 0;
       border-bottom: 2px solid transparent;
       white-space: nowrap;
     }
@@ -174,11 +175,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 34px;
-      padding: 0 14px;
+      height: 32px;
+      padding: 0 12px;
       background: var(--text);
       color: #FFFFFF;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       border-radius: 4px;
       white-space: nowrap;
@@ -189,30 +190,23 @@
       text-decoration: none;
     }
 
-    /* Main Container */
+    /* Main Container (1280px Swiss Grid) */
     .container {
-      max-width: 1040px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 36px 20px 56px;
+      padding: 20px 24px 36px;
     }
 
-    .breadcrumb {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .breadcrumb a {
-      color: var(--muted);
-    }
-
-    .breadcrumb a:hover {
-      color: var(--navy);
+    .page-head {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     h1 {
-      margin: 0 0 10px;
-      font-size: 28px;
+      margin: 0;
+      font-size: 22px;
       line-height: 1.25;
       font-weight: 700;
       letter-spacing: -0.02em;
@@ -220,15 +214,15 @@
     }
 
     .lead {
-      margin: 0 0 28px;
-      font-size: 15px;
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
       color: var(--muted);
-      max-width: 72ch;
     }
 
     h2 {
-      margin: 34px 0 12px;
-      font-size: 19px;
+      margin: 0 0 8px;
+      font-size: 15px;
       line-height: 1.3;
       font-weight: 700;
       color: var(--text);
@@ -236,21 +230,33 @@
       border-bottom: 1px solid var(--border);
     }
 
-    p {
-      margin: 0 0 14px;
+    .section-desc {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
     }
 
-    /* Comparison Table */
+    p {
+      margin: 0 0 12px;
+    }
+
+    /* Top Section: Comparison Table (Full Container Width) */
+    .table-section {
+      margin-bottom: 24px;
+    }
+
     .table-wrap {
       border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
       overflow-x: auto;
-      margin-top: 14px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
+      font-size: 13px;
       min-width: 680px;
     }
 
@@ -258,9 +264,9 @@
       background: var(--surface);
       color: var(--text);
       font-weight: 600;
-      font-size: 12.5px;
+      font-size: 12px;
       text-align: left;
-      padding: 11px 14px;
+      padding: 9px 12px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
@@ -274,10 +280,11 @@
     }
 
     tbody td {
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
       color: var(--text);
+      line-height: 1.45;
     }
 
     tbody tr:last-child td {
@@ -298,60 +305,75 @@
     td.mono-cell {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
-    /* Usage Notes Grid */
-    .usage-grid {
+    /* Two-Column Swiss Grid Below Table */
+    .content-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 14px;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
     }
 
-    .usage-panel {
+    .grid-col {
+      min-width: 0;
+    }
+
+    /* Usage Notes Flat Divided List (Zero Stacked Cards) */
+    .usage-list {
       border: 1px solid var(--border);
-      border-top: 3px solid var(--text);
+      border-radius: 4px;
       background: var(--bg);
-      padding: 16px 18px;
     }
 
-    .usage-panel.utm {
-      border-top-color: var(--navy);
+    .usage-item {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      border-left: 3px solid var(--text);
     }
 
-    .usage-panel.tm3 {
-      border-top-color: var(--teal);
+    .usage-item:last-child {
+      border-bottom: 0;
     }
 
-    .usage-panel h3 {
-      margin: 0 0 8px;
-      font-size: 15px;
+    .usage-item.utm {
+      border-left-color: var(--navy);
+    }
+
+    .usage-item.tm3 {
+      border-left-color: var(--teal);
+    }
+
+    .usage-item h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--text);
     }
 
-    .usage-panel p {
+    .usage-item p {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
-      line-height: 1.6;
+      line-height: 1.55;
     }
 
-    /* Checklist */
+    /* Checklist Flat Divided List */
     .check-list {
-      margin: 14px 0 0;
+      margin: 0;
       padding: 0;
       list-style: none;
       border: 1px solid var(--border);
+      border-radius: 4px;
       background: var(--bg);
     }
 
     .check-list li {
-      padding: 14px 18px;
+      padding: 13px 16px;
       border-bottom: 1px solid var(--border);
       display: grid;
-      grid-template-columns: 28px 1fr;
+      grid-template-columns: 26px 1fr;
       gap: 10px;
       align-items: start;
     }
@@ -362,14 +384,14 @@
 
     .check-num {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--teal);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 3px;
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -378,15 +400,20 @@
 
     .check-title {
       display: block;
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text);
       margin-bottom: 3px;
     }
 
     .check-body p {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .check-body p strong {
+      display: inline;
     }
 
     .inline-example {
@@ -398,52 +425,48 @@
       border-radius: 3px;
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text);
+      word-break: break-word;
     }
 
-    /* CTA Bar */
-    .cta-bar {
-      margin-top: 34px;
-      padding: 18px 20px;
+    /* Compact Single-Row Action Bar */
+    .action-bar {
+      margin-top: 24px;
+      padding: 12px 16px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--teal);
+      border-radius: 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
-    .cta-text strong {
-      display: block;
-      font-size: 15px;
-      color: var(--text);
-      margin-bottom: 2px;
-    }
-
-    .cta-text span {
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-
-    .cta-actions {
+    .action-links {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 16px;
       flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .action-links a {
+      color: var(--navy);
+      white-space: nowrap;
     }
 
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 38px;
-      padding: 0 16px;
+      height: 34px;
+      padding: 0 14px;
       background: var(--text);
       color: #FFFFFF;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       border-radius: 4px;
       white-space: nowrap;
@@ -454,37 +477,18 @@
       text-decoration: none;
     }
 
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 38px;
-      padding: 0 14px;
-      background: var(--bg);
-      color: var(--navy);
-      border: 1px solid var(--navy);
-      font-size: 13.5px;
-      font-weight: 600;
-      border-radius: 4px;
-      white-space: nowrap;
-    }
-
-    .btn-secondary:hover {
-      background: #EBF1F5;
-      text-decoration: none;
-    }
-
     /* Footer */
     .site-footer {
+      width: 100%;
       border-top: 1px solid var(--border);
       background: var(--surface);
-      padding: 18px 20px;
-      font-size: 12.5px;
+      padding: 14px 24px;
+      font-size: 12px;
       color: var(--muted);
     }
 
     .footer-inner {
-      max-width: 1040px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -508,23 +512,28 @@
     }
 
     /* Responsive */
-    @media (max-width: 768px) {
-      h1 {
-        font-size: 23px;
-      }
-
-      .usage-grid {
+    @media (max-width: 1023px) {
+      .content-grid {
         grid-template-columns: 1fr;
+        gap: 24px;
       }
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 768px) {
       .header-inner {
         padding: 10px 16px;
       }
 
       .container {
-        padding: 24px 16px 40px;
+        padding: 16px 16px 28px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+
+      .site-footer {
+        padding: 14px 16px;
       }
     }
   </style>
@@ -545,142 +554,146 @@
   </header>
 
   <main class="container">
-    <div class="breadcrumb">
-      <a href="/">SurveyMap Pro</a> / Panduan / Perbedaan WGS84, UTM, dan TM-3° BPN
+    <div class="page-head">
+      <h1>Perbedaan WGS84, UTM, dan TM-3° BPN</h1>
+      <p class="lead">
+        Ringkasan parameter proyeksi, kegunaan praktis, dan daftar periksa umum untuk membedakan sistem koordinat geografis WGS84 (DD/DMS), UTM, serta TM-3° BPN (DGN95) sebelum data diimpor ke CAD atau GIS.
+      </p>
     </div>
 
-    <h1>Perbedaan WGS84, UTM, dan TM-3° BPN</h1>
-    <p class="lead">
-      Ringkasan parameter proyeksi, kegunaan praktis, dan daftar periksa umum untuk membedakan sistem koordinat geografis WGS84 (DD/DMS), UTM, serta TM-3° BPN (DGN95) sebelum data diimpor ke CAD atau GIS.
-    </p>
+    <!-- Top Section: Full-Width Comparison Table -->
+    <section class="table-section" aria-label="Tabel perbandingan parameter WGS84, UTM, dan TM-3">
+      <h2>Tabel Perbandingan Parameter</h2>
+      <p class="section-desc">
+        WGS84 menyimpan posisi sebagai sudut lintang–bujur di permukaan elipsoid bumi. UTM dan TM-3° memproyeksikan posisi tersebut ke bidang datar dalam satuan meter sehingga bisa langsung diukur jarak dan luasnya di perangkat gambar teknik.
+      </p>
 
-    <!-- Comparison Table -->
-    <h2>Tabel Perbandingan Parameter</h2>
-    <p>
-      WGS84 menyimpan posisi sebagai sudut lintang–bujur di permukaan elipsoid bumi. UTM dan TM-3° memproyeksikan posisi tersebut ke bidang datar dalam satuan meter sehingga bisa langsung diukur jarak dan luasnya di perangkat gambar teknik.
-    </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>WGS84 (DD / DMS)</th>
+              <th class="col-utm-head">UTM</th>
+              <th class="col-tm3-head">TM-3° BPN (DGN95)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="param-name">Satuan</td>
+              <td class="mono-cell">Derajat (°) atau ° ′ ″</td>
+              <td class="mono-cell">Meter (Easting, Northing)</td>
+              <td class="mono-cell">Meter (X, Y)</td>
+            </tr>
+            <tr>
+              <td class="param-name">Lebar Zona</td>
+              <td class="mono-cell">Global</td>
+              <td class="mono-cell">6°</td>
+              <td class="mono-cell">3°</td>
+            </tr>
+            <tr>
+              <td class="param-name">Faktor Skala (k0)</td>
+              <td class="mono-cell">—</td>
+              <td class="mono-cell">0,9996</td>
+              <td class="mono-cell">0,9999</td>
+            </tr>
+            <tr>
+              <td class="param-name">False Easting (X / E)</td>
+              <td class="mono-cell">—</td>
+              <td class="mono-cell">500.000 m</td>
+              <td class="mono-cell">200.000 m</td>
+            </tr>
+            <tr>
+              <td class="param-name">False Northing (Y / N)</td>
+              <td class="mono-cell">—</td>
+              <td class="mono-cell">0 m (U) / 10.000.000 m (S)</td>
+              <td class="mono-cell">1.500.000 m</td>
+            </tr>
+            <tr>
+              <td class="param-name">Penggunaan Utama</td>
+              <td>GPS ponsel, Google Maps, navigasi global, pertukaran lokasi umum</td>
+              <td>Pemetaan regional, GIS lintas kabupaten/provinsi, drone &amp; citra satelit</td>
+              <td>Pengukuran kadastral &amp; peta pendaftaran bidang tanah ATR/BPN di AutoCAD</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Parameter</th>
-            <th>WGS84 (DD / DMS)</th>
-            <th class="col-utm-head">UTM</th>
-            <th class="col-tm3-head">TM-3° BPN (DGN95)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="param-name">Satuan</td>
-            <td class="mono-cell">Derajat (°) atau ° ′ ″</td>
-            <td class="mono-cell">Meter (Easting, Northing)</td>
-            <td class="mono-cell">Meter (X, Y)</td>
-          </tr>
-          <tr>
-            <td class="param-name">Lebar Zona</td>
-            <td class="mono-cell">Global</td>
-            <td class="mono-cell">6°</td>
-            <td class="mono-cell">3°</td>
-          </tr>
-          <tr>
-            <td class="param-name">Faktor Skala (k0)</td>
-            <td class="mono-cell">—</td>
-            <td class="mono-cell">0,9996</td>
-            <td class="mono-cell">0,9999</td>
-          </tr>
-          <tr>
-            <td class="param-name">False Easting (X / E)</td>
-            <td class="mono-cell">—</td>
-            <td class="mono-cell">500.000 m</td>
-            <td class="mono-cell">200.000 m</td>
-          </tr>
-          <tr>
-            <td class="param-name">False Northing (Y / N)</td>
-            <td class="mono-cell">—</td>
-            <td class="mono-cell">0 m (U) / 10.000.000 m (S)</td>
-            <td class="mono-cell">1.500.000 m</td>
-          </tr>
-          <tr>
-            <td class="param-name">Penggunaan Utama</td>
-            <td>GPS ponsel, Google Maps, navigasi global, pertukaran lokasi umum</td>
-            <td>Pemetaan regional, GIS lintas kabupaten/provinsi, drone &amp; citra satelit</td>
-            <td>Pengukuran kadastral &amp; peta pendaftaran bidang tanah ATR/BPN di AutoCAD</td>
-          </tr>
-        </tbody>
-      </table>
+    <!-- Bottom 2-Column Swiss Grid -->
+    <div class="content-grid">
+      <!-- Left Column: Usage Notes -->
+      <section class="grid-col" aria-label="Kapan memakai masing-masing sistem">
+        <h2>Kapan Memakai Masing-Masing Sistem?</h2>
+        <div class="usage-list">
+          <div class="usage-item">
+            <h3>WGS84 (DD / DMS)</h3>
+            <p>
+              Gunakan saat bertukar titik lokasi dari GPS, Google Maps, atau aplikasi navigasi. Format derajat tidak bergantung pada nomor zona, tetapi tidak cocok dipakai langsung untuk menghitung jarak atau luas bidang di AutoCAD tanpa proyeksi.
+            </p>
+          </div>
+          <div class="usage-item utm">
+            <h3>UTM (Zona 46N–54S)</h3>
+            <p>
+              Gunakan untuk survei kawasan luas, pemetaan dasar GIS, tata ruang, atau pengolahan foto udara/drone. Zona selebar <span class="mono">6°</span> mengurangi perpindahan zona pada area proyek yang panjang, meski distorsi tepi zona lebih besar dibanding TM-3°.
+            </p>
+          </div>
+          <div class="usage-item tm3">
+            <h3>TM-3° BPN (Zona 46.2–54.1)</h3>
+            <p>
+              Gunakan untuk pekerjaan pengukuran pertanahan, verifikasi batas bidang, dan gambar kerja AutoCAD sesuai standar ATR/BPN. Zona sempit <span class="mono">3°</span> dan <span class="mono">k0 = 0,9999</span> menjaga distorsi skala tetap kecil pada perhitungan luas bidang.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Pre-import Checks -->
+      <section class="grid-col" aria-label="Pemeriksaan umum sebelum impor data">
+        <h2>Pemeriksaan Umum Sebelum Impor Data</h2>
+        <p class="section-desc">
+          Sebagian besar kesalahan gambar meleset di AutoCAD atau GIS terjadi bukan karena rumus, melainkan karena sistem, urutan sumbu, atau tanda koordinat yang tertukar saat impor.
+        </p>
+
+        <ul class="check-list">
+          <li>
+            <span class="check-num">1</span>
+            <div class="check-body">
+              <strong class="check-title">Cek kisaran nilai X agar UTM dan TM-3° tidak tercampur</strong>
+              <p>
+                Di sekitar area normal suatu zona, nilai Easting/X <strong>UTM</strong> biasanya berada pada kisaran <span class="mono">400.000–600.000 m</span> (berpusat di <span class="mono">500.000 m</span>), sedangkan nilai X <strong>TM-3°</strong> berada pada kisaran <span class="mono">100.000–350.000 m</span> (berpusat di <span class="mono">200.000 m</span>). Jika dua dataset terpisah ratusan kilometer di CAD, periksa kembali apakah keduanya benar memakai sistem yang sama.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="check-num">2</span>
+            <div class="check-body">
+              <strong class="check-title">Pastikan urutan Google Maps (Y, X) vs AutoCAD (X, Y)</strong>
+              <p>
+                Google Maps menampilkan koordinat dalam urutan <strong>Lintang, Bujur</strong> (setara <strong>Y, X</strong>), sedangkan AutoCAD dan format CSV teknis mengharapkan urutan <strong>X, Y</strong> (Easting dulu, baru Northing). Membalik keduanya akan memutar dan memindahkan objek ke lokasi yang salah.
+              </p>
+              <span class="inline-example">Google Maps: -7.7829, 110.3671 (Lat/Y, Lon/X) &nbsp;|&nbsp; AutoCAD: 295634.1579,639344.2492 (X,Y)</span>
+            </div>
+          </li>
+          <li>
+            <span class="check-num">3</span>
+            <div class="check-body">
+              <strong class="check-title">Wajib tanda minus (<span class="mono">-</span>) untuk Lintang Selatan</strong>
+              <p>
+                Sebagian besar wilayah Indonesia (Jawa, Bali, NTB, NTT, sebagian Sumatra, Kalimantan, Sulawesi, Maluku, dan Papua) berada di selatan Khatulistiwa. Menghilangkan tanda minus pada format desimal memindahkan titik ke belahan bumi utara (contoh: dari Yogyakarta ke wilayah utara Khatulistiwa).
+              </p>
+              <span class="inline-example">Benar: -7.782921, 110.367085 &nbsp;|&nbsp; Salah: 7.782921, 110.367085</span>
+            </div>
+          </li>
+        </ul>
+      </section>
     </div>
 
-    <!-- Usage Notes -->
-    <h2>Kapan Memakai Masing-Masing Sistem?</h2>
-    <div class="usage-grid">
-      <div class="usage-panel">
-        <h3>WGS84 (DD / DMS)</h3>
-        <p>
-          Gunakan saat bertukar titik lokasi dari GPS, Google Maps, atau aplikasi navigasi. Format derajat tidak bergantung pada nomor zona, tetapi tidak cocok dipakai langsung untuk menghitung jarak atau luas bidang di AutoCAD tanpa proyeksi.
-        </p>
-      </div>
-      <div class="usage-panel utm">
-        <h3>UTM (Zona 46N–54S)</h3>
-        <p>
-          Gunakan untuk survei kawasan luas, pemetaan dasar GIS, tata ruang, atau pengolahan foto udara/drone. Zona selebar <span class="mono">6°</span> mengurangi perpindahan zona pada area proyek yang panjang, meski distorsi tepi zona lebih besar dibanding TM-3°.
-        </p>
-      </div>
-      <div class="usage-panel tm3">
-        <h3>TM-3° BPN (Zona 46.2–54.1)</h3>
-        <p>
-          Gunakan untuk pekerjaan pengukuran pertanahan, verifikasi batas bidang, dan gambar kerja AutoCAD sesuai standar ATR/BPN. Zona sempit <span class="mono">3°</span> dan <span class="mono">k0 = 0,9999</span> menjaga distorsi skala tetap kecil pada perhitungan luas bidang.
-        </p>
-      </div>
-    </div>
-
-    <!-- Pre-import Checks -->
-    <h2>Pemeriksaan Umum Sebelum Impor Data</h2>
-    <p>
-      Sebagian besar kesalahan gambar meleset di AutoCAD atau GIS terjadi bukan karena rumus, melainkan karena sistem, urutan sumbu, atau tanda koordinat yang tertukar saat impor.
-    </p>
-
-    <ul class="check-list">
-      <li>
-        <span class="check-num">1</span>
-        <div class="check-body">
-          <strong class="check-title">Cek kisaran nilai X agar UTM dan TM-3° tidak tercampur</strong>
-          <p>
-            Di sekitar area normal suatu zona, nilai Easting/X <strong>UTM</strong> biasanya berada pada kisaran <span class="mono">400.000–600.000 m</span> (berpusat di <span class="mono">500.000 m</span>), sedangkan nilai X <strong>TM-3°</strong> berada pada kisaran <span class="mono">100.000–350.000 m</span> (berpusat di <span class="mono">200.000 m</span>). Jika dua dataset terpisah ratusan kilometer di CAD, periksa kembali apakah keduanya benar memakai sistem yang sama.
-          </p>
-        </div>
-      </li>
-      <li>
-        <span class="check-num">2</span>
-        <div class="check-body">
-          <strong class="check-title">Pastikan urutan Google Maps (Y, X) vs AutoCAD (X, Y)</strong>
-          <p>
-            Google Maps menampilkan koordinat dalam urutan <strong>Lintang, Bujur</strong> (setara <strong>Y, X</strong>), sedangkan AutoCAD dan format CSV teknis mengharapkan urutan <strong>X, Y</strong> (Easting dulu, baru Northing). Membalik keduanya akan memutar dan memindahkan objek ke lokasi yang salah.
-          </p>
-          <span class="inline-example">Google Maps: -7.7829, 110.3671 (Lat/Y, Lon/X) &nbsp;|&nbsp; AutoCAD: 295634.1579,639344.2492 (X,Y)</span>
-        </div>
-      </li>
-      <li>
-        <span class="check-num">3</span>
-        <div class="check-body">
-          <strong class="check-title">Wajib tanda minus (<span class="mono">-</span>) untuk Lintang Selatan</strong>
-          <p>
-            Sebagian besar wilayah Indonesia (Jawa, Bali, NTB, NTT, sebagian Sumatra, Kalimantan, Sulawesi, Maluku, dan Papua) berada di selatan Khatulistiwa. Menghilangkan tanda minus pada format desimal memindahkan titik ke belahan bumi utara (contoh: dari Yogyakarta ke wilayah utara Khatulistiwa).
-          </p>
-          <span class="inline-example">Benar: -7.782921, 110.367085 &nbsp;|&nbsp; Salah: 7.782921, 110.367085</span>
-        </div>
-      </li>
-    </ul>
-
-    <!-- CTA -->
-    <div class="cta-bar">
-      <div class="cta-text">
-        <strong>Siap mengonversi titik atau data batch?</strong>
-        <span>Jalankan konversi WGS84, DMS, UTM, dan TM-3° BPN langsung di peramban tanpa instalasi.</span>
-      </div>
-      <div class="cta-actions">
-        <a class="btn-primary" href="/">Buka Konverter Koordinat</a>
-        <a class="btn-secondary" href="/panduan/zona-utm-tm3/">Lihat Peta Zona</a>
+    <!-- Compact Single-Row Action Bar -->
+    <div class="action-bar">
+      <a class="btn-primary" href="/">Buka Konverter Koordinat</a>
+      <div class="action-links">
+        <a href="/panduan/zona-utm-tm3/">Peta &amp; Daftar Zona UTM/TM-3°</a>
+        <a href="/panduan/konversi-koordinat-ke-dxf/">Panduan Konversi ke DXF</a>
       </div>
     </div>
   </main>
