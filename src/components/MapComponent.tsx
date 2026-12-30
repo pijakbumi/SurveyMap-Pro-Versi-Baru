@@ -699,9 +699,24 @@ export default function MapComponent({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
+    const hasValidInitialCoord =
+      activeCoord &&
+      typeof activeCoord.lat === 'number' &&
+      typeof activeCoord.lon === 'number' &&
+      !isNaN(activeCoord.lat) &&
+      !isNaN(activeCoord.lon) &&
+      isFinite(activeCoord.lat) &&
+      isFinite(activeCoord.lon) &&
+      activeCoord.lat >= -90 &&
+      activeCoord.lat <= 90 &&
+      activeCoord.lon >= -180 &&
+      activeCoord.lon <= 180;
+
     // Indonesia center coordinates as default fallback
-    const defaultCenter: [number, number] = [-2.5, 118.0];
-    const defaultZoom = 5;
+    const defaultCenter: [number, number] = hasValidInitialCoord
+      ? [activeCoord.lat, activeCoord.lon]
+      : [-2.5, 118.0];
+    const defaultZoom = hasValidInitialCoord ? 16 : 5;
 
     // Create Map
     const map = L.map(containerRef.current, {
@@ -1112,10 +1127,7 @@ export default function MapComponent({
         // to prevent them from being stuck at a nationwide view when converting a single point.
         const targetZoom = (currentZoom && currentZoom < 6) ? 16 : currentZoom;
         
-        map.flyTo(position, targetZoom, {
-          animate: true,
-          duration: 1.0,
-        });
+        map.setView(position, targetZoom, { animate: false });
       }
       // Always reset the map click ref
       lastClickWasMapRef.current = false;
@@ -1163,7 +1175,7 @@ export default function MapComponent({
       for (let i = 1; i < validBatchItems.length; i++) {
         bounds.extend([validBatchItems[i].lat!, validBatchItems[i].lon!]);
       }
-      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16, animate: false });
     } else if (validBatchItems.length === 0) {
       prevBatchCountRef.current = 0;
       prevBatchSignatureRef.current = '';
@@ -1535,10 +1547,7 @@ export default function MapComponent({
 
       if (userLocation.timestamp !== lastUserLocationTimestampRef.current) {
         lastUserLocationTimestampRef.current = userLocation.timestamp;
-        map.flyTo([userLocation.lat, userLocation.lon], 18, {
-          animate: true,
-          duration: 1.1,
-        });
+        map.setView([userLocation.lat, userLocation.lon], 18, { animate: false });
       }
     }
   }, [mapInstance, userLocation]);
@@ -1550,9 +1559,9 @@ export default function MapComponent({
     if (!map) return;
     if (appTab === 'HITUNG_LUAS' && draftPolygonVertices && draftPolygonVertices.length > 0) {
       const bounds = L.latLngBounds(draftPolygonVertices.map((p) => [p.lat, p.lon] as [number, number]));
-      map.fitBounds(bounds, { padding: [60, 60] });
+      map.fitBounds(bounds, { padding: [60, 60], animate: false });
     } else if (activeCoord) {
-      map.flyTo([activeCoord.lat, activeCoord.lon], Math.max(map.getZoom(), 16), { duration: 0.5 });
+      map.setView([activeCoord.lat, activeCoord.lon], Math.max(map.getZoom(), 16), { animate: false });
     }
   };
 
