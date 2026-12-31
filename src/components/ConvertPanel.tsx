@@ -760,9 +760,11 @@ export default function ConvertPanel({
                     <span className="font-mono text-[11px] font-semibold text-[#168C86]">
                       Zona {results.tm3.zone}
                     </span>
-                    <span className="text-[11px] text-[#556775]">
-                      · {tm3ZoneMode === 'AUTO' ? 'Otomatis dari bujur' : 'Dikunci manual'}
-                    </span>
+                    {tm3ZoneMode !== 'AUTO' && (
+                      <span className="text-[11px] text-[#556775]">
+                        · Dikunci manual
+                      </span>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-[15px] font-semibold text-[#142B3B] tabular-nums leading-snug">
                     <span className="whitespace-nowrap">
