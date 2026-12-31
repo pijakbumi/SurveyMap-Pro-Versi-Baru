@@ -258,15 +258,72 @@
       margin-bottom: 24px;
     }
 
+    .map-block.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw;
+      height: 100dvh;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+    }
+
     .map-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px 14px;
       flex-wrap: wrap;
       padding: 8px 12px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-fullscreen {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-fullscreen:hover {
+      background: #EBF1F5;
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .btn-fullscreen svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+      flex-shrink: 0;
     }
 
     .toggle-group {
@@ -347,6 +404,12 @@
       z-index: 1;
     }
 
+    .map-block.is-fullscreen #zone-map {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 0;
+    }
+
     /* Leaflet custom zone labels */
     .zone-label-tm3 {
       font-family: var(--font-mono);
@@ -395,35 +458,49 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px 16px;
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .info-metrics {
       display: flex;
-      align-items: baseline;
-      gap: 20px;
+      align-items: flex-start;
+      gap: 10px 20px;
       flex-wrap: wrap;
+      flex: 1 1 540px;
+      min-width: 0;
+    }
+
+    .info-metrics.has-data {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px 16px;
+      width: 100%;
     }
 
     .info-item {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 2px;
+      min-width: 0;
     }
 
     .info-label {
       font-size: 11px;
+      line-height: 1.25;
       color: var(--muted);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .info-value {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 13px;
+      font-size: 12.5px;
+      line-height: 1.35;
       font-weight: 600;
       color: var(--text);
+      overflow-wrap: anywhere;
     }
 
     .info-value.tm3 {
@@ -434,19 +511,74 @@
       color: var(--navy);
     }
 
+    .info-sub {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
     .info-hint {
       font-size: 12.5px;
+      line-height: 1.45;
       color: var(--muted);
     }
 
+    .info-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .btn-copy {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-copy:hover {
+      background: #EBF1F5;
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .btn-copy.copied {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: var(--bg);
+    }
+
+    .btn-copy[hidden] {
+      display: none;
+    }
+
     .info-link {
-      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--navy);
       white-space: nowrap;
       border: 1px solid var(--navy);
       background: var(--bg);
-      padding: 5px 11px;
+      padding: 0 11px;
       border-radius: 4px;
     }
 
@@ -810,8 +942,13 @@
     }
 
     @media (max-width: 540px) {
-      .info-metrics {
-        gap: 14px;
+      .info-metrics.has-data {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .info-actions {
+        width: 100%;
       }
     }
   </style>
@@ -841,17 +978,25 @@
     </div>
 
     <!-- Interactive Leaflet Map (Full Width 1280px) -->
-    <section class="map-block" aria-label="Peta interaktif zona UTM dan TM-3 Indonesia">
+    <section class="map-block" id="map-block" aria-label="Peta interaktif zona UTM dan TM-3 Indonesia">
       <div class="map-toolbar">
         <div class="toggle-group" role="group" aria-label="Pilih mode grid zona">
           <button type="button" class="toggle-btn active" data-mode="TM3" aria-pressed="true">TM-3° (3°)</button>
           <button type="button" class="toggle-btn" data-mode="UTM" aria-pressed="false">UTM (6°)</button>
           <button type="button" class="toggle-btn" data-mode="BOTH" aria-pressed="false">Keduanya</button>
         </div>
-        <div class="map-legend">
-          <span class="legend-item"><span class="swatch tm3"></span>Grid TM-3° (3°)</span>
-          <span class="legend-item"><span class="swatch utm"></span>Grid UTM (6°)</span>
-          <span class="legend-item"><span class="swatch eq"></span>Khatulistiwa (0°)</span>
+        <div class="toolbar-right">
+          <div class="map-legend">
+            <span class="legend-item"><span class="swatch tm3"></span>Grid TM-3° (3°)</span>
+            <span class="legend-item"><span class="swatch utm"></span>Grid UTM (6°)</span>
+            <span class="legend-item"><span class="swatch eq"></span>Khatulistiwa (0°)</span>
+          </div>
+          <button type="button" class="btn-fullscreen" id="fullscreen-btn" aria-pressed="false">
+            <svg id="fullscreen-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" />
+            </svg>
+            <span id="fullscreen-label">Layar Penuh</span>
+          </button>
         </div>
       </div>
 
@@ -859,9 +1004,12 @@
 
       <div class="click-info" id="click-info">
         <div class="info-metrics" id="info-metrics">
-          <span class="info-hint">Klik titik mana saja di peta untuk menampilkan koordinat WGS84, Zona UTM, Zona TM-3° BPN, dan kode EPSG.</span>
+          <span class="info-hint">Klik titik mana saja pada peta untuk melihat zona serta koordinat WGS84, DMS, UTM, dan TM-3°.</span>
         </div>
-        <a class="info-link" href="/">Konversi di SurveyMap Pro</a>
+        <div class="info-actions">
+          <button type="button" class="btn-copy" id="copy-coords-btn" hidden>Salin</button>
+          <a class="info-link" href="/">Buka di Kalkulator Utama</a>
+        </div>
       </div>
     </section>
 
@@ -1246,11 +1394,163 @@
         });
       });
 
-      // Click handler: place small dot marker & show WGS84, UTM, TM-3°, EPSG
-      let clickMarker = null;
-      const metricsEl = document.getElementById('info-metrics');
+      // Fullscreen CSS Overlay toggle (stable on desktop & iOS Safari)
+      const mapBlockEl = document.getElementById('map-block');
+      const fullscreenBtn = document.getElementById('fullscreen-btn');
+      const fullscreenLabel = document.getElementById('fullscreen-label');
+      const fullscreenIcon = document.getElementById('fullscreen-icon');
+      let isFullscreen = false;
 
-      function addMetric(label, value, extraClass) {
+      function refreshMapSize() {
+        window.requestAnimationFrame(function () {
+          map.invalidateSize();
+        });
+        window.setTimeout(function () {
+          map.invalidateSize();
+        }, 50);
+      }
+
+      function setFullscreen(nextState) {
+        isFullscreen = nextState;
+        mapBlockEl.classList.toggle('is-fullscreen', isFullscreen);
+        fullscreenBtn.setAttribute('aria-pressed', isFullscreen ? 'true' : 'false');
+        fullscreenLabel.textContent = isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh';
+        fullscreenIcon.innerHTML = isFullscreen
+          ? '<path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4" />'
+          : '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" />';
+        document.body.style.overflow = isFullscreen ? 'hidden' : '';
+        refreshMapSize();
+      }
+
+      fullscreenBtn.addEventListener('click', function () {
+        setFullscreen(!isFullscreen);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && isFullscreen) {
+          setFullscreen(false);
+        }
+      });
+
+      // Exact Transverse Mercator formulas matching src/utils/coordinateMath.ts
+      const a_ellips = 6378137.0;
+      const f_ellips = 1.0 / 298.257223563;
+      const k0_UTM = 0.9996;
+      const k0_TM3 = 0.9999;
+
+      function Deg2Rad(deg) {
+        return (deg * Math.PI) / 180.0;
+      }
+
+      function ParseTM3Zone(zoneStr) {
+        const cleanStr = zoneStr.replace(',', '.');
+        const parts = cleanStr.split('.');
+        const mainZone = parseInt(parts[0], 10);
+        const subZone = parseInt(parts[1], 10);
+        const utmCM = (mainZone - 31) * 6 + 3;
+        return subZone === 1 ? utmCM - 1.5 : utmCM + 1.5;
+      }
+
+      function ForwardTM(lat, lon, lon0, k0, FE, FN) {
+        const e2 = 2.0 * f_ellips - f_ellips * f_ellips;
+        const ep2 = e2 / (1.0 - e2);
+
+        const latRad = Deg2Rad(lat);
+        const lonRad = Deg2Rad(lon);
+        const lon0Rad = Deg2Rad(lon0);
+
+        const sinLat = Math.sin(latRad);
+        const cosLat = Math.cos(latRad);
+
+        const N = a_ellips / Math.sqrt(1.0 - e2 * sinLat * sinLat);
+        const T = Math.pow(Math.tan(latRad), 2);
+        const C = ep2 * cosLat * cosLat;
+        const A_val = (lonRad - lon0Rad) * cosLat;
+
+        const m =
+          a_ellips *
+          ((1.0 - e2 / 4.0 - (3.0 * e2 * e2) / 64.0 - (5.0 * Math.pow(e2, 3)) / 256.0) * latRad -
+            ((3.0 * e2) / 8.0 + (3.0 * e2 * e2) / 32.0 + (45.0 * Math.pow(e2, 3)) / 1024.0) * Math.sin(2.0 * latRad) +
+            ((15.0 * e2 * e2) / 256.0 + (45.0 * Math.pow(e2, 3)) / 1024.0) * Math.sin(4.0 * latRad) -
+            ((35.0 * Math.pow(e2, 3)) / 3072.0) * Math.sin(6.0 * latRad));
+
+        const X =
+          FE +
+          k0 *
+            N *
+            (A_val +
+              ((1.0 - T + C) * Math.pow(A_val, 3)) / 6.0 +
+              ((5.0 - 18.0 * T + T * T + 72.0 * C - 58.0 * ep2) * Math.pow(A_val, 5)) / 120.0);
+
+        const Y =
+          FN +
+          k0 * m +
+          k0 *
+            N *
+            Math.tan(latRad) *
+            ((A_val * A_val) / 2.0 +
+              ((5.0 - T + 9.0 * C + 4.0 * C * C) * Math.pow(A_val, 4)) / 24.0 +
+              ((61.0 - 58.0 * T + T * T + 600.0 * C - 330.0 * ep2) * Math.pow(A_val, 6)) / 720.0);
+
+        return { X: X, Y: Y };
+      }
+
+      function DESIMAL_KE_DMS(decimal) {
+        const sign = decimal < 0 ? -1 : 1;
+        const absVal = Math.abs(decimal);
+        const d = Math.floor(absVal);
+        const remMinutes = (absVal - d) * 60;
+        const m = Math.floor(remMinutes);
+        const s = Math.round((remMinutes - m) * 60 * 10000) / 10000;
+        return { d: d * sign, m: m, s: s };
+      }
+
+      function formatDms(val, isLat) {
+        const parts = DESIMAL_KE_DMS(val);
+        const suffix = isLat ? (val >= 0 ? 'LU' : 'LS') : (val >= 0 ? 'BT' : 'BB');
+        return Math.abs(parts.d) + '° ' + parts.m + "' " + parts.s.toFixed(2) + '" ' + suffix;
+      }
+
+      function GEO_KE_UTM_ZONA(lon) {
+        return Math.floor((lon + 180.0) / 6.0) + 1;
+      }
+
+      function GEO_KE_UTM_HEMI(lat) {
+        return lat >= 0 ? 'N' : 'S';
+      }
+
+      function GEO_KE_TM3_ZONA(lon) {
+        const z = Math.floor((lon + 180.0) / 6.0) + 1;
+        const cm = (z - 31) * 6 + 3;
+        return lon < cm ? z + '.1' : z + '.2';
+      }
+
+      function convertFromGeo(lat, lon) {
+        const utmZone = GEO_KE_UTM_ZONA(lon);
+        const utmHemi = GEO_KE_UTM_HEMI(lat);
+        const utmCM = (utmZone - 31) * 6 + 3;
+        const utmFN = lat < 0 ? 10000000.0 : 0.0;
+        const utmXY = ForwardTM(lat, lon, utmCM, k0_UTM, 500000.0, utmFN);
+
+        const tm3Zone = GEO_KE_TM3_ZONA(lon);
+        const tm3CM = ParseTM3Zone(tm3Zone);
+        const tm3XY = ForwardTM(lat, lon, tm3CM, k0_TM3, 200000.0, 1500000.0);
+
+        return {
+          geo: { lat: lat, lon: lon },
+          utm: { zone: utmZone, hemi: utmHemi, x: utmXY.X, y: utmXY.Y },
+          tm3: { zone: tm3Zone, cm: tm3CM, x: tm3XY.X, y: tm3XY.Y }
+        };
+      }
+
+      // Click handler: place dot marker & show WGS84, DMS, UTM, and TM-3° BPN
+      let clickMarker = null;
+      let lastCopyText = '';
+      let copyTimer = null;
+      const metricsEl = document.getElementById('info-metrics');
+      const copyBtn = document.getElementById('copy-coords-btn');
+
+      function addCoordItem(label, primaryValue, extraClass, secondaryValue) {
         const item = document.createElement('div');
         item.className = 'info-item';
 
@@ -1260,10 +1560,18 @@
 
         const val = document.createElement('span');
         val.className = 'info-value' + (extraClass ? ' ' + extraClass : '');
-        val.textContent = value;
+        val.textContent = primaryValue;
 
         item.appendChild(lbl);
         item.appendChild(val);
+
+        if (secondaryValue) {
+          const sub = document.createElement('span');
+          sub.className = 'info-sub';
+          sub.textContent = secondaryValue;
+          item.appendChild(sub);
+        }
+
         metricsEl.appendChild(item);
       }
 
@@ -1277,36 +1585,93 @@
         return null;
       }
 
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () {
+            fallbackCopy(text);
+          });
+        }
+        fallbackCopy(text);
+        return Promise.resolve();
+      }
+
+      function fallbackCopy(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          // ignore
+        }
+        document.body.removeChild(textarea);
+      }
+
+      copyBtn.addEventListener('click', function () {
+        if (!lastCopyText) return;
+        copyTextToClipboard(lastCopyText).then(function () {
+          copyBtn.textContent = 'Tersalin';
+          copyBtn.classList.add('copied');
+          if (copyTimer) window.clearTimeout(copyTimer);
+          copyTimer = window.setTimeout(function () {
+            copyBtn.textContent = 'Salin';
+            copyBtn.classList.remove('copied');
+            copyTimer = null;
+          }, 1500);
+        });
+      });
+
       map.on('click', function (e) {
         const lat = e.latlng.lat;
-        const lon = e.latlng.lng;
+        const lon = ((e.latlng.lng + 180) % 360 + 360) % 360 - 180;
 
         if (!clickMarker) {
           clickMarker = L.circleMarker([lat, lon], {
-            radius: 5,
+            radius: 6,
             color: '#142B3B',
             weight: 2,
             fillColor: '#168C86',
-            fillOpacity: 1
+            fillOpacity: 0.95
           }).addTo(map);
         } else {
           clickMarker.setLatLng([lat, lon]);
         }
 
-        const utmNum = Math.floor((lon + 180) / 6) + 1;
-        const utmHemi = lat >= 0 ? 'N' : 'S';
-        const tm3 = findTm3Zone(lon);
+        const out = convertFromGeo(lat, lon);
+        const wgsText = out.geo.lat.toFixed(6) + ', ' + out.geo.lon.toFixed(6);
+        const dmsText = formatDms(out.geo.lat, true) + ', ' + formatDms(out.geo.lon, false);
+        const utmCode = out.utm.zone + out.utm.hemi;
+        const utmXYText = 'E ' + out.utm.x.toFixed(4) + ' m, N ' + out.utm.y.toFixed(4) + ' m';
+        const tm3Info = findTm3Zone(lon);
+        const cmDir = out.tm3.cm >= 0 ? 'BT' : 'BB';
+        const tm3Label =
+          out.tm3.zone +
+          ' (CM ' +
+          Math.abs(out.tm3.cm).toFixed(1).replace('.', ',') +
+          '° ' +
+          cmDir +
+          (tm3Info ? ', ' + tm3Info.epsg : '') +
+          ')';
+        const tm3XYText = 'X ' + out.tm3.x.toFixed(4) + ' m, Y ' + out.tm3.y.toFixed(4) + ' m';
 
+        lastCopyText = [
+          'WGS84: ' + wgsText,
+          'DMS: ' + dmsText,
+          'UTM ' + utmCode + ': ' + utmXYText,
+          'TM-3° BPN ' + tm3Label + ': ' + tm3XYText
+        ].join('\n');
+
+        metricsEl.classList.add('has-data');
         metricsEl.textContent = '';
-        addMetric('Koordinat WGS84', lat.toFixed(4) + ', ' + lon.toFixed(4), '');
-        addMetric('Zona UTM', utmNum + utmHemi, 'utm');
-        if (tm3) {
-          addMetric('Zona TM-3° BPN', tm3.code, 'tm3');
-          addMetric('Kode EPSG', tm3.epsg, '');
-        } else {
-          addMetric('Zona TM-3° BPN', 'Di luar 93°–141° BT', '');
-          addMetric('Kode EPSG', '—', '');
-        }
+        addCoordItem('WGS84', wgsText, '', '');
+        addCoordItem('DMS', dmsText, '', '');
+        addCoordItem('UTM', utmCode, 'utm', utmXYText);
+        addCoordItem('TM-3° BPN', tm3Label, 'tm3', tm3XYText);
+        copyBtn.hidden = false;
       });
     })();
   </script>
